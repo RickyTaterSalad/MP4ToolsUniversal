@@ -35,14 +35,18 @@ public partial class MainWindowViewModel : ViewModelBase
 			case LogOperationSource.Trim:
 				SelectedTabIndex = 1;
 				break;
-			case LogOperationSource.RewriteIntro:
+			case LogOperationSource.AudioEncode:
 				SelectedTabIndex = 2;
 				EditViewModel.SelectedTabIndex = 0;
+				break;
+			case LogOperationSource.RewriteIntro:
+				SelectedTabIndex = 2;
+				EditViewModel.SelectedTabIndex = 1;
 				break;
 			case LogOperationSource.GenerateIntro:
 			case LogOperationSource.ReplaceSegment:
 				SelectedTabIndex = 2;
-				EditViewModel.SelectedTabIndex = 1;
+				EditViewModel.SelectedTabIndex = 2;
 				break;
 			case LogOperationSource.InningDetector:
 				SelectedTabIndex = 3;

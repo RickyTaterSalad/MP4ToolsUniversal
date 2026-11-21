@@ -8,6 +8,9 @@
 			 x:Class="MP4Tools.Views.EditView"
 			 x:DataType="vm:EditViewModel">
 	<TabControl Margin="0" SelectedIndex="{Binding SelectedTabIndex}">
+		<TabItem Header="Audio Encode">
+			<views:AudioEncodeView DataContext="{Binding AudioEncodeViewModel}" Margin="8"/>
+		</TabItem>
 		<TabItem Header="Rewrite Intro">
 			<views:RewriteIntroView DataContext="{Binding RewriteIntroViewModel}" Margin="8"/>
 		</TabItem>

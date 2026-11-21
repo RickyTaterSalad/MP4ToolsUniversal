@@ -4,6 +4,7 @@ namespace MP4Tools.ViewModels;
 
 public partial class EditViewModel : ViewModelBase
 {
+	public AudioEncodeViewModel AudioEncodeViewModel { get; }
 	public RewriteIntroViewModel RewriteIntroViewModel { get; }
 	public ReplaceSegmentViewModel ReplaceSegmentViewModel { get; }
 
@@ -12,6 +13,7 @@ public partial class EditViewModel : ViewModelBase
 
 	public EditViewModel(CombineViewModel combineViewModel)
 	{
+		AudioEncodeViewModel = new AudioEncodeViewModel();
 		RewriteIntroViewModel = new RewriteIntroViewModel();
 		ReplaceSegmentViewModel = new ReplaceSegmentViewModel(combineViewModel);
 	}

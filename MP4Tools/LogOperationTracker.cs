@@ -12,6 +12,7 @@ public enum LogOperationSource
 	ReplaceSegment,
 	InningDetector,
 	LrfInningDetector,
+	AudioEncode,
 }
 
 /// <summary>Tracks which feature last started a logged ffmpeg/ffprobe operation.</summary>
@@ -41,6 +42,7 @@ public static class LogOperationTracker
 		LogOperationSource.ReplaceSegment => "Replace Segment",
 		LogOperationSource.InningDetector => "Inning Detector",
 		LogOperationSource.LrfInningDetector => "LRF Inning Detect",
+		LogOperationSource.AudioEncode => "Audio Encode",
 		_ => string.Empty,
 	};
 }

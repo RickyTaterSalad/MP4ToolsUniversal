@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:vm="using:MP4Tools.ViewModels"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:Class="MP4Tools.Views.AudioEncodeView"
+			 x:DataType="vm:AudioEncodeViewModel">
+	<Grid DragDrop.AllowDrop="True"
+		  Background="Transparent"
+		  DragDrop.DragOver="OnDragOver"
+		  DragDrop.Drop="OnDrop"
+		  RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+		<StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
+			<TextBlock Text="Input"
+					   FontSize="12"
+					   FontWeight="SemiBold"
+					   Opacity="0.65"
+					   LetterSpacing="0.4"/>
+			<TextBlock Text="Remux video stream-copy and re-encode audio for DaVinci Resolve on Linux (AAC is unsupported). Drop a file or folder of Action 4/5 clips."
+					   TextWrapping="Wrap"
+					   Opacity="0.75"
+					   FontSize="12"/>
+			<Grid ColumnDefinitions="*,Auto,Auto">
+				<TextBox Grid.Column="0"
+						 Margin="0,0,10,0"
+						 PlaceholderText="Video file or folder of videos"
+						 Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
+				<Button Grid.Column="1" Click="BrowseFileButton_OnClick" Padding="4" Margin="0,0,5,0">
+					<Button.Content>
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Video"/>
+							<TextBlock Text="File" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button.Content>
+				</Button>
+				<Button Grid.Column="2" Click="BrowseFolderButton_OnClick" Padding="4">
+					<Button.Content>
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Folder"/>
+							<TextBlock Text="Folder" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button.Content>
+				</Button>
+			</Grid>
+			<TextBlock Text="{Binding InputSummary}"
+					   Opacity="0.85"
+					   FontSize="12"/>
+		</StackPanel>
+
+		<Separator Grid.Row="1" Margin="0,0,0,12" Opacity="0.45"/>
+
+		<StackPanel Grid.Row="2" Spacing="10" Margin="0,0,0,12">
+			<TextBlock Text="Audio for Resolve"
+					   FontSize="12"
+					   FontWeight="SemiBold"
+					   Opacity="0.65"
+					   LetterSpacing="0.4"/>
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<TextBlock Grid.Column="0" Text="Target" VerticalAlignment="Center" Opacity="0.85"/>
+				<ComboBox Grid.Column="1"
+						  ItemsSource="{Binding AudioTargetOptions}"
+						  SelectedItem="{Binding SelectedAudioTargetOption}"
+						  HorizontalAlignment="Left"
+						  MinWidth="320">
+					<ComboBox.ItemTemplate>
+						<DataTemplate x:DataType="vm:AudioTargetOption">
+							<TextBlock Text="{Binding Display}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+			</Grid>
+			<StackPanel Orientation="Horizontal" Spacing="10">
+				<ToggleSwitch IsChecked="{Binding SkipCompatibleAudio}" OffContent="" OnContent="" VerticalAlignment="Center"/>
+				<TextBlock Text="Skip clips whose audio is already compatible"
+						   VerticalAlignment="Center"
+						   Opacity="0.85"/>
+			</StackPanel>
+		</StackPanel>
+
+		<StackPanel Grid.Row="3" Spacing="6" Margin="0,0,0,12">
+			<TextBlock Text="Output"
+					   FontSize="12"
+					   FontWeight="SemiBold"
+					   Opacity="0.65"
+					   LetterSpacing="0.4"/>
+			<TextBox PlaceholderText="Output folder (default: {DefaultOutput}/AudioRemux)"
+					 Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}"/>
+		</StackPanel>
+
+		<Border Grid.Row="4"/>
+
+		<StackPanel Grid.Row="5" Spacing="8" Margin="0,0,0,8">
+			<ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="8"
+						 IsVisible="{Binding ShowProgress}"/>
+			<TextBlock Text="{Binding OperationStatus}"
+					   TextWrapping="Wrap"
+					   Opacity="0.92"/>
+		</StackPanel>
+
+		<Grid Grid.Row="6" ColumnDefinitions="Auto,*,Auto">
+			<StackPanel Grid.Column="0" Orientation="Horizontal">
+				<Button Command="{Binding StopCommand}" Padding="4" IsEnabled="{Binding CanStop}" Margin="0,0,5,0">
+					<Button.Content>
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Stop"/>
+							<TextBlock Text="Stop" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button.Content>
+				</Button>
+				<Button Command="{Binding ClearCommand}" Padding="4" IsEnabled="{Binding CanClear}">
+					<Button.Content>
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Remove"/>
+							<TextBlock Text="Clear" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button.Content>
+				</Button>
+			</StackPanel>
+			<Button Grid.Column="2"
+					Command="{Binding EncodeCommand}"
+					Padding="4"
+					IsEnabled="{Binding CanEncode}">
+				<Button.Content>
+					<StackPanel Orientation="Horizontal">
+						<materialIcons:MaterialIcon Kind="MusicNote"/>
+						<TextBlock Text="Encode Audio" Margin="5,0,5,0"/>
+					</StackPanel>
+				</Button.Content>
+			</Button>
+		</Grid>
+	</Grid>
+</UserControl>
