@@ -32,8 +32,10 @@ public static class FfmpegArguments
 	public const string ConcatDemuxerAllowAnyPath = "0";
 
 	/// <summary>
-	/// Demuxer packet queue size (before each <c>-i</c>). Larger values reduce starvation on
-	/// multi-input / concat remux when disk or demux lags the rest of the pipeline.
+	/// Muxer packet queue size (output option). FFmpeg 9+ rejects this as an input option;
+	/// input-side demuxer queuing was removed with the threaded scheduler redesign.
+	/// Prefer <see cref="FfmpegCommandLine.DefaultInputThreadQueue"/> which is a no-op so
+	/// existing call sites stay valid across FFmpeg 7–9.
 	/// </summary>
 	public const string ThreadQueueSize = "-thread_queue_size";
 	public const string DefaultThreadQueueSize = "512";
@@ -131,8 +133,13 @@ public static class FfmpegCommandLine
 		return string.Join(" ", parts);
 	}
 
+	/// <summary>
+	/// Formerly emitted <c>-thread_queue_size</c> before each <c>-i</c>. FFmpeg 9 treats that
+	/// flag as output-only and errors if it appears as an input option, so this returns a
+	/// skipped token. Call sites may keep invoking it for readability / future hooks.
+	/// </summary>
 	public static FfmpegOption DefaultInputThreadQueue() =>
-		FfmpegOption.Pair(FfmpegArguments.ThreadQueueSize, FfmpegArguments.DefaultThreadQueueSize);
+		FfmpegOption.Pair(string.Empty, string.Empty);
 
 	public static string Quoted(string value) => $"\"{value}\"";
 }

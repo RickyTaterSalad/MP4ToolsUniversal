@@ -107,7 +107,7 @@
       },
       "norm_label": "ffmpegoption",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L89"
+      "source_location": "L91"
     },
     {
       "id": "mp4toolslib_legacyfastencoding_mp4toolslib_legacyfastencoding",
@@ -1534,7 +1534,7 @@
       },
       "norm_label": "ffmpegcommandline",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L118"
+      "source_location": "L120"
     },
     {
       "id": "mp4toolslib_segmentreplacecomposer_mp4toolslib_segmentreplacecomposer",
@@ -2953,7 +2953,7 @@
       },
       "norm_label": ".pair()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L96"
+      "source_location": "L98"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_toargvtokens",
@@ -2971,7 +2971,7 @@
       },
       "norm_label": ".toargvtokens()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L101"
+      "source_location": "L103"
     },
     {
       "id": "mp4toolslib_ffmpegutils_mp4toolslib_ffmpegutils_getpreferredrenderdevice",
@@ -12735,13 +12735,13 @@
             "callee": "AddRange",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L129"
+            "line": "L131"
           }
         ]
       },
       "norm_label": ".build()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L120"
+      "source_location": "L122"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_defaultinputthreadqueue",
@@ -12759,7 +12759,7 @@
       },
       "norm_label": ".defaultinputthreadqueue()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L134"
+      "source_location": "L141"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_quoted",
@@ -12777,7 +12777,7 @@
       },
       "norm_label": ".quoted()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L137"
+      "source_location": "L144"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_positional",
@@ -12795,7 +12795,7 @@
       },
       "norm_label": ".positional()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L99"
+      "source_location": "L101"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_unary",
@@ -12813,7 +12813,7 @@
       },
       "norm_label": ".unary()",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L94"
+      "source_location": "L96"
     },
     {
       "id": "mp4toolslib_inningdetector_combineeditmapembedder_mp4toolslib_combineeditmapembedder_tryembedasync",
@@ -19300,7 +19300,7 @@
       },
       "norm_label": "isskipped",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L91"
+      "source_location": "L93"
     },
     {
       "id": "mp4toolslib_legacyfastencoding",
@@ -19722,56 +19722,56 @@
     },
     {
       "id": "nuget_avalonia",
-      "label": "Avalonia (12.1.4)",
+      "label": "Avalonia (12.1.6)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "avalonia (12.1.4)",
+      "norm_label": "avalonia (12.1.6)",
       "source_file": "MP4Tools/MP4Tools.csproj",
       "source_location": null
     },
     {
       "id": "nuget_avalonia_desktop",
-      "label": "Avalonia.Desktop (12.1.4)",
+      "label": "Avalonia.Desktop (12.1.6)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "avalonia.desktop (12.1.4)",
+      "norm_label": "avalonia.desktop (12.1.6)",
       "source_file": "MP4Tools/MP4Tools.csproj",
       "source_location": null
     },
     {
       "id": "nuget_avalonia_fonts_inter",
-      "label": "Avalonia.Fonts.Inter (12.1.4)",
+      "label": "Avalonia.Fonts.Inter (12.1.6)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "avalonia.fonts.inter (12.1.4)",
+      "norm_label": "avalonia.fonts.inter (12.1.6)",
       "source_file": "MP4Tools/MP4Tools.csproj",
       "source_location": null
     },
     {
       "id": "nuget_avalonia_themes_simple",
-      "label": "Avalonia.Themes.Simple (12.1.4)",
+      "label": "Avalonia.Themes.Simple (12.1.6)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "avalonia.themes.simple (12.1.4)",
+      "norm_label": "avalonia.themes.simple (12.1.6)",
       "source_file": "MP4Tools/MP4Tools.csproj",
       "source_location": null
     },
     {
       "id": "nuget_avalonia_wayland",
-      "label": "Avalonia.Wayland (12.1.4)",
+      "label": "Avalonia.Wayland (12.1.6)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "avalonia.wayland (12.1.4)",
+      "norm_label": "avalonia.wayland (12.1.6)",
       "source_file": "MP4Tools/MP4Tools.csproj",
       "source_location": null
     },
@@ -19810,45 +19810,45 @@
     },
     {
       "id": "nuget_microsoft_ml_onnxruntime",
-      "label": "Microsoft.ML.OnnxRuntime (1.31.0)",
+      "label": "Microsoft.ML.OnnxRuntime (1.32.0)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "microsoft.ml.onnxruntime (1.31.0)",
+      "norm_label": "microsoft.ml.onnxruntime (1.32.0)",
       "source_file": "MP4ToolsLib/MP4ToolsLib.csproj",
       "source_location": null
     },
     {
       "id": "nuget_opencvsharp4",
-      "label": "OpenCvSharp4 (4.13.0.20260627)",
+      "label": "OpenCvSharp4 (4.13.0.20261107)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "opencvsharp4 (4.13.0.20260627)",
+      "norm_label": "opencvsharp4 (4.13.0.20261107)",
       "source_file": "MP4ToolsLib/MP4ToolsLib.csproj",
       "source_location": null
     },
     {
       "id": "nuget_opencvsharp4_official_runtime_linux_x64",
-      "label": "OpenCvSharp4.official.runtime.linux-x64 (4.13.0.20260627)",
+      "label": "OpenCvSharp4.official.runtime.linux-x64 (4.13.0.20261107)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "opencvsharp4.official.runtime.linux-x64 (4.13.0.20260627)",
+      "norm_label": "opencvsharp4.official.runtime.linux-x64 (4.13.0.20261107)",
       "source_file": "MP4ToolsLib/MP4ToolsLib.csproj",
       "source_location": null
     },
     {
       "id": "nuget_opencvsharp4_runtime_win",
-      "label": "OpenCvSharp4.runtime.win (4.13.0.20260627)",
+      "label": "OpenCvSharp4.runtime.win (4.13.0.20261107)",
       "_origin": "ast",
       "community": 13,
       "community_name": "MP4Tools.csproj",
       "file_type": "code",
-      "norm_label": "opencvsharp4.runtime.win (4.13.0.20260627)",
+      "norm_label": "opencvsharp4.runtime.win (4.13.0.20261107)",
       "source_file": "MP4ToolsLib/MP4ToolsLib.csproj",
       "source_location": null
     },
@@ -38399,7 +38399,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L120",
+      "source_location": "L122",
       "weight": 1.0
     },
     {
@@ -38411,7 +38411,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L135",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -47624,7 +47624,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L91",
+      "source_location": "L93",
       "weight": 1.0
     },
     {
@@ -50286,7 +50286,7 @@
         "ref_token": "FfmpegOption"
       },
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L122",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
@@ -55415,7 +55415,7 @@
         "ref_token": "IEnumerable"
       },
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L122",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
@@ -58102,7 +58102,7 @@
         "ref_token": "FfmpegOption"
       },
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L134",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -58147,7 +58147,7 @@
         "ref_token": "IEnumerable"
       },
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L101",
+      "source_location": "L103",
       "weight": 1.0
     },
     {
@@ -62280,7 +62280,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L118",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -62296,17 +62296,6 @@
     },
     {
       "source": "mp4toolslib_ffmpegcli",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L89",
-      "weight": 1.0
-    },
-    {
-      "source": "mp4toolslib_ffmpegcli",
       "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegarguments",
       "relation": "contains",
       "_origin": "ast",
@@ -62314,6 +62303,17 @@
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_ffmpegcli",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/FfmpegCli.cs",
+      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -67888,7 +67888,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L122",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
@@ -67899,7 +67899,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L134",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -67910,40 +67910,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L137",
-      "weight": 1.0
-    },
-    {
-      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_toargvtokens",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L101",
-      "weight": 1.0
-    },
-    {
-      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_unary",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L94",
-      "weight": 1.0
-    },
-    {
-      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_pair",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L96",
+      "source_location": "L144",
       "weight": 1.0
     },
     {
@@ -67954,7 +67921,40 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/FfmpegCli.cs",
-      "source_location": "L99",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_toargvtokens",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/FfmpegCli.cs",
+      "source_location": "L103",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_unary",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/FfmpegCli.cs",
+      "source_location": "L96",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_pair",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/FfmpegCli.cs",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -72016,5 +72016,5 @@
       "source_file": "MP4Tools/Notes/1_vs_1_working_analysis.md"
     }
   ],
-  "built_at_commit": "dd0b5a8a1e52e62ee6e3c6745c53fc9522859499"
+  "built_at_commit": "a59ffb1c98c4ac4c0dbf92f6776e9685c6152b59"
 }

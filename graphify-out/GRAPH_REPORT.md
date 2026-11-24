@@ -1,7 +1,7 @@
-# Graph Report - MP4ToolsUniversal  (2026-11-21)
+# Graph Report - MP4ToolsUniversal  (2026-11-22)
 
 ## Corpus Check
-- 101 files · ~56,983 words
+- 101 files · ~57,045 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dd0b5a8a`
+- Built from commit: `a59ffb1c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -190,7 +190,7 @@ Nodes (12): IReadOnlyList, DrawTextPositionOption, DisplayName, Value, DrawTextU
 
 ### Community 13 - "MP4Tools.csproj"
 Cohesion: 0.11
-Nodes (16): net10.0, Microsoft.NET.Sdk, net10.0, Microsoft.NET.Sdk, Avalonia (12.1.4), Avalonia.Desktop (12.1.4), Avalonia.Fonts.Inter (12.1.4), Avalonia.Themes.Simple (12.1.4) (+8 more)
+Nodes (16): net10.0, Microsoft.NET.Sdk, net10.0, Microsoft.NET.Sdk, Avalonia (12.1.6), Avalonia.Desktop (12.1.6), Avalonia.Fonts.Inter (12.1.6), Avalonia.Themes.Simple (12.1.6) (+8 more)
 
 ### Community 14 - "MainWindowViewModel"
 Cohesion: 0.10
