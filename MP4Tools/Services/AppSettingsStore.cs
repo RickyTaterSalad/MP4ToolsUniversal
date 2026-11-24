@@ -29,7 +29,8 @@ public sealed class AppUserSettings
 	public bool? DeleteTrimSegmentsAfterTrimAndCombine { get; set; }
 
 	/// <summary>
-	/// When true (default), trim/combine re-encode to Resolve-safe HEVC MP4. When false, use fast stream-copy (may break DaVinci Resolve).
+	/// When true (default), trim uses MPEG-TS roundtrip + Opus (video stream-copy; overlays still full-encode).
+	/// When false, use fast stream-copy (may break DaVinci Resolve).
 	/// </summary>
 	public bool UseResolveSafeEncoding { get; set; } = true;
 

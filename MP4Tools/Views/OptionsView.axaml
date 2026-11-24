@@ -100,10 +100,10 @@
 				<ScrollViewer>
 					<StackPanel Margin="8,8,16,16" Spacing="14">
 						<TextBlock Text="Encoding" FontWeight="SemiBold" FontSize="16"/>
-						<ToggleSwitch Content="Resolve-safe encoding (re-encode for DaVinci Resolve)"
+						<ToggleSwitch Content="Resolve-safe encoding (MPEG-TS rebuild + Opus for DaVinci Resolve)"
 											OffContent="" OnContent=""
 											IsChecked="{Binding UseResolveSafeEncoding}"
-											ToolTip.Tip="When enabled, trim re-encodes video to clean 8-bit HEVC MP4. Combine always uses stream copy. When disabled, trim uses fast stream-copy (may crash or misalign in Resolve)."/>
+											ToolTip.Tip="When enabled, trim stream-copies video through an MPEG-TS intermediate (rebuilds timing) then remuxes to MP4 with Opus — typically ~20× faster than a full HEVC encode. Label overlays still force a full encode. Combine uses stream copy of Resolve-safe segments. When disabled, trim uses fast stream-copy (may crash or misalign in Resolve)."/>
 					</StackPanel>
 				</ScrollViewer>
 			</TabItem>

@@ -447,7 +447,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 				var resolveSafe = EncodingSettingsRuntime.Current.UseResolveSafeEncoding;
 				if (resolveSafe)
 				{
-					Logger.Log("Combining trimmed files (concat demuxer, stream copy — segments already re-encoded)...");
+					Logger.Log("Combining trimmed files (concat demuxer, stream copy — segments already Resolve-safe)...");
 					var fileList = TempPathHelper.GetTempFileName();
 					try
 					{
@@ -696,61 +696,82 @@ public partial class TrimViewModel : MP4ViewModelBase
 					drawInner = DrawTextUtils.CreateVideoOverlayText(range.Label, range.SelectedDrawTextPosition).Trim('"');
 				}
 
-				var trimParts = new List<FfmpegOption?>();
-				var encodingTail = new List<FfmpegOption?>();
-
-				if (resolveSafe)
+				if (resolveSafe && string.IsNullOrWhiteSpace(drawInner))
 				{
-					// HandBrake "4K Re-encode High Quality": always x265 Main10 (ffmpeg cannot load HB presets).
-					const bool encodeTenBit = true;
-					Logger.Log(IsInput10Bit
-						? $"Resolve-safe trim: 10-bit Main10 HEVC ({VideoBitDepth}), CRF {DaVinciOutputEncoding.SoftwareCrf}, preset {DaVinciOutputEncoding.SoftwareEncoderPreset}."
-						: $"Resolve-safe trim: encoding to 10-bit Main10 HEVC (source {VideoBitDepth}), CRF {DaVinciOutputEncoding.SoftwareCrf}, preset {DaVinciOutputEncoding.SoftwareEncoderPreset}.");
-
-					var vfOpt = DaVinciOutputEncoding.BuildVideoFilterOption(drawInner, hwAccel, encodeTenBit: encodeTenBit);
-					var afOpt = DaVinciOutputEncoding.BuildAudioTimestampResetOption();
-					DaVinciOutputEncoding.AppendVideoEncodeOptions(encodingTail, hwAccel, encodeTenBit);
-					encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.SelectAudioCodec, encPrefs.TrimAudioCodec));
-					encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.AudioChannels, "2"));
-					encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.AudioBitrate, "192k"));
-					encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.Vbr, "on"));
-					DaVinciOutputEncoding.AppendPreInputHwOptions(trimParts, hwAccel);
-					trimParts.AddRange(
-						FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, range.StartRange.AsInputParameterString()),
-						FfmpegCommandLine.DefaultInputThreadQueue(),
-						FfmpegOption.Pair(FfmpegArguments.Input, quotedInput),
-						string.IsNullOrWhiteSpace(endString)
-							? null
-							: FfmpegOption.Pair(FfmpegArguments.LimitOutputDuration, endString),
-						vfOpt,
-						afOpt
-					);
-					DaVinciOutputEncoding.AppendPostInputHwOptions(trimParts, hwAccel);
+					// Experiment 05: MPEG-TS roundtrip rebuilds timing; video stays stream-copied.
+					Logger.Log(string.IsNullOrWhiteSpace(endString)
+						? "Resolve-safe trim: MPEG-TS timing rebuild + Opus through EOF (video stream-copy)."
+						: "Resolve-safe trim: MPEG-TS timing rebuild + Opus (video stream-copy).");
+					await DaVinciMpegTsRoundtrip.TrimAsync(
+						inputFullPath,
+						trimOutputPath,
+						range.StartRange.AsInputParameterString(),
+						endString,
+						encPrefs.TrimAudioCodec,
+						ct,
+						Logger.Log,
+						(args, token, wd) => RunAndLogFFMpegAsync(args, token, wd),
+						workDir,
+						InputProbeVideoCodecName).ConfigureAwait(false);
 				}
 				else
 				{
-					Logger.Log(string.IsNullOrWhiteSpace(endString)
-						? "Using fast stream-copy trim through EOF (end bound disabled)."
-						: "Using fast stream-copy trim (Resolve-safe encoding disabled).");
-					LegacyFastEncoding.AppendTrimOptions(
-						trimParts,
-						encodingTail,
-						hwAccel,
-						encPrefs.TrimAudioCodec,
-						range.StartRange.AsInputParameterString(),
-						quotedInput,
-						endString,
-						drawInner);
+					var trimParts = new List<FfmpegOption?>();
+					var encodingTail = new List<FfmpegOption?>();
+
+					if (resolveSafe)
+					{
+						// Labels/overlays need a full encode; stream-copy cannot burn drawText.
+						const bool encodeTenBit = true;
+						Logger.Log(IsInput10Bit
+							? $"Resolve-safe trim (label overlay): 10-bit Main10 HEVC ({VideoBitDepth}), CRF {DaVinciOutputEncoding.SoftwareCrf}, preset {DaVinciOutputEncoding.SoftwareEncoderPreset}."
+							: $"Resolve-safe trim (label overlay): encoding to 10-bit Main10 HEVC (source {VideoBitDepth}), CRF {DaVinciOutputEncoding.SoftwareCrf}, preset {DaVinciOutputEncoding.SoftwareEncoderPreset}.");
+
+						var vfOpt = DaVinciOutputEncoding.BuildVideoFilterOption(drawInner, hwAccel, encodeTenBit: encodeTenBit);
+						var afOpt = DaVinciOutputEncoding.BuildAudioTimestampResetOption();
+						DaVinciOutputEncoding.AppendVideoEncodeOptions(encodingTail, hwAccel, encodeTenBit);
+						encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.SelectAudioCodec, encPrefs.TrimAudioCodec));
+						encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.AudioChannels, "2"));
+						encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.AudioBitrate, "192k"));
+						encodingTail.Add(FfmpegOption.Pair(FfmpegArguments.Vbr, "on"));
+						DaVinciOutputEncoding.AppendPreInputHwOptions(trimParts, hwAccel);
+						trimParts.AddRange(
+							FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, range.StartRange.AsInputParameterString()),
+							FfmpegCommandLine.DefaultInputThreadQueue(),
+							FfmpegOption.Pair(FfmpegArguments.Input, quotedInput),
+							string.IsNullOrWhiteSpace(endString)
+								? null
+								: FfmpegOption.Pair(FfmpegArguments.LimitOutputDuration, endString),
+							vfOpt,
+							afOpt
+						);
+						DaVinciOutputEncoding.AppendPostInputHwOptions(trimParts, hwAccel);
+					}
+					else
+					{
+						Logger.Log(string.IsNullOrWhiteSpace(endString)
+							? "Using fast stream-copy trim through EOF (end bound disabled)."
+							: "Using fast stream-copy trim (Resolve-safe encoding disabled).");
+						LegacyFastEncoding.AppendTrimOptions(
+							trimParts,
+							encodingTail,
+							hwAccel,
+							encPrefs.TrimAudioCodec,
+							range.StartRange.AsInputParameterString(),
+							quotedInput,
+							endString,
+							drawInner);
+					}
+
+					trimParts.AddRange(encodingTail);
+					if (resolveSafe)
+						DaVinciOutputEncoding.AppendMp4OutputOptions(trimParts);
+					trimParts.Add(FfmpegOption.Positional(FfmpegCommandLine.Quoted(trimOutputPath)));
+
+					var args = FfmpegCommandLine.Build(trimParts);
+					await RunAndLogFFMpegAsync(args, ct, workDir).ConfigureAwait(false);
 				}
 
-				trimParts.AddRange(encodingTail);
-				if (resolveSafe)
-					DaVinciOutputEncoding.AppendMp4OutputOptions(trimParts);
-				trimParts.Add(FfmpegOption.Positional(FfmpegCommandLine.Quoted(trimOutputPath)));
-
-				var args = FfmpegCommandLine.Build(trimParts);
-
-				await RunAndLogFFMpegAsync(args, ct, workDir).ConfigureAwait(false);
 				if (!File.Exists(trimOutputPath))
 				{
 					Logger.Log($"Trim failed: expected output was not created: {trimOutputPath}");

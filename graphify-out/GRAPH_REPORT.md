@@ -1,40 +1,40 @@
-# Graph Report - MP4ToolsUniversal  (2026-11-22)
+# Graph Report - MP4ToolsUniversal  (2026-11-24)
 
 ## Corpus Check
-- 101 files · ~57,045 words
+- 103 files · ~57,924 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1606 nodes · 3252 edges · 88 communities (71 shown, 15 thin omitted)
+- 1622 nodes · 3292 edges · 86 communities (74 shown, 11 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 112 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a59ffb1c`
+- Built from commit: `80789823`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- .Pair
+- .PrependIntroAsync
 - CombineFile
 - .HasFilePayload
-- Task
+- .Log
 - FFMpegUtils
 - CombineViewModel
 - RecordingJsonElapsedOffset
 - TrimViewModel
 - ReplaceSegmentViewModel
 - AppUserSettings
-- .CreateAsync
+- .DetectFromSamplesAsync
 - Resolve MP4 Compatibility
-- DrawTextPosition
+- DrawTextUtils
 - MP4Tools.csproj
 - MainWindowViewModel
 - GenerateIntroViewModel
-- .OnPropertyChanged
+- .RebuildEndSkipRangesAndClamp
 - TimeRange
 - CombineEditMap
-- .Combine
+- .GetTempPath
 - BoxScoreUploader
 - RewriteIntroViewModel
 - YoloOnnxDetector
@@ -52,15 +52,15 @@
 - ModifiedRecordingUploader
 - InningDetectorView
 - InningDetectionArtifactSession
-- .PrependIntroAsync
+- StreamProbeInfo
 - MP4Tools.ViewModels
-- .Log
+- .ReadFileInfoAsync
 - LrfInningDetectorViewModel
 - Options
 - UiBehaviorSettingsRuntime
 - ViewLocator
 - UserControl
-- .ApplyAsync
+- IntroTheme
 - ExportPendingIntro
 - .Apply
 - InningDetectorViewModel
@@ -71,40 +71,39 @@
 - TrimView
 - .EnsureDetectorModelAsync
 - ExportTrimState
-- .ScheduleEdgeDurationRefresh
+- EventInfoDefaultsWindow
 - CombineEditMapIO
 - LrfInningDetectorView
 - ReplaceSegmentView
 - ReplaceSegmentRange
 - RelayCommand
-- .DetectWithResolvedLrfAsync
+- .DetectCoreAsync
 - HalfInningDetector
 - YesNoConfirmWindow
 - .ExtractAsync
 - InningDetectionResult
 - IReadOnlyList
 - .ReadIntroAsync
-- .PickRefineBatterRunStart
+- .RefineHalfInningStartAsync
 - DefaultOutputPathRuntime
 - .ApplyFrom
-- ArtifactSegmentInfo
+- .ReadIntroFromImageAsync
 - Phase
-- .BuildSessionJson
+- OpenRouterIntroDto
 - export_baseballcv_onnx.sh
 - IntroScreenReadResult
 - .FormatHalfInning
-- .OnInputPathSet
-- .CombineInternal
+- GenerateIntroView
+- .RefreshPreviewAsync
 - AudioEncodeView
-- FfmpegProgressParser
+- .RefreshReferenceProbeAsync
+- .OnDrop
 - ffmpeg commands
-- .AppendMp4ToTsAudioOptions
-- .GetMp4ToAnnexBOption
-- Options
+- Resolve-safe Trim (MPEG-TS roundtrip + Opus)
 
 ## God Nodes (most connected - your core abstractions)
 1. `CombineViewModel` - 112 edges
-2. `MP4ToolsLib` - 64 edges
+2. `MP4ToolsLib` - 65 edges
 3. `ReplaceSegmentViewModel` - 56 edges
 4. `TrimViewModel` - 53 edges
 5. `Options` - 46 edges
@@ -121,10 +120,10 @@
   MP4Tools/ViewModels/CombineViewModel.cs → MP4ToolsLib/CombineFile.cs
 - `CombineViewModel` --references--> `TimeRange`  [EXTRACTED]
   MP4Tools/ViewModels/CombineViewModel.cs → MP4ToolsLib/TimeRange.cs
+- `GenerateIntroViewModel` --references--> `IntroTheme`  [EXTRACTED]
+  MP4Tools/ViewModels/GenerateIntroViewModel.cs → MP4ToolsLib/IntroTheme.cs
 - `ReplaceSegmentRange` --references--> `TimeRange`  [EXTRACTED]
   MP4Tools/ViewModels/ReplaceSegmentRange.cs → MP4ToolsLib/TimeRange.cs
-- `ReplaceSegmentViewModel` --references--> `TimeRange`  [EXTRACTED]
-  MP4Tools/ViewModels/ReplaceSegmentViewModel.cs → MP4ToolsLib/TimeRange.cs
 
 ## Import Cycles
 - None detected.
@@ -134,23 +133,23 @@
 - **Resolve-safe re-encode remediation path** — mp4tools_notes_1_vs_1_working_analysis_libx265_reencode, mp4tools_notes_1_vs_1_working_analysis_1_working_mp4, mp4tools_notes_1_vs_1_working_analysis_ffmpeg, mp4tools_notes_1_vs_1_working_analysis_hevc_main_8bit [EXTRACTED 1.00]
 - **1.mp4 vs 1_working.mp4 container contrast** — mp4tools_notes_1_vs_1_working_analysis_1_mp4, mp4tools_notes_1_vs_1_working_analysis_1_working_mp4, mp4tools_notes_1_vs_1_working_analysis_ctts_box, mp4tools_notes_1_vs_1_working_analysis_colr_box, mp4tools_notes_1_vs_1_working_analysis_hevc_main_10, mp4tools_notes_1_vs_1_working_analysis_hevc_main_8bit [EXTRACTED 1.00]
 
-## Communities (88 total, 15 thin omitted)
+## Communities (86 total, 11 thin omitted)
 
-### Community 0 - ".Pair"
-Cohesion: 0.15
-Nodes (8): ICollection, DaVinciOutputEncoding, IEnumerable, FfmpegArguments, FfmpegOption, IsSkipped, ICollection, LegacyFastEncoding
+### Community 0 - ".PrependIntroAsync"
+Cohesion: 0.06
+Nodes (37): Func, IProgress, CancellationToken, Action, CancellationToken, Task, DaVinciMpegTsRoundtrip, ICollection (+29 more)
 
 ### Community 1 - "CombineFile"
-Cohesion: 0.11
-Nodes (11): IEnumerable, IReadOnlyList, SelectionChangedEventArgs, IEnumerable, IReadOnlyList, List, CombineFile, Name (+3 more)
+Cohesion: 0.12
+Nodes (12): IEnumerable, IReadOnlyList, PointerPressedEventArgs, SelectionChangedEventArgs, IEnumerable, IReadOnlyList, List, CombineFile (+4 more)
 
 ### Community 2 - ".HasFilePayload"
-Cohesion: 0.18
-Nodes (8): IDataTransfer, HashSet, IReadOnlyList, Task, FileDropHelper, DragEventArgs, DragEventArgs, DragEventArgs
+Cohesion: 0.17
+Nodes (8): IDataTransfer, DragEventArgs, HashSet, IReadOnlyList, Task, FileDropHelper, DragEventArgs, DragEventArgs
 
-### Community 3 - "Task"
-Cohesion: 0.21
-Nodes (3): CancellationToken, JsonNode, Task
+### Community 3 - ".Log"
+Cohesion: 0.16
+Nodes (6): Exception, IReadOnlyDictionary, CancellationToken, JsonNode, List, Task
 
 ### Community 4 - "FFMpegUtils"
 Cohesion: 0.14
@@ -158,35 +157,35 @@ Nodes (17): audio, height, Lazy, Action, CancellationToken, HashSet, JsonElement
 
 ### Community 5 - "CombineViewModel"
 Cohesion: 0.05
-Nodes (32): ConcurrentDictionary, AsyncRelayCommand, DateTime, LogOperationSource, ObservableCollection, RelayCommand, CombineViewModel, CanCombine (+24 more)
+Nodes (34): ConcurrentDictionary, AsyncRelayCommand, CancellationTokenSource, DateTime, LogOperationSource, ObservableCollection, RelayCommand, CombineViewModel (+26 more)
 
 ### Community 6 - "RecordingJsonElapsedOffset"
-Cohesion: 0.17
-Nodes (13): Elapsed, Action, CancellationToken, DateTime, HashSet, JsonNode, JsonObject, JsonSerializerOptions (+5 more)
+Cohesion: 0.14
+Nodes (15): Elapsed, DateTime, FileUtils, Action, CancellationToken, DateTime, HashSet, JsonNode (+7 more)
 
 ### Community 7 - "TrimViewModel"
 Cohesion: 0.06
 Nodes (30): AsyncRelayCommand, IReadOnlyList, LogOperationSource, ObservableCollection, RelayCommand, TimeSpan, TrimViewModel, AddTimeRangeCommand (+22 more)
 
 ### Community 8 - "ReplaceSegmentViewModel"
-Cohesion: 0.08
-Nodes (25): AsyncRelayCommand, IReadOnlyList, LogOperationSource, ObservableCollection, RelayCommand, Task, TimeSpan, ReplaceSegmentViewModel (+17 more)
+Cohesion: 0.07
+Nodes (26): AsyncRelayCommand, IReadOnlyList, List, LogOperationSource, ObservableCollection, RelayCommand, Task, TimeSpan (+18 more)
 
 ### Community 9 - "AppUserSettings"
 Cohesion: 0.11
 Nodes (18): JsonSerializerOptions, AppSettingsStore, Current, SettingsFilePath, AppUserSettings, BaseballLoggerApiKey, BaseballLoggerServerUrl, DefaultOutputDirectory (+10 more)
 
-### Community 10 - ".CreateAsync"
-Cohesion: 0.21
-Nodes (8): Action, CancellationToken, JsonElement, Task, Uri, BoxScoreSessionCreator, CreateBoxScoreSessionRequest, CreateBoxScoreSessionResult
+### Community 10 - ".DetectFromSamplesAsync"
+Cohesion: 0.22
+Nodes (7): CancellationToken, IReadOnlyList, Options, Task, TimedSampleFrame, Mat, Vec3b
 
 ### Community 11 - "Resolve MP4 Compatibility"
 Cohesion: 0.22
 Nodes (16): 1.mp4, 1_working.mp4, B-frames, Broken MP4 timeline, colr box, ctts box, DaVinci Resolve, Edit list (+8 more)
 
-### Community 12 - "DrawTextPosition"
-Cohesion: 0.16
-Nodes (12): IReadOnlyList, DrawTextPositionOption, DisplayName, Value, DrawTextUtils, DrawTextPositionOptions, DrawTextPositions, DrawTextPosition (+4 more)
+### Community 12 - "DrawTextUtils"
+Cohesion: 0.24
+Nodes (7): IReadOnlyList, DrawTextPositionOption, DisplayName, Value, DrawTextUtils, DrawTextPositionOptions, DrawTextPositions
 
 ### Community 13 - "MP4Tools.csproj"
 Cohesion: 0.11
@@ -197,8 +196,8 @@ Cohesion: 0.10
 Nodes (16): AiViewModel, InningDetectorViewModel, LrfInningDetectorViewModel, EditViewModel, AudioEncodeViewModel, ReplaceSegmentViewModel, RewriteIntroViewModel, MainWindowViewModel (+8 more)
 
 ### Community 15 - "GenerateIntroViewModel"
-Cohesion: 0.05
-Nodes (34): Bitmap, AsyncRelayCommand, CancellationToken, CancellationTokenSource, IReadOnlyList, LogOperationSource, RelayCommand, Task (+26 more)
+Cohesion: 0.09
+Nodes (19): AsyncRelayCommand, IReadOnlyList, LogOperationSource, RelayCommand, GenerateIntroViewModel, AddToCombineCommand, CanAddToCombine, CancelEmbeddedCommand (+11 more)
 
 ### Community 17 - "TimeRange"
 Cohesion: 0.18
@@ -206,15 +205,15 @@ Nodes (7): INotifyPropertyChanged, IReadOnlyList, TimeRange, Hours, Minutes, Ran
 
 ### Community 18 - "CombineEditMap"
 Cohesion: 0.09
-Nodes (23): Path, DateTimeOffset, IReadOnlyList, List, CombineEditMap, Clips, CombineMapPath, CreatedUtc (+15 more)
+Nodes (22): Path, DateTimeOffset, IReadOnlyList, List, CombineEditMap, Clips, CombineMapPath, CreatedUtc (+14 more)
 
-### Community 19 - ".Combine"
-Cohesion: 0.11
-Nodes (12): CheckResult, ConcurrentQueue, EndSeconds, Estimate, Task, DiskSpaceWarning, IEnumerable, CheckResult (+4 more)
+### Community 19 - ".GetTempPath"
+Cohesion: 0.09
+Nodes (15): CheckResult, EndSeconds, Estimate, Task, DiskSpaceWarning, IEnumerable, CheckResult, DiskSpaceEstimator (+7 more)
 
 ### Community 20 - "BoxScoreUploader"
-Cohesion: 0.09
-Nodes (25): HttpClient, Action, CancellationToken, JsonElement, Task, Uri, BoxScoreUploader, UploadBoxScoreResult (+17 more)
+Cohesion: 0.12
+Nodes (16): HttpClient, Action, CancellationToken, JsonElement, Task, Uri, BoxScoreSessionCreator, CreateBoxScoreSessionRequest (+8 more)
 
 ### Community 21 - "RewriteIntroViewModel"
 Cohesion: 0.08
@@ -229,8 +228,8 @@ Cohesion: 0.11
 Nodes (15): PendingIntroSpec, BackgroundColor, Details, DetailsFontSize, DisplaySummary, DurationSeconds, HasContent, LineGap (+7 more)
 
 ### Community 24 - "CombineView"
-Cohesion: 0.07
-Nodes (18): DispatcherTimer, IPointer, KeyEventArgs, ListBoxItem, EventArgs, IReadOnlyList, List, PointerPressedEventArgs (+10 more)
+Cohesion: 0.12
+Nodes (12): DispatcherTimer, IPointer, ListBoxItem, EventArgs, IReadOnlyList, List, RoutedEventArgs, CombineView (+4 more)
 
 ### Community 25 - "OptionsViewModel"
 Cohesion: 0.17
@@ -241,28 +240,28 @@ Cohesion: 0.11
 Nodes (18): List, ExportReplaceSegmentRange, End, Label, PendingIntro, ReplaceWithText, Start, ExportReplaceSegmentState (+10 more)
 
 ### Community 27 - "AudioEncodeViewModel"
-Cohesion: 0.08
-Nodes (19): AsyncRelayCommand, CancellationToken, IReadOnlyList, LogOperationSource, Task, AudioEncodeViewModel, AudioTargetOptions, EncodeCommand (+11 more)
+Cohesion: 0.07
+Nodes (21): AsyncRelayCommand, CancellationToken, IReadOnlyList, LogOperationSource, Task, AudioEncodeViewModel, AudioTargetOptions, EncodeCommand (+13 more)
 
 ### Community 28 - "StartStopRange"
-Cohesion: 0.16
-Nodes (9): StartStopRange, EndRange, EndRangeDisplay, HasEndBound, InputPath, Label, SelectedDrawTextPosition, SourceFileName (+1 more)
+Cohesion: 0.11
+Nodes (14): DrawTextPosition, BottomLeft, BottomRight, TopLeft, TopRight, StartStopRange, EndRange, EndRangeDisplay (+6 more)
 
 ### Community 29 - ".WriteSessionAndYoutubeAsync"
-Cohesion: 0.27
-Nodes (8): JsonPath, YoutubeDescriptionPath, Action, CancellationToken, JsonObject, JsonSerializerOptions, Task, InningDetectionRecordingWriter
+Cohesion: 0.19
+Nodes (10): JsonPath, YoutubeDescriptionPath, Action, CancellationToken, DateTime, IReadOnlyList, JsonObject, JsonSerializerOptions (+2 more)
 
 ### Community 30 - "MP4ToolsLib"
 Cohesion: 0.11
-Nodes (6): MP4Tools.Services, MP4ToolsLib, FolderOpener, CombineEditMapEmbedder, IntroTitleCardClassifier, IntroFrameExtractor
+Nodes (5): MP4Tools.Services, MP4ToolsLib, CombineEditMapEmbedder, IntroTitleCardClassifier, IntroFrameExtractor
 
 ### Community 31 - "LogViewModel"
-Cohesion: 0.06
-Nodes (27): LogOperationSource, AudioEncode, Combine, GenerateIntro, InningDetector, LrfInningDetector, None, ReplaceSegment (+19 more)
+Cohesion: 0.07
+Nodes (26): ConcurrentQueue, LogOperationSource, AudioEncode, Combine, GenerateIntro, InningDetector, LrfInningDetector, None (+18 more)
 
 ### Community 33 - "MP4ViewModelBase"
-Cohesion: 0.07
-Nodes (24): EventArgs, Task, MP4ViewModelBase, CanClear, CanStop, ClearCommand, InputPath, InputProbeVideoCodecName (+16 more)
+Cohesion: 0.10
+Nodes (16): Action, CancellationToken, CancellationTokenSource, EventArgs, Process, Task, MP4ViewModelBase, CanClear (+8 more)
 
 ### Community 34 - "ModifiedRecordingUploader"
 Cohesion: 0.20
@@ -274,18 +273,14 @@ Nodes (3): DragEventArgs, RoutedEventArgs, InningDetectorView
 
 ### Community 36 - "InningDetectionArtifactSession"
 Cohesion: 0.09
-Nodes (22): Action, CancellationToken, IReadOnlyList, JsonSerializerOptions, List, Rect2d, Task, InningDetectionArtifactSession (+14 more)
+Nodes (18): Action, JsonSerializerOptions, List, Rect2d, InningDetectionArtifactSession, CombineMapCopyPath, DetectorOptionsPath, EventsCombinedPath (+10 more)
 
-### Community 37 - ".PrependIntroAsync"
-Cohesion: 0.18
-Nodes (7): IProgress, Action, CancellationToken, Task, IntroVideoComposerAsync, Font, IntroVideoFontScaling
-
-### Community 39 - ".Log"
-Cohesion: 0.13
-Nodes (8): Exception, Action, CancellationToken, CancellationTokenSource, Process, CancellationToken, List, Task
+### Community 37 - "StreamProbeInfo"
+Cohesion: 0.14
+Nodes (12): StreamProbeInfo, BitDepth, ChannelLayout, Channels, CodecName, CodecType, FrameRate, Height (+4 more)
 
 ### Community 40 - "LrfInningDetectorViewModel"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (10): AsyncRelayCommand, LogOperationSource, ObservableCollection, Task, LrfInningDetectorViewModel, DetectCommand, DetectedEventLines, MatchedLrfLines (+2 more)
 
 ### Community 41 - "Options"
@@ -301,12 +296,12 @@ Cohesion: 0.33
 Nodes (3): Control, IDataTemplate, ViewLocator
 
 ### Community 44 - "UserControl"
-Cohesion: 0.20
-Nodes (7): AiView, EditView, List, RoutedEventArgs, GenerateIntroView, OptionsView, UserControl
+Cohesion: 0.14
+Nodes (7): AiView, EditView, EventArgs, LogView, OptionsView, UserControl, VisualTreeAttachmentEventArgs
 
-### Community 45 - ".ApplyAsync"
-Cohesion: 0.19
-Nodes (13): FfmpegCommandLine, Action, CancellationToken, Task, Action, CancellationToken, Task, Action (+5 more)
+### Community 45 - "IntroTheme"
+Cohesion: 0.17
+Nodes (10): IReadOnlyList, IntroTheme, BackgroundColor, DetailsFontSize, LineGap, Name, Presets, SubtitleFontSize (+2 more)
 
 ### Community 46 - "ExportPendingIntro"
 Cohesion: 0.18
@@ -317,16 +312,16 @@ Cohesion: 0.14
 Nodes (11): EncodingSettingsRuntime, Current, OpenRouterSettingsRuntime, ApiKey, Model, EncodingSettingsDto, AudioCodec, HardwareAcceleration (+3 more)
 
 ### Community 48 - "InningDetectorViewModel"
-Cohesion: 0.18
-Nodes (9): AsyncRelayCommand, LogOperationSource, ObservableCollection, Task, InningDetectorViewModel, DetectCommand, DetectedEventLines, OperationLogSource (+1 more)
+Cohesion: 0.14
+Nodes (10): FolderOpener, AsyncRelayCommand, LogOperationSource, ObservableCollection, Task, InningDetectorViewModel, DetectCommand, DetectedEventLines (+2 more)
 
 ### Community 49 - "BaseballLoggerSettingsRuntime"
 Cohesion: 0.40
 Nodes (3): BaseballLoggerSettingsRuntime, ApiKey, ServerUrl
 
 ### Community 50 - "InningDetectionArtifactManifest"
-Cohesion: 0.07
-Nodes (27): DateTimeOffset, InningDetectionArtifactManifest, CombineMapCopyPath, CombineMapPath, CreatedLocal, DetectorOptionsPath, EventsCombinedPath, EventsGamePath (+19 more)
+Cohesion: 0.06
+Nodes (35): DateTimeOffset, ArtifactSegmentInfo, ClipIndex, ContributionSeconds, GameStartSeconds, LocalStartSeconds, MediaPath, InningDetectionArtifactManifest (+27 more)
 
 ### Community 51 - "MP4Tools"
 Cohesion: 0.16
@@ -345,11 +340,15 @@ Cohesion: 0.28
 Nodes (6): Action, CancellationToken, IEnumerable, Task, ResolvedYoloModel, YoloModelStore
 
 ### Community 55 - "ExportTrimState"
-Cohesion: 0.33
-Nodes (4): ExportTrimState, InputFile, OutputFolderName, StartStopRanges
+Cohesion: 0.22
+Nodes (5): List, ExportTrimState, InputFile, OutputFolderName, StartStopRanges
+
+### Community 57 - "EventInfoDefaultsWindow"
+Cohesion: 0.23
+Nodes (5): KeyEventArgs, RoutedEventArgs, SelectionChangedEventArgs, EventInfoDefaultsWindow, TappedEventArgs
 
 ### Community 58 - "CombineEditMapIO"
-Cohesion: 0.33
+Cohesion: 0.31
 Nodes (5): Action, CancellationToken, JsonSerializerOptions, Task, CombineEditMapIO
 
 ### Community 59 - "LrfInningDetectorView"
@@ -364,16 +363,16 @@ Nodes (3): List, RoutedEventArgs, ReplaceSegmentView
 Cohesion: 0.15
 Nodes (9): Guid, PropertyChangedEventArgs, ReplaceSegmentRange, EndSeconds, HasReplacement, Id, IsValid, ReplacementStatus (+1 more)
 
-### Community 63 - ".DetectWithResolvedLrfAsync"
-Cohesion: 0.33
-Nodes (6): Action, CancellationToken, IReadOnlyList, List, Task, LrfInningDetector
+### Community 63 - ".DetectCoreAsync"
+Cohesion: 0.27
+Nodes (8): Action, CancellationToken, IReadOnlyList, List, Task, LrfInningDetector, Options, DetectorOptions
 
 ### Community 64 - "HalfInningDetector"
-Cohesion: 0.17
-Nodes (13): IRefineMediaSource, Action, CancellationToken, List, Task, TimeSpan, HalfInningDetector, IRefineMediaSource (+5 more)
+Cohesion: 0.23
+Nodes (8): Action, CancellationToken, List, Task, TimeSpan, FrameSignals, HalfInningDetector, TimedSampleFrame
 
 ### Community 65 - "YesNoConfirmWindow"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (4): MainWindow, RoutedEventArgs, YesNoConfirmWindow, Window
 
 ### Community 66 - ".ExtractAsync"
@@ -385,64 +384,76 @@ Cohesion: 0.17
 Nodes (12): IReadOnlyList, InningDetectionEvent, ElapsedSeconds, Kind, Label, InningDetectionResult, ArtifactHandoffPath, ArtifactSessionDirectory (+4 more)
 
 ### Community 68 - "IReadOnlyList"
-Cohesion: 0.31
-Nodes (7): FrameSignals, IReadOnlyList, Rect, Rect2d, FrameSignals, DetectedObject, Point
+Cohesion: 0.34
+Nodes (6): FrameSignals, IReadOnlyList, Rect, Rect2d, DetectedObject, Point
 
-### Community 70 - ".PickRefineBatterRunStart"
-Cohesion: 0.50
-Nodes (3): Confidence, InBox, Time
+### Community 70 - ".RefineHalfInningStartAsync"
+Cohesion: 0.25
+Nodes (5): Confidence, InBox, IRefineMediaSource, IRefineMediaSource, Time
 
 ### Community 71 - "DefaultOutputPathRuntime"
 Cohesion: 0.40
 Nodes (3): DefaultOutputPathRuntime, BuiltinFallbackDirectory, Directory
 
-### Community 73 - "ArtifactSegmentInfo"
+### Community 73 - ".ReadIntroFromImageAsync"
 Cohesion: 0.22
-Nodes (8): ArtifactSegmentInfo, ClipIndex, ContributionSeconds, GameStartSeconds, LocalStartSeconds, MediaPath, InningDetectionArtifactRuntime, Enabled
+Nodes (7): Action, CancellationToken, DateTime, JsonSerializerOptions, Task, OpenRouterIntroReader, OpenRouterIntroDto
 
 ### Community 74 - "Phase"
 Cohesion: 0.50
 Nodes (4): Phase, FieldClearing, Playing, Warmup
 
+### Community 75 - "OpenRouterIntroDto"
+Cohesion: 0.20
+Nodes (10): OpenRouterIntroDto, Details, EventDate, EventInfo, HomeName, HomeScore, Subtitle, Title (+2 more)
+
 ### Community 77 - "IntroScreenReadResult"
 Cohesion: 0.17
 Nodes (11): DateTime, IntroScreenReadResult, Details, EventDate, EventInfo, HomeName, HomeScore, Subtitle (+3 more)
 
-### Community 80 - ".CombineInternal"
-Cohesion: 0.21
-Nodes (6): IReadOnlyDictionary, List, List, RemovalRange, Action, TempPathHelper
+### Community 79 - "GenerateIntroView"
+Cohesion: 0.31
+Nodes (4): DragEventArgs, List, RoutedEventArgs, GenerateIntroView
+
+### Community 80 - ".RefreshPreviewAsync"
+Cohesion: 0.32
+Nodes (4): Bitmap, CancellationToken, CancellationTokenSource, Task
 
 ### Community 81 - "AudioEncodeView"
-Cohesion: 0.33
-Nodes (4): DragEventArgs, List, RoutedEventArgs, AudioEncodeView
+Cohesion: 0.53
+Nodes (3): List, RoutedEventArgs, AudioEncodeView
 
 ### Community 84 - "ffmpeg commands"
 Cohesion: 0.29
 Nodes (6): Batch a folder, DaVinci Resolve audio remux (Linux), ffmpeg commands, Library entry points, Opus in MP4 (default — fast, Resolve Linux–friendly), PCM 16-bit in MOV (lossless audio)
+
+### Community 85 - "Resolve-safe Trim (MPEG-TS roundtrip + Opus)"
+Cohesion: 0.40
+Nodes (4): ffmpeg passes, Library entry points, Resolve-safe Trim (MPEG-TS roundtrip + Opus), When it applies
 
 ## Ambiguous Edges - Review These
 - `DaVinci Resolve` → `Opus audio`  [AMBIGUOUS]
   MP4Tools/Notes/1_vs_1_working_analysis.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **431 isolated node(s):** `None`, `Combine`, `Trim`, `RewriteIntro`, `GenerateIntro` (+426 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 618 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **434 isolated node(s):** `None`, `Combine`, `Trim`, `RewriteIntro`, `GenerateIntro` (+429 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 622 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `DaVinci Resolve` and `Opus audio`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `MP4ToolsLib` connect `MP4ToolsLib` to `.Pair`, `CombineFile`, `FFMpegUtils`, `RecordingJsonElapsedOffset`, `.CreateAsync`, `DrawTextPosition`, `GenerateIntroViewModel`, `TimeRange`, `CombineEditMap`, `.Combine`, `BoxScoreUploader`, `YoloOnnxDetector`, `AudioEncodeViewModel`, `.WriteSessionAndYoutubeAsync`, `MP4ViewModelBase`, `ModifiedRecordingUploader`, `.PrependIntroAsync`, `MP4Tools.ViewModels`, `.Apply`, `MP4Tools`, `.EnsureDetectorModelAsync`, `.DetectWithResolvedLrfAsync`, `.ExtractAsync`, `InningDetectionResult`, `ArtifactSegmentInfo`, `IntroScreenReadResult`, `.FormatHalfInning`, `.OnInputPathSet`, `.CombineInternal`, `FfmpegProgressParser`, `.AppendMp4ToTsAudioOptions`, `.GetMp4ToAnnexBOption`?**
-  _High betweenness centrality (0.231) - this node is a cross-community bridge._
-- **Why does `CombineViewModel` connect `CombineViewModel` to `.SetFile`, `CombineFile`, `Task`, `RecordingJsonElapsedOffset`, `ReplaceSegmentViewModel`, `MainWindowViewModel`, `GenerateIntroViewModel`, `.CombineInternal`, `.OnPropertyChanged`, `TimeRange`, `.Combine`, `.TryParseTimeSeconds`, `InningDetectorViewModel`, `CombineView`, `.ScheduleEdgeDurationRefresh`, `MP4ToolsLib`?**
-  _High betweenness centrality (0.188) - this node is a cross-community bridge._
-- **Why does `ReplaceSegmentViewModel` connect `ReplaceSegmentViewModel` to `.SetFile`, `CombineViewModel`, `GenerateIntroViewModel`, `.CombineInternal`, `.OnPropertyChanged`, `TimeRange`, `InningDetectorViewModel`, `PendingIntroSpec`, `.ImportReplaceFile`, `ExportReplaceSegmentState`, `ReplaceSegmentRange`, `MP4ToolsLib`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `MP4ToolsLib` connect `MP4ToolsLib` to `.PrependIntroAsync`, `CombineFile`, `FFMpegUtils`, `RecordingJsonElapsedOffset`, `DrawTextUtils`, `TimeRange`, `CombineEditMap`, `.GetTempPath`, `BoxScoreUploader`, `YoloOnnxDetector`, `AudioEncodeViewModel`, `StartStopRange`, `.WriteSessionAndYoutubeAsync`, `ModifiedRecordingUploader`, `StreamProbeInfo`, `MP4Tools.ViewModels`, `IntroTheme`, `.Apply`, `InningDetectionArtifactManifest`, `MP4Tools`, `.EnsureDetectorModelAsync`, `.DetectCoreAsync`, `.ExtractAsync`, `InningDetectionResult`, `.ReadIntroFromImageAsync`, `IntroScreenReadResult`, `.FormatHalfInning`, `.RefreshReferenceProbeAsync`?**
+  _High betweenness centrality (0.228) - this node is a cross-community bridge._
+- **Why does `CombineViewModel` connect `CombineViewModel` to `CombineFile`, `.Log`, `ReplaceSegmentViewModel`, `MainWindowViewModel`, `GenerateIntroViewModel`, `.RebuildEndSkipRangesAndClamp`, `TimeRange`, `InningDetectorViewModel`, `.OnDrop`, `CombineView`, `MP4ToolsLib`?**
+  _High betweenness centrality (0.195) - this node is a cross-community bridge._
+- **Why does `ReplaceSegmentViewModel` connect `ReplaceSegmentViewModel` to `.SetFile`, `CombineViewModel`, `GenerateIntroViewModel`, `InningDetectorViewModel`, `TimeRange`, `.GetTempPath`, `PendingIntroSpec`, `.ImportReplaceFile`, `ExportReplaceSegmentState`, `ReplaceSegmentRange`, `MP4ToolsLib`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **What connects `None`, `Combine`, `Trim` to the rest of the system?**
-  _431 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `.Pair` be split into smaller, more focused modules?**
-  _Cohesion score 0.14623655913978495 - nodes in this community are weakly interconnected._
+  _434 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `.PrependIntroAsync` be split into smaller, more focused modules?**
+  _Cohesion score 0.05678010932816082 - nodes in this community are weakly interconnected._
 - **Should `CombineFile` be split into smaller, more focused modules?**
-  _Cohesion score 0.11494252873563218 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
