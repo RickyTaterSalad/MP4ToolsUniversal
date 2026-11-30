@@ -1766,6 +1766,9 @@ public partial class CombineViewModel : MP4ViewModelBase
 		double introChapterOffsetSeconds,
 		CancellationToken ct)
 	{
+		if (!BaseballLoggerSettingsRuntime.IsEnabled)
+			return;
+
 		var jsonSource = RecordingJsonPath?.Trim();
 		if (string.IsNullOrWhiteSpace(jsonSource))
 			return;
@@ -1832,6 +1835,9 @@ public partial class CombineViewModel : MP4ViewModelBase
 		System.Text.Json.Nodes.JsonNode offsetRoot,
 		CancellationToken ct)
 	{
+		if (!BaseballLoggerSettingsRuntime.IsEnabled)
+			return;
+
 		if (offsetRoot is null)
 			return;
 
@@ -1881,6 +1887,9 @@ public partial class CombineViewModel : MP4ViewModelBase
 		string sourceRecordingId,
 		CancellationToken ct)
 	{
+		if (!BaseballLoggerSettingsRuntime.IsEnabled)
+			return;
+
 		if (!BoxScoreUploader.CanUpload(
 			    jsonSource,
 			    BoxScoreImagePath,
@@ -2095,6 +2104,9 @@ public partial class CombineViewModel : MP4ViewModelBase
 	/// </summary>
 	private async Task CreateBoxScoreSessionIfNeededAsync(CancellationToken ct)
 	{
+		if (!BaseballLoggerSettingsRuntime.IsEnabled)
+			return;
+
 		var configuredServer = BaseballLoggerSettingsRuntime.ServerUrl;
 		var apiKey = BaseballLoggerSettingsRuntime.ApiKey;
 		var jsonSource = RecordingJsonPath?.Trim();

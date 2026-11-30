@@ -38,8 +38,12 @@ public partial class OptionsViewModel : ViewModelBase
 			WarnOnInsufficientDiskSpace = loaded.WarnOnInsufficientDiskSpace;
 			DeleteTrimSegmentsAfterTrimAndCombine = loaded.DeleteTrimSegmentsAfterTrimAndCombine ?? true;
 			UseResolveSafeEncoding = loaded.UseResolveSafeEncoding;
-			BaseballLoggerServerUrl = loaded.BaseballLoggerServerUrl ?? "";
-			BaseballLoggerApiKey = loaded.BaseballLoggerApiKey ?? "";
+			BaseballLoggerServerUrl = BaseballLoggerSettingsRuntime.IsEnabled
+				? loaded.BaseballLoggerServerUrl ?? ""
+				: "";
+			BaseballLoggerApiKey = BaseballLoggerSettingsRuntime.IsEnabled
+				? loaded.BaseballLoggerApiKey ?? ""
+				: "";
 			OpenRouterApiKey = loaded.OpenRouterApiKey ?? "";
 			OpenRouterModel = loaded.OpenRouterModel ?? "";
 			var lrfInterval = loaded.LrfInningSampleIntervalSeconds;
@@ -179,8 +183,12 @@ public partial class OptionsViewModel : ViewModelBase
 				WarnOnInsufficientDiskSpace = WarnOnInsufficientDiskSpace,
 				DeleteTrimSegmentsAfterTrimAndCombine = DeleteTrimSegmentsAfterTrimAndCombine,
 				UseResolveSafeEncoding = UseResolveSafeEncoding,
-				BaseballLoggerServerUrl = BaseballLoggerServerUrl?.Trim() ?? "",
-				BaseballLoggerApiKey = BaseballLoggerApiKey?.Trim() ?? "",
+				BaseballLoggerServerUrl = BaseballLoggerSettingsRuntime.IsEnabled
+					? BaseballLoggerServerUrl?.Trim() ?? ""
+					: AppSettingsStore.Current?.BaseballLoggerServerUrl ?? "",
+				BaseballLoggerApiKey = BaseballLoggerSettingsRuntime.IsEnabled
+					? BaseballLoggerApiKey?.Trim() ?? ""
+					: AppSettingsStore.Current?.BaseballLoggerApiKey ?? "",
 				OpenRouterApiKey = OpenRouterApiKey?.Trim() ?? "",
 				OpenRouterModel = OpenRouterModel?.Trim() ?? "",
 				LrfInningSampleIntervalSeconds = lrfInterval,
@@ -197,10 +205,13 @@ public partial class OptionsViewModel : ViewModelBase
 				$"LRF inning sample interval: {UiBehaviorSettingsRuntime.LrfInningSampleIntervalSeconds:0.###}s");
 			MP4Tools.Logger.Log(
 				$"Save inning-detection artifacts: {UiBehaviorSettingsRuntime.SaveInningDetectionArtifacts}");
-			MP4Tools.Logger.Log(
-				$"Baseball Logger server: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ServerUrl) ? "(not set)" : BaseballLoggerSettingsRuntime.ServerUrl)}");
-			MP4Tools.Logger.Log(
-				$"Baseball Logger API key: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
+			if (BaseballLoggerSettingsRuntime.IsEnabled)
+			{
+				MP4Tools.Logger.Log(
+					$"Baseball Logger server: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ServerUrl) ? "(not set)" : BaseballLoggerSettingsRuntime.ServerUrl)}");
+				MP4Tools.Logger.Log(
+					$"Baseball Logger API key: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
+			}
 			MP4Tools.Logger.Log(
 				$"OpenRouter API key: {(string.IsNullOrWhiteSpace(OpenRouterSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
 			MP4Tools.Logger.Log($"OpenRouter model: {OpenRouterSettingsRuntime.Model}");
