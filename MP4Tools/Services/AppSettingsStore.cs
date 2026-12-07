@@ -1,9 +1,23 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using MP4ToolsLib;
 
 namespace MP4Tools.Services;
+
+public sealed class YouTubeAccountSettings
+{
+	/// <summary>OAuth token slot id (one per channel authorization).</summary>
+	public string Id { get; set; } = "";
+
+	/// <summary>Label shown in settings and the upload dropdown.</summary>
+	public string DisplayName { get; set; } = "";
+
+	public string ChannelId { get; set; } = "";
+
+	public string ChannelTitle { get; set; } = "";
+}
 
 public sealed class AppUserSettings
 {
@@ -68,6 +82,17 @@ public sealed class AppUserSettings
 	/// Null in older settings files means enabled.
 	/// </summary>
 	public bool? SaveInningDetectionArtifacts { get; set; }
+
+	/// <summary>
+	/// Path to the Google OAuth Desktop client secrets JSON for YouTube Data API uploads.
+	/// Empty uses <see cref="YouTubeSettingsRuntime.DefaultClientSecretsPath"/>.
+	/// </summary>
+	public string YouTubeClientSecretsPath { get; set; } = YouTubeSettingsRuntime.DefaultClientSecretsPath;
+
+	/// <summary>
+	/// Authorized YouTube channel slots (one OAuth consent / token set per entry — Option A).
+	/// </summary>
+	public List<YouTubeAccountSettings> YouTubeAccounts { get; set; } = new();
 }
 
 public static class AppSettingsStore

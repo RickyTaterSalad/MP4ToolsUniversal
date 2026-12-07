@@ -1,5 +1,7 @@
 using System;
+using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -51,11 +53,37 @@ public partial class OptionsViewModel : ViewModelBase
 				lrfInterval = 3;
 			LrfInningSampleIntervalSeconds = Math.Clamp(lrfInterval, 0.5, 30);
 			SaveInningDetectionArtifacts = loaded.SaveInningDetectionArtifacts ?? true;
+			var ytPath = loaded.YouTubeClientSecretsPath?.Trim() ?? "";
+			YouTubeClientSecretsPath = string.IsNullOrWhiteSpace(ytPath)
+				? YouTubeSettingsRuntime.DefaultClientSecretsPath
+				: ytPath;
+			RefreshYouTubeAccounts(loaded);
 		}
 		finally
 		{
 			_suppressAutoSave = false;
 		}
+	}
+
+	private void RefreshYouTubeAccounts(AppUserSettings loaded)
+	{
+		var keepId = SelectedYouTubeAccount?.Id;
+		YouTubeAccounts.Clear();
+		foreach (var account in loaded?.YouTubeAccounts ?? Enumerable.Empty<YouTubeAccountSettings>())
+		{
+			if (account == null || string.IsNullOrWhiteSpace(account.Id))
+				continue;
+			YouTubeAccounts.Add(new YouTubeAccountSettings
+			{
+				Id = account.Id,
+				DisplayName = account.DisplayName ?? "",
+				ChannelId = account.ChannelId ?? "",
+				ChannelTitle = account.ChannelTitle ?? "",
+			});
+		}
+
+		SelectedYouTubeAccount = YouTubeAccounts.FirstOrDefault(a => a.Id == keepId)
+			?? YouTubeAccounts.FirstOrDefault();
 	}
 
 	[ObservableProperty]
@@ -98,6 +126,20 @@ public partial class OptionsViewModel : ViewModelBase
 	private bool _saveInningDetectionArtifacts = true;
 
 	[ObservableProperty]
+	private string _youTubeClientSecretsPath = YouTubeSettingsRuntime.DefaultClientSecretsPath;
+
+	public ObservableCollection<YouTubeAccountSettings> YouTubeAccounts { get; } = new();
+
+	[ObservableProperty]
+	private YouTubeAccountSettings _selectedYouTubeAccount;
+
+	[ObservableProperty]
+	private string _youTubeAccountStatus = "";
+
+	[ObservableProperty]
+	private bool _isYouTubeBusy;
+
+	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(ApiKeyPasswordChar))]
 	private bool _isApiKeyVisible;
 
@@ -125,6 +167,7 @@ public partial class OptionsViewModel : ViewModelBase
 	partial void OnOpenRouterModelChanged(string value) => SchedulePersist();
 	partial void OnLrfInningSampleIntervalSecondsChanged(double value) => PersistNow();
 	partial void OnSaveInningDetectionArtifactsChanged(bool value) => PersistNow();
+	partial void OnYouTubeClientSecretsPathChanged(string value) => SchedulePersist();
 
 	private void PersistNow()
 	{
@@ -174,6 +217,10 @@ public partial class OptionsViewModel : ViewModelBase
 				lrfInterval = 3;
 			lrfInterval = Math.Clamp(lrfInterval, 0.5, 30);
 
+			var ytPath = YouTubeClientSecretsPath?.Trim() ?? "";
+			if (string.IsNullOrWhiteSpace(ytPath))
+				ytPath = YouTubeSettingsRuntime.DefaultClientSecretsPath;
+
 			var s = new AppUserSettings
 			{
 				TempDirectory = trimmed,
@@ -193,6 +240,17 @@ public partial class OptionsViewModel : ViewModelBase
 				OpenRouterModel = OpenRouterModel?.Trim() ?? "",
 				LrfInningSampleIntervalSeconds = lrfInterval,
 				SaveInningDetectionArtifacts = SaveInningDetectionArtifacts,
+				YouTubeClientSecretsPath = ytPath,
+				YouTubeAccounts = YouTubeAccounts
+					.Where(a => a != null && !string.IsNullOrWhiteSpace(a.Id))
+					.Select(a => new YouTubeAccountSettings
+					{
+						Id = a.Id,
+						DisplayName = a.DisplayName ?? "",
+						ChannelId = a.ChannelId ?? "",
+						ChannelTitle = a.ChannelTitle ?? "",
+					})
+					.ToList(),
 			};
 			AppSettingsStore.SaveAndApply(s);
 			MP4Tools.Logger.Log($"Settings saved. Temporary files folder: {TempPathHelper.GetTempPath()}");
@@ -215,6 +273,8 @@ public partial class OptionsViewModel : ViewModelBase
 			MP4Tools.Logger.Log(
 				$"OpenRouter API key: {(string.IsNullOrWhiteSpace(OpenRouterSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
 			MP4Tools.Logger.Log($"OpenRouter model: {OpenRouterSettingsRuntime.Model}");
+			MP4Tools.Logger.Log($"YouTube client secrets: {YouTubeSettingsRuntime.ClientSecretsPath}");
+			MP4Tools.Logger.Log($"YouTube accounts: {YouTubeSettingsRuntime.Accounts.Count}");
 		}
 		catch (Exception ex)
 		{
@@ -296,5 +356,126 @@ public partial class OptionsViewModel : ViewModelBase
 	private void ClearTempFolderPath()
 	{
 		TempDirectory = "";
+	}
+
+	[RelayCommand]
+	private async Task BrowseYouTubeClientSecretsAsync()
+	{
+		if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
+			return;
+
+		var result = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+		{
+			Title = "YouTube OAuth client secrets JSON",
+			AllowMultiple = false,
+			FileTypeFilter =
+			[
+				new FilePickerFileType("JSON") { Patterns = ["*.json"] },
+				new FilePickerFileType("All files") { Patterns = ["*"] },
+			],
+		}).ConfigureAwait(true);
+
+		if (result.Count == 0)
+			return;
+
+		foreach (var file in result)
+		{
+			var path = file.TryGetLocalPath();
+			if (!string.IsNullOrWhiteSpace(path))
+			{
+				YouTubeClientSecretsPath = path;
+				break;
+			}
+		}
+	}
+
+	[RelayCommand]
+	private void ResetYouTubeClientSecretsPath()
+	{
+		YouTubeClientSecretsPath = YouTubeSettingsRuntime.DefaultClientSecretsPath;
+	}
+
+	[RelayCommand(CanExecute = nameof(CanAddYouTubeAccount))]
+	private async Task AddYouTubeAccountAsync()
+	{
+		if (IsYouTubeBusy)
+			return;
+
+		IsYouTubeBusy = true;
+		YouTubeAccountStatus = "Waiting for Google sign-in in the browser…";
+		try
+		{
+			// Persist secrets path first so Authorize uses the current field value.
+			PersistSettings();
+			var account = await YouTubeAccountService.AddAccountAsync(
+				log: msg =>
+				{
+					YouTubeAccountStatus = msg;
+					MP4Tools.Logger.Log(msg);
+				}).ConfigureAwait(true);
+
+			YouTubeAccounts.Add(account);
+			SelectedYouTubeAccount = account;
+			PersistSettings();
+			YouTubeAccountStatus =
+				$"Added '{account.DisplayName}'" +
+				(string.IsNullOrWhiteSpace(account.ChannelTitle) ? "." : $" ({account.ChannelTitle}).");
+		}
+		catch (Exception ex)
+		{
+			YouTubeAccountStatus = $"Could not add YouTube account: {ex.Message}";
+			MP4Tools.Logger.Log(YouTubeAccountStatus);
+		}
+		finally
+		{
+			IsYouTubeBusy = false;
+			AddYouTubeAccountCommand.NotifyCanExecuteChanged();
+			RemoveYouTubeAccountCommand.NotifyCanExecuteChanged();
+		}
+	}
+
+	private bool CanAddYouTubeAccount() => !IsYouTubeBusy;
+
+	[RelayCommand(CanExecute = nameof(CanRemoveYouTubeAccount))]
+	private async Task RemoveYouTubeAccountAsync()
+	{
+		var account = SelectedYouTubeAccount;
+		if (account == null || IsYouTubeBusy)
+			return;
+
+		IsYouTubeBusy = true;
+		try
+		{
+			await YouTubeAccountService.RemoveAccountAsync(account.Id).ConfigureAwait(true);
+			YouTubeAccounts.Remove(account);
+			SelectedYouTubeAccount = YouTubeAccounts.FirstOrDefault();
+			PersistSettings();
+			YouTubeAccountStatus = $"Removed '{account.DisplayName}'.";
+			MP4Tools.Logger.Log(YouTubeAccountStatus);
+		}
+		catch (Exception ex)
+		{
+			YouTubeAccountStatus = $"Could not remove YouTube account: {ex.Message}";
+			MP4Tools.Logger.Log(YouTubeAccountStatus);
+		}
+		finally
+		{
+			IsYouTubeBusy = false;
+			AddYouTubeAccountCommand.NotifyCanExecuteChanged();
+			RemoveYouTubeAccountCommand.NotifyCanExecuteChanged();
+		}
+	}
+
+	private bool CanRemoveYouTubeAccount() => !IsYouTubeBusy && SelectedYouTubeAccount != null;
+
+	partial void OnIsYouTubeBusyChanged(bool value)
+	{
+		AddYouTubeAccountCommand.NotifyCanExecuteChanged();
+		RemoveYouTubeAccountCommand.NotifyCanExecuteChanged();
+	}
+
+	partial void OnSelectedYouTubeAccountChanged(YouTubeAccountSettings value)
+	{
+		RemoveYouTubeAccountCommand.NotifyCanExecuteChanged();
 	}
 }

@@ -43,6 +43,16 @@
 			<!-- Files loaded -->
 			<Grid IsVisible="{Binding HasInputFiles}" RowDefinitions="Auto,*,Auto" Margin="0,0,0,8">
 				<StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
+					<StackPanel Spacing="4">
+						<TextBlock Text="Source folder"
+								   FontSize="12"
+								   FontWeight="SemiBold"
+								   Opacity="0.65"
+								   LetterSpacing="0.4"/>
+						<TextBlock Text="{Binding SourceFolderPath}"
+								   TextWrapping="Wrap"
+								   Opacity="0.9"/>
+					</StackPanel>
 					<TextBlock Text="Trim"
 							   FontSize="12"
 							   FontWeight="SemiBold"
@@ -378,15 +388,38 @@
 
 		<!-- Step 2: Preview + combine -->
 		<Grid IsVisible="{Binding IsStepConfirm}" RowDefinitions="Auto,*,Auto,Auto">
-			<StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,12">
-				<TextBlock Text="Output"
-						   FontSize="12"
-						   FontWeight="SemiBold"
-						   Opacity="0.65"
-						   LetterSpacing="0.4"/>
-				<TextBox PlaceholderText="Combined Output File"
-						 HorizontalAlignment="Stretch"
-						 Text="{Binding Combine.OutputPath}"/>
+			<StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
+				<StackPanel Spacing="6">
+					<TextBlock Text="Output"
+							   FontSize="12"
+							   FontWeight="SemiBold"
+							   Opacity="0.65"
+							   LetterSpacing="0.4"/>
+					<TextBox PlaceholderText="Combined Output File"
+							 HorizontalAlignment="Stretch"
+							 Text="{Binding Combine.OutputPath}"/>
+				</StackPanel>
+				<StackPanel Spacing="6">
+					<TextBlock Text="Upload to YouTube"
+							   FontSize="12"
+							   FontWeight="SemiBold"
+							   Opacity="0.65"
+							   LetterSpacing="0.4"/>
+					<ComboBox ItemsSource="{Binding Combine.YouTubeUploadTargets}"
+							  SelectedItem="{Binding Combine.SelectedYouTubeUploadTarget}"
+							  HorizontalAlignment="Stretch"
+							  MinHeight="36">
+						<ComboBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:YouTubeAccountOption">
+								<TextBlock Text="{Binding DisplayName}"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<TextBlock Text="Add channels in Settings → YouTube. Each slot is one authorized channel."
+							   Opacity="0.55"
+							   FontSize="11"
+							   TextWrapping="Wrap"/>
+				</StackPanel>
 			</StackPanel>
 
 			<Border Grid.Row="1"

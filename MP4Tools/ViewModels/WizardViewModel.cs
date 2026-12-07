@@ -26,6 +26,10 @@ public partial class WizardViewModel : ViewModelBase
 	[ObservableProperty]
 	private bool _hasInputFiles;
 
+	/// <summary>Folder that supplied the current clip list (or parent folder of a single dropped file).</summary>
+	[ObservableProperty]
+	private string _sourceFolderPath = "";
+
 	[ObservableProperty]
 	private bool _isStepFiles = true;
 
@@ -81,6 +85,7 @@ public partial class WizardViewModel : ViewModelBase
 		Combine.EndRange.PropertyChanged += OnEndRangeChanged;
 
 		RefreshHasInputFiles();
+		RefreshSourceFolderPath();
 		RefreshNavigation();
 		SyncIntroRadiosFromCombine();
 	}
@@ -158,6 +163,7 @@ public partial class WizardViewModel : ViewModelBase
 	private void OnCombineInputFilesChanged(object sender, NotifyCollectionChangedEventArgs e)
 	{
 		RefreshHasInputFiles();
+		RefreshSourceFolderPath();
 		RefreshNavigation();
 		if (WizardStepIndex == 2 && IncludeIntroOption)
 			SchedulePreviewRefresh();
@@ -167,6 +173,9 @@ public partial class WizardViewModel : ViewModelBase
 	{
 		switch (e.PropertyName)
 		{
+			case nameof(CombineViewModel.InputPath):
+				RefreshSourceFolderPath();
+				break;
 			case nameof(CombineViewModel.CanStop):
 				RefreshNavigation();
 				break;
@@ -209,6 +218,25 @@ public partial class WizardViewModel : ViewModelBase
 
 	private void RefreshHasInputFiles() =>
 		HasInputFiles = Combine.InputFiles.Count > 0;
+
+	private void RefreshSourceFolderPath()
+	{
+		var input = Combine.InputPath?.Trim() ?? "";
+		if (!string.IsNullOrWhiteSpace(input) && Directory.Exists(input))
+		{
+			SourceFolderPath = input;
+			return;
+		}
+
+		if (!string.IsNullOrWhiteSpace(input) && File.Exists(input))
+		{
+			SourceFolderPath = Path.GetDirectoryName(input) ?? "";
+			return;
+		}
+
+		var first = Combine.InputFiles.FirstOrDefault(f => !string.IsNullOrWhiteSpace(f?.Path));
+		SourceFolderPath = first == null ? "" : (Path.GetDirectoryName(first.Path) ?? "");
+	}
 
 	private void RefreshNavigation()
 	{

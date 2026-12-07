@@ -17,5 +17,6 @@ public static class EncodingSettingsRuntime
 		UiBehaviorSettingsRuntime.Apply(resolved);
 		BaseballLoggerSettingsRuntime.Apply(resolved);
 		OpenRouterSettingsRuntime.Apply(resolved);
+		YouTubeSettingsRuntime.Apply(resolved);
 	}
 }

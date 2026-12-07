@@ -293,6 +293,21 @@
 			<TextBox PlaceholderText="Combined Output File"
 					 HorizontalAlignment="Stretch"
 					 Text="{Binding OutputPath}" />
+			<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+				<TextBlock Text="Upload to YouTube"
+						   VerticalAlignment="Center"
+						   Opacity="0.85"/>
+				<ComboBox ItemsSource="{Binding YouTubeUploadTargets}"
+						  SelectedItem="{Binding SelectedYouTubeUploadTarget}"
+						  MinWidth="220"
+						  VerticalAlignment="Center">
+					<ComboBox.ItemTemplate>
+						<DataTemplate x:DataType="vm:YouTubeAccountOption">
+							<TextBlock Text="{Binding DisplayName}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+			</StackPanel>
 			<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
 						ToolTip.Tip="After combine, run half-inning detection. Uses DJI .LRF proxies beside the source clips when every clip has a matching .LRF; otherwise detects on the combined MP4. Writes recording JSON + YouTube bookmark .txt next to the output.">
 				<ToggleSwitch IsChecked="{Binding RunInningDetectorAfterCombine}" OffContent="" OnContent="" VerticalAlignment="Center" />

@@ -23,6 +23,11 @@ public partial class CombineViewModel : MP4ViewModelBase
 	private const string DefaultIntroTitle = "{VISITOR} vs. {HOME}";
 	private const string DefaultIntroDetails = "Final Score {SCORE} {WINNER}";
 
+	public ObservableCollection<YouTubeAccountOption> YouTubeUploadTargets { get; } = new();
+
+	[ObservableProperty]
+	private YouTubeAccountOption _selectedYouTubeUploadTarget = YouTubeAccountOption.None;
+
 	[ObservableProperty]
 	private int _introDurationSeconds = 5;
 
@@ -425,6 +430,11 @@ public partial class CombineViewModel : MP4ViewModelBase
 		_inputFiles.CollectionChanged += OnInputFilesCollectionChanged;
 		_startRange.PropertyChanged += OnStartRangeTimePartChanged;
 		_endRange.PropertyChanged += OnEndRangeTimePartChanged;
+		RefreshYouTubeUploadTargets();
+		AppSettingsStore.SettingsChanged += (_, _) =>
+		{
+			Dispatcher.UIThread.Post(RefreshYouTubeUploadTargets);
+		};
 
 		PropertyChanged += (_, e) =>
 		{
@@ -447,6 +457,28 @@ public partial class CombineViewModel : MP4ViewModelBase
 				NotifyCommandsCanExecuteChanged();
 			}
 		};
+	}
+
+	private void RefreshYouTubeUploadTargets()
+	{
+		var keepId = SelectedYouTubeUploadTarget?.Id ?? "";
+		YouTubeUploadTargets.Clear();
+		YouTubeUploadTargets.Add(YouTubeAccountOption.None);
+		foreach (var account in YouTubeSettingsRuntime.Accounts)
+		{
+			YouTubeUploadTargets.Add(new YouTubeAccountOption
+			{
+				Id = account.Id,
+				DisplayName = string.IsNullOrWhiteSpace(account.DisplayName)
+					? (account.ChannelTitle ?? account.Id)
+					: account.DisplayName,
+			});
+		}
+
+		SelectedYouTubeUploadTarget = YouTubeUploadTargets.FirstOrDefault(a => a.Id == keepId)
+			?? YouTubeAccountOption.None;
+		if (!YouTubeUploadTargets.Contains(SelectedYouTubeUploadTarget))
+			SelectedYouTubeUploadTarget = YouTubeAccountOption.None;
 	}
 
 	private void RemoveSelectedFile()
@@ -1743,6 +1775,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 					.ConfigureAwait(false);
 				await CreateBoxScoreSessionIfNeededAsync(ct).ConfigureAwait(false);
 				await RunInningDetectorIfNeededAsync(combineOutputFile, ct).ConfigureAwait(false);
+				await UploadToYouTubeIfNeededAsync(combineOutputFile, introChapterOffsetSeconds, ct)
+					.ConfigureAwait(false);
 				FinishCombineProgress();
 				ReportCombineStep("Finished successfully.");
 				if (UiBehaviorSettingsRuntime.OpenOutputFolderOnComplete)
@@ -1759,6 +1793,85 @@ public partial class CombineViewModel : MP4ViewModelBase
 			ReportCombineStep($"Failed: {ex.Message}");
 			Logger.Log($"Combine failed: {ex.Message}");
 		}
+	}
+
+	private async Task UploadToYouTubeIfNeededAsync(
+		string combineOutputFile,
+		double introChapterOffsetSeconds,
+		CancellationToken ct)
+	{
+		var accountId = SelectedYouTubeUploadTarget?.Id?.Trim() ?? "";
+		if (string.IsNullOrWhiteSpace(accountId))
+			return;
+
+		var accountLabel = SelectedYouTubeUploadTarget?.DisplayName ?? accountId;
+		try
+		{
+			ReportCombineStep($"Uploading to YouTube ({accountLabel})…");
+
+			var descriptionPath = Path.ChangeExtension(combineOutputFile, ".txt");
+			string description;
+			if (File.Exists(descriptionPath))
+			{
+				description = await File.ReadAllTextAsync(descriptionPath, ct).ConfigureAwait(false);
+			}
+			else
+			{
+				description = RecordingJsonElapsedOffset.BuildYoutubeDescription(
+					null,
+					EventDate,
+					EventInfo,
+					VisitorName,
+					VisitorScore,
+					HomeName,
+					HomeScore,
+					introChapterOffsetSeconds);
+			}
+
+			var title = BuildYouTubeTitle();
+			var result = await YouTubeAccountService.UploadAsync(
+				accountId,
+				combineOutputFile,
+				title,
+				description,
+				privacyStatus: "unlisted",
+				ct,
+				Logger.Log).ConfigureAwait(false);
+
+			if (!result.Success)
+			{
+				Logger.Log($"YouTube upload failed: {result.ErrorMessage}");
+				ReportCombineStep($"YouTube upload failed: {result.ErrorMessage}");
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			Logger.Log($"YouTube upload failed: {ex.Message}");
+			ReportCombineStep($"YouTube upload failed: {ex.Message}");
+		}
+	}
+
+	private string BuildYouTubeTitle()
+	{
+		if (!string.IsNullOrWhiteSpace(IntroTitle))
+			return IntroTitle.Trim();
+
+		if (!string.IsNullOrWhiteSpace(VisitorName) && !string.IsNullOrWhiteSpace(HomeName))
+		{
+			var title = $"{VisitorName.Trim()} vs. {HomeName.Trim()}";
+			if (!string.IsNullOrWhiteSpace(EventInfo))
+				title = $"{title} — {EventInfo.Trim()}";
+			return title;
+		}
+
+		if (!string.IsNullOrWhiteSpace(EventInfo))
+			return EventInfo.Trim();
+
+		return Path.GetFileNameWithoutExtension(OutputPath) ?? "Combined video";
 	}
 
 	private async Task WriteOffsetRecordingJsonIfNeededAsync(
