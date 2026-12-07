@@ -1,0 +1,471 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:MP4Tools.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    mc:Ignorable="d"
+    x:Class="MP4Tools.Views.WizardView"
+    x:DataType="vm:WizardViewModel">
+	<Grid>
+		<!-- Step 0: Files + skip -->
+		<Grid IsVisible="{Binding IsStepFiles}"
+			  DragDrop.AllowDrop="True"
+			  Background="Transparent"
+			  DragDrop.DragOver="OnDragOver"
+			  DragDrop.Drop="OnDrop"
+			  RowDefinitions="*,Auto">
+			<!-- Empty drop target -->
+			<Border IsVisible="{Binding !HasInputFiles}"
+					Margin="0,0,0,12"
+					BorderBrush="{DynamicResource ThemeAccentBrush}"
+					BorderThickness="2"
+					CornerRadius="8"
+					Background="#18000000"
+					MinHeight="280"
+					HorizontalAlignment="Stretch"
+					VerticalAlignment="Stretch">
+				<StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+					<materialIcons:MaterialIcon Kind="FolderOpen" Width="56" Height="56" Opacity="0.7"/>
+					<TextBlock Text="Drag a folder of video clips here"
+							   FontSize="18"
+							   FontWeight="SemiBold"
+							   HorizontalAlignment="Center"/>
+					<TextBlock Text="Clips will be listed so you can reorder, remove, and set skip times."
+							   Opacity="0.7"
+							   TextWrapping="Wrap"
+							   MaxWidth="420"
+							   TextAlignment="Center"
+							   HorizontalAlignment="Center"/>
+				</StackPanel>
+			</Border>
+
+			<!-- Files loaded -->
+			<Grid IsVisible="{Binding HasInputFiles}" RowDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+				<StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
+					<TextBlock Text="Trim"
+							   FontSize="12"
+							   FontWeight="SemiBold"
+							   Opacity="0.65"
+							   LetterSpacing="0.4"/>
+					<StackPanel Orientation="Horizontal" Spacing="24">
+						<StackPanel Spacing="4">
+							<TextBlock Text="Start Video Skip" Opacity="0.85"/>
+							<StackPanel Orientation="Horizontal" Spacing="10">
+								<ToggleSwitch IsChecked="{Binding Combine.TrimFirstVideo}" OffContent="" OnContent="" VerticalAlignment="Center"/>
+								<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Combine.StartVideoMinuteRange}" SelectedValue="{Binding Combine.StartRange.Minutes}" Width="50" VerticalAlignment="Center"/>
+									<TextBlock Text=" m " VerticalAlignment="Center"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Combine.StartVideoSecondRange}" SelectedValue="{Binding Combine.StartRange.Seconds}" Width="50" VerticalAlignment="Center"/>
+									<TextBlock Text=" s " VerticalAlignment="Center"/>
+								</StackPanel>
+							</StackPanel>
+						</StackPanel>
+						<StackPanel Spacing="4">
+							<TextBlock Text="End Video Duration" Opacity="0.85"/>
+							<StackPanel Orientation="Horizontal" Spacing="10">
+								<ToggleSwitch IsChecked="{Binding Combine.TrimLastVideo}" OffContent="" OnContent="" VerticalAlignment="Center"/>
+								<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Combine.EndVideoMinuteRange}" SelectedValue="{Binding Combine.EndRange.Minutes}" Width="50" VerticalAlignment="Center"/>
+									<TextBlock Text=" m " VerticalAlignment="Center"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Combine.EndVideoSecondRange}" SelectedValue="{Binding Combine.EndRange.Seconds}" Width="50" VerticalAlignment="Center"/>
+									<TextBlock Text=" s " VerticalAlignment="Center"/>
+								</StackPanel>
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+				</StackPanel>
+
+				<DockPanel Grid.Row="1" LastChildFill="True">
+					<Grid DockPanel.Dock="Top" Margin="0,0,0,6" ColumnDefinitions="Auto,*,Auto">
+						<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+							<TextBlock Text="Input files"
+									   VerticalAlignment="Center"
+									   FontSize="12"
+									   FontWeight="SemiBold"
+									   Opacity="0.65"
+									   LetterSpacing="0.4"/>
+							<Button Command="{Binding Combine.RemoveSelectedFileCommand}"
+									Padding="4"
+									ToolTip.Tip="Remove selected file(s)">
+								<Button.Content>
+									<StackPanel Orientation="Horizontal">
+										<materialIcons:MaterialIcon Kind="Minus"/>
+										<TextBlock Text="Remove" Margin="5,0,5,0"/>
+									</StackPanel>
+								</Button.Content>
+							</Button>
+						</StackPanel>
+						<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+							<TextBlock Text="Sort" VerticalAlignment="Center" Opacity="0.85"/>
+							<ComboBox ItemsSource="{x:Static vm:CombineViewModel.InputFileSortOptions}"
+									  SelectedItem="{Binding Combine.SelectedInputFileSort}"
+									  MinWidth="120"
+									  VerticalAlignment="Center"/>
+						</StackPanel>
+					</Grid>
+					<Grid x:Name="InputFilesHost"
+						  ClipToBounds="False"
+						  PointerMoved="OnInputFilesHostPointerMoved"
+						  PointerReleased="OnInputFilesHostPointerReleased"
+						  PointerCaptureLost="OnInputFilesHostPointerCaptureLost">
+						<ListBox x:Name="InputFilesList"
+								 ItemsSource="{Binding Combine.InputFiles}"
+								 SelectedItem="{Binding Combine.SelectedInputFile}"
+								 SelectionMode="Multiple"
+								 SelectionChanged="OnInputFilesSelectionChanged">
+							<ListBox.Styles>
+								<Style Selector="ListBoxItem">
+									<Setter Property="Opacity" Value="1"/>
+									<Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}"/>
+								</Style>
+								<Style Selector="ListBoxItem:selected">
+									<Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}"/>
+								</Style>
+								<Style Selector="ListBoxItem:pointerover">
+									<Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}"/>
+								</Style>
+								<Style Selector="ListBoxItem:selected:pointerover">
+									<Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}"/>
+								</Style>
+							</ListBox.Styles>
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<Border Background="Transparent"
+											PointerPressed="OnListBoxItemPointerPressed">
+										<TextBlock Text="{Binding Name}"
+												   Foreground="{DynamicResource ThemeForegroundBrush}"/>
+									</Border>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+						<Canvas x:Name="ReorderOverlay" IsHitTestVisible="False">
+							<Border x:Name="DropIndicator"
+									Height="2"
+									CornerRadius="1"
+									IsVisible="False"
+									Background="{DynamicResource ThemeAccentBrush}"
+									HorizontalAlignment="Left"
+									VerticalAlignment="Top"/>
+							<Border x:Name="DragGhost"
+									IsVisible="False"
+									Padding="10,6"
+									CornerRadius="3"
+									Opacity="0.92"
+									Background="{DynamicResource ThemeControlMidBrush}"
+									BorderBrush="{DynamicResource ThemeAccentBrush}"
+									BorderThickness="1">
+								<TextBlock x:Name="DragGhostText" TextWrapping="NoWrap"/>
+							</Border>
+						</Canvas>
+					</Grid>
+				</DockPanel>
+
+				<TextBlock Grid.Row="2"
+						   Margin="0,8,0,0"
+						   Opacity="0.55"
+						   Text="Tip: drop another folder here to replace the file list."/>
+			</Grid>
+
+			<Button Grid.Row="1"
+					HorizontalAlignment="Right"
+					Padding="12,6"
+					Command="{Binding NextCommand}"
+					IsEnabled="{Binding CanGoNext}">
+				<StackPanel Orientation="Horizontal" Spacing="6">
+					<TextBlock Text="Next"/>
+					<materialIcons:MaterialIcon Kind="ArrowRight"/>
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- Step 1: Event / intro details -->
+		<Grid IsVisible="{Binding IsStepDetails}" RowDefinitions="*,Auto">
+			<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+				<StackPanel Spacing="20"
+							Margin="0,4,0,16"
+							MaxWidth="920"
+							HorizontalAlignment="Stretch">
+
+					<!-- Event -->
+					<Border Background="#14000000"
+							BorderBrush="#33FFFFFF"
+							BorderThickness="1"
+							CornerRadius="6"
+							Padding="16">
+						<StackPanel Spacing="14">
+							<StackPanel Spacing="2">
+								<TextBlock Text="Event"
+										   FontSize="14"
+										   FontWeight="SemiBold"/>
+								<TextBlock Text="Date and event label used on the intro and output name."
+										   Opacity="0.55"
+										   FontSize="12"
+										   TextWrapping="Wrap"/>
+							</StackPanel>
+							<Grid ColumnDefinitions="220,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="6">
+								<TextBlock Text="Date" Opacity="0.7" FontSize="12"/>
+								<TextBlock Grid.Column="1" Text="Event info" Opacity="0.7" FontSize="12"/>
+								<CalendarDatePicker Grid.Row="1"
+													SelectedDate="{Binding Combine.EventDate}"
+													HorizontalAlignment="Stretch"
+													PlaceholderText="Select date"/>
+								<Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<TextBox PlaceholderText="Tournament, league, or event name"
+											 HorizontalAlignment="Stretch"
+											 Text="{Binding Combine.EventInfo, UpdateSourceTrigger=PropertyChanged}"/>
+									<Button Grid.Column="1"
+											Padding="8,0"
+											MinWidth="40"
+											VerticalAlignment="Stretch"
+											ToolTip.Tip="Choose a default Event Info value"
+											Click="EventInfoDefaultsButton_OnClick">
+										<materialIcons:MaterialIcon Kind="FormatListBulleted"/>
+									</Button>
+								</Grid>
+							</Grid>
+						</StackPanel>
+					</Border>
+
+					<!-- Scoreboard -->
+					<Border Background="#14000000"
+							BorderBrush="#33FFFFFF"
+							BorderThickness="1"
+							CornerRadius="6"
+							Padding="16">
+						<StackPanel Spacing="14">
+							<StackPanel Spacing="2">
+								<TextBlock Text="Scoreboard"
+										   FontSize="14"
+										   FontWeight="SemiBold"/>
+								<TextBlock Text="Visitor and home teams with final scores."
+										   Opacity="0.55"
+										   FontSize="12"
+										   TextWrapping="Wrap"/>
+							</StackPanel>
+							<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="16">
+								<StackPanel Spacing="6">
+									<TextBlock Text="Visitor" Opacity="0.7" FontSize="12"/>
+									<Grid ColumnDefinitions="*,72" ColumnSpacing="8">
+										<TextBox PlaceholderText="Visitor team"
+												 HorizontalAlignment="Stretch"
+												 Text="{Binding Combine.VisitorName, UpdateSourceTrigger=PropertyChanged}"/>
+										<TextBox Grid.Column="1"
+												 PlaceholderText="Runs"
+												 HorizontalContentAlignment="Center"
+												 Text="{Binding Combine.VisitorScore, UpdateSourceTrigger=PropertyChanged}"/>
+									</Grid>
+								</StackPanel>
+								<TextBlock Grid.Column="1"
+										   Text="vs"
+										   Opacity="0.45"
+										   FontWeight="SemiBold"
+										   VerticalAlignment="Bottom"
+										   Margin="0,0,0,8"
+										   HorizontalAlignment="Center"/>
+								<StackPanel Grid.Column="2" Spacing="6">
+									<TextBlock Text="Home" Opacity="0.7" FontSize="12"/>
+									<Grid ColumnDefinitions="*,72" ColumnSpacing="8">
+										<TextBox PlaceholderText="Home team"
+												 HorizontalAlignment="Stretch"
+												 Text="{Binding Combine.HomeName, UpdateSourceTrigger=PropertyChanged}"/>
+										<TextBox Grid.Column="1"
+												 PlaceholderText="Runs"
+												 HorizontalContentAlignment="Center"
+												 Text="{Binding Combine.HomeScore, UpdateSourceTrigger=PropertyChanged}"/>
+									</Grid>
+								</StackPanel>
+							</Grid>
+						</StackPanel>
+					</Border>
+
+					<!-- Intro -->
+					<Border Background="#14000000"
+							BorderBrush="#33FFFFFF"
+							BorderThickness="1"
+							CornerRadius="6"
+							Padding="16">
+						<StackPanel Spacing="14">
+							<StackPanel Spacing="2">
+								<TextBlock Text="Intro screen"
+										   FontSize="14"
+										   FontWeight="SemiBold"/>
+								<TextBlock Text="Choose whether to prepend a title card before the combined video."
+										   Opacity="0.55"
+										   FontSize="12"
+										   TextWrapping="Wrap"/>
+							</StackPanel>
+							<Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+								<Border Background="#1AFFFFFF"
+										BorderBrush="#40FFFFFF"
+										BorderThickness="1"
+										CornerRadius="4"
+										Padding="14,12">
+									<StackPanel Spacing="4">
+										<RadioButton GroupName="WizardIntro"
+													 Content="Include Intro"
+													 IsChecked="{Binding IncludeIntroOption}"/>
+										<TextBlock Text="Add a title card before the clips."
+												   Opacity="0.5"
+												   FontSize="12"
+												   Margin="28,0,0,0"
+												   TextWrapping="Wrap"/>
+									</StackPanel>
+								</Border>
+								<Border Grid.Column="1"
+										Background="#1AFFFFFF"
+										BorderBrush="#40FFFFFF"
+										BorderThickness="1"
+										CornerRadius="4"
+										Padding="14,12">
+									<StackPanel Spacing="4">
+										<RadioButton GroupName="WizardIntro"
+													 Content="No Intro"
+													 IsChecked="{Binding NoIntroOption}"/>
+										<TextBlock Text="Combine clips only, no title card."
+												   Opacity="0.5"
+												   FontSize="12"
+												   Margin="28,0,0,0"
+												   TextWrapping="Wrap"/>
+									</StackPanel>
+								</Border>
+							</Grid>
+							<StackPanel Orientation="Horizontal"
+										Spacing="10"
+										IsVisible="{Binding IncludeIntroOption}">
+								<TextBlock Text="Duration"
+										   VerticalAlignment="Center"
+										   Opacity="0.7"
+										   FontSize="12"/>
+								<ComboBox ItemsSource="{x:Static vm:CombineViewModel.IntroDurationRange}"
+										  SelectedValue="{Binding Combine.IntroDurationSeconds}"
+										  Width="80"
+										  VerticalAlignment="Center"/>
+								<TextBlock Text="seconds"
+										   VerticalAlignment="Center"
+										   Opacity="0.55"/>
+							</StackPanel>
+						</StackPanel>
+					</Border>
+				</StackPanel>
+			</ScrollViewer>
+
+			<Border Grid.Row="1"
+					Padding="0,12,0,0"
+					BorderBrush="#22FFFFFF"
+					BorderThickness="0,1,0,0">
+				<Grid ColumnDefinitions="Auto,*,Auto">
+					<Button Padding="12,6"
+							Command="{Binding PreviousCommand}"
+							IsEnabled="{Binding CanGoPrevious}">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<materialIcons:MaterialIcon Kind="ArrowLeft"/>
+							<TextBlock Text="Previous"/>
+						</StackPanel>
+					</Button>
+					<Button Grid.Column="2"
+							Padding="12,6"
+							Command="{Binding NextCommand}"
+							IsEnabled="{Binding CanGoNext}">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<TextBlock Text="Next"/>
+							<materialIcons:MaterialIcon Kind="ArrowRight"/>
+						</StackPanel>
+					</Button>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<!-- Step 2: Preview + combine -->
+		<Grid IsVisible="{Binding IsStepConfirm}" RowDefinitions="Auto,*,Auto,Auto">
+			<StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,12">
+				<TextBlock Text="Output"
+						   FontSize="12"
+						   FontWeight="SemiBold"
+						   Opacity="0.65"
+						   LetterSpacing="0.4"/>
+				<TextBox PlaceholderText="Combined Output File"
+						 HorizontalAlignment="Stretch"
+						 Text="{Binding Combine.OutputPath}"/>
+			</StackPanel>
+
+			<Border Grid.Row="1"
+					BorderBrush="#55FFFFFF"
+					BorderThickness="1"
+					CornerRadius="4"
+					Background="#22000000"
+					Padding="8"
+					Margin="0,0,0,12"
+					MinHeight="280">
+				<Panel>
+					<StackPanel HorizontalAlignment="Center"
+								VerticalAlignment="Center"
+								Spacing="8"
+								IsVisible="{Binding !ShowIntroPreview}">
+						<materialIcons:MaterialIcon Kind="MovieOff" Width="40" Height="40" Opacity="0.5"/>
+						<TextBlock Text="{Binding PreviewStatus}"
+								   Opacity="0.7"
+								   HorizontalAlignment="Center"/>
+					</StackPanel>
+					<Grid IsVisible="{Binding ShowIntroPreview}" RowDefinitions="Auto,*">
+						<TextBlock Text="{Binding PreviewStatus}"
+								   Opacity="0.75"
+								   FontSize="12"
+								   Margin="0,0,0,8"/>
+						<Panel Grid.Row="1">
+							<TextBlock Text="Preview will appear here"
+									   HorizontalAlignment="Center"
+									   VerticalAlignment="Center"
+									   Opacity="0.45"
+									   IsVisible="{Binding !HasPreviewImage}"/>
+							<Image Source="{Binding PreviewImage}"
+								   Stretch="Uniform"
+								   HorizontalAlignment="Center"
+								   VerticalAlignment="Center"
+								   IsVisible="{Binding HasPreviewImage}"/>
+						</Panel>
+					</Grid>
+				</Panel>
+			</Border>
+
+			<StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,12">
+				<ProgressBar Minimum="0" Maximum="1" Value="{Binding Combine.Progress}" Height="8"
+							 IsVisible="{Binding Combine.ShowProgress}"/>
+				<TextBlock Text="{Binding Combine.OperationStatus}"
+						   TextWrapping="Wrap"
+						   Opacity="0.92"/>
+			</StackPanel>
+
+			<Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto">
+				<Button Padding="12,6"
+						Command="{Binding PreviousCommand}"
+						IsEnabled="{Binding CanGoPrevious}">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<materialIcons:MaterialIcon Kind="ArrowLeft"/>
+						<TextBlock Text="Previous"/>
+					</StackPanel>
+				</Button>
+				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+					<Button Command="{Binding Combine.StopCommand}"
+							Padding="4"
+							IsEnabled="{Binding Combine.CanStop}"
+							IsVisible="{Binding Combine.CanStop}">
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="Stop"/>
+							<TextBlock Text="Stop" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button>
+					<Button Command="{Binding Combine.CombineCommand}"
+							Padding="4"
+							IsEnabled="{Binding Combine.CanCombine}"
+							IsVisible="{Binding !Combine.CanStop}">
+						<StackPanel Orientation="Horizontal">
+							<materialIcons:MaterialIcon Kind="VectorCombine"/>
+							<TextBlock Text="Combine" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button>
+				</StackPanel>
+			</Grid>
+		</Grid>
+	</Grid>
+</UserControl>

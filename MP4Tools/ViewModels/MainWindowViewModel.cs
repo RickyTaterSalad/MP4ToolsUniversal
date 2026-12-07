@@ -5,6 +5,7 @@ namespace MP4Tools.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
+	public WizardViewModel WizardViewModel { get; }
 	public CombineViewModel CombineViewModel { get; }
 	public TrimViewModel TrimViewModel { get; }
 	public OptionsViewModel OptionsViewModel { get; }
@@ -17,6 +18,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	public MainWindowViewModel(AppUserSettings settings)
 	{
+		WizardViewModel = new WizardViewModel();
 		CombineViewModel = new CombineViewModel();
 		TrimViewModel = new TrimViewModel();
 		OptionsViewModel = new OptionsViewModel(settings);
@@ -30,30 +32,31 @@ public partial class MainWindowViewModel : ViewModelBase
 		switch (LogOperationTracker.Current)
 		{
 			case LogOperationSource.Combine:
-				SelectedTabIndex = 0;
-				break;
-			case LogOperationSource.Trim:
+				// Wizard (0) and Combine (1) both own combine pipelines; prefer Combine tab.
 				SelectedTabIndex = 1;
 				break;
-			case LogOperationSource.AudioEncode:
+			case LogOperationSource.Trim:
 				SelectedTabIndex = 2;
+				break;
+			case LogOperationSource.AudioEncode:
+				SelectedTabIndex = 3;
 				EditViewModel.SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.RewriteIntro:
-				SelectedTabIndex = 2;
+				SelectedTabIndex = 3;
 				EditViewModel.SelectedTabIndex = 1;
 				break;
 			case LogOperationSource.GenerateIntro:
 			case LogOperationSource.ReplaceSegment:
-				SelectedTabIndex = 2;
+				SelectedTabIndex = 3;
 				EditViewModel.SelectedTabIndex = 2;
 				break;
 			case LogOperationSource.InningDetector:
-				SelectedTabIndex = 3;
+				SelectedTabIndex = 4;
 				AiViewModel.SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.LrfInningDetector:
-				SelectedTabIndex = 3;
+				SelectedTabIndex = 4;
 				AiViewModel.SelectedTabIndex = 1;
 				break;
 		}
