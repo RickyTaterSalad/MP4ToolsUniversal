@@ -32,31 +32,30 @@ public partial class MainWindowViewModel : ViewModelBase
 		switch (LogOperationTracker.Current)
 		{
 			case LogOperationSource.Combine:
-				// Wizard (0) and Combine (1) both own combine pipelines; prefer Combine tab.
-				SelectedTabIndex = 1;
+				// Combine tab is hidden; Wizard owns the combine pipeline.
+				SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.Trim:
-				SelectedTabIndex = 2;
+				SelectedTabIndex = 1;
 				break;
 			case LogOperationSource.AudioEncode:
-				SelectedTabIndex = 3;
+				SelectedTabIndex = 2;
 				EditViewModel.SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.RewriteIntro:
-				SelectedTabIndex = 3;
+				SelectedTabIndex = 2;
 				EditViewModel.SelectedTabIndex = 1;
 				break;
 			case LogOperationSource.GenerateIntro:
 			case LogOperationSource.ReplaceSegment:
-				SelectedTabIndex = 3;
+				SelectedTabIndex = 2;
 				EditViewModel.SelectedTabIndex = 2;
 				break;
 			case LogOperationSource.InningDetector:
-				SelectedTabIndex = 4;
+				// AI tab is hidden; keep sub-tab selection for when it returns.
 				AiViewModel.SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.LrfInningDetector:
-				SelectedTabIndex = 4;
 				AiViewModel.SelectedTabIndex = 1;
 				break;
 		}

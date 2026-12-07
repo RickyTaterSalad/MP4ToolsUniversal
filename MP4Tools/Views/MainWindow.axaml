@@ -14,12 +14,12 @@
 
     <TabControl Margin="10" SelectedIndex="{Binding SelectedTabIndex}">
 
-        <TabItem Header="Wizard">
+        <TabItem Header="Combine">
             <views:WizardView DataContext="{Binding WizardViewModel}" Margin="10"/>
         </TabItem>
-        <TabItem Header="Combine">
+        <!-- <TabItem Header="Combine">
             <views:CombineView DataContext="{Binding CombineViewModel}" Margin="10"/>
-        </TabItem>
+        </TabItem> -->
         <TabItem Header="Trim">
             <views:TrimView DataContext="{Binding TrimViewModel}" Margin="10"/>
         </TabItem>
@@ -29,9 +29,9 @@
         <TabItem Header="Edit">
             <views:EditView DataContext="{Binding EditViewModel}" Margin="10"/>
         </TabItem>
-        <TabItem Header="AI">
+        <!-- <TabItem Header="AI">
             <views:AiView DataContext="{Binding AiViewModel}" Margin="10"/>
-        </TabItem>
+        </TabItem> -->
         <TabItem Header="Log">
             <views:LogView DataContext="{Binding LogViewModel}" Margin="10"/>
         </TabItem>

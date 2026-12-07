@@ -214,7 +214,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="AI">
+			<!-- <TabItem Header="AI">
 				<ScrollViewer>
 					<StackPanel Margin="8,8,16,16" Spacing="14">
 						<TextBlock Text="Inning detector (LRF)" FontWeight="SemiBold" FontSize="16"/>
@@ -264,7 +264,7 @@
 										 ToolTip.Tip="OpenRouter model id for intro vision OCR."/>
 					</StackPanel>
 				</ScrollViewer>
-			</TabItem>
+			</TabItem> -->
 		</TabControl>
 	</DockPanel>
 </UserControl>
