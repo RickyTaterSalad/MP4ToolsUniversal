@@ -16,7 +16,7 @@ namespace MP4Tools
 	{
 
 		public RelayCommand ClearCommand { get; private set; }
-		public RelayCommand StopCommand { get; private set; }
+		public IAsyncRelayCommand StopCommand { get; private set; }
 
 
 		private string _inputPath = string.Empty;
@@ -76,10 +76,24 @@ namespace MP4Tools
 
 		internal MP4ViewModelBase()
 		{
-			StopCommand = new RelayCommand(CancelFfmpegOperation);
+			StopCommand = new AsyncRelayCommand(RequestStopAsync);
 			ClearCommand = new RelayCommand(() => Clear());
 			AppSettingsStore.SettingsChanged += OnAppSettingsChanged;
 		}
+
+		private async Task RequestStopAsync()
+		{
+			if (!CanStop)
+				return;
+
+			if (!await ConfirmStopAsync().ConfigureAwait(true))
+				return;
+
+			CancelFfmpegOperation();
+		}
+
+		/// <summary>Return true to cancel the running operation. Override to prompt before stopping.</summary>
+		protected virtual Task<bool> ConfirmStopAsync() => Task.FromResult(true);
 
 		private void OnAppSettingsChanged(object sender, EventArgs e) => OnSettingsApplied();
 

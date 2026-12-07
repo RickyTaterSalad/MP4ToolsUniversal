@@ -1,7 +1,10 @@
-﻿using Avalonia.Threading;
+﻿using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MP4Tools.Services;
+using MP4Tools.Views;
 using MP4ToolsLib;
 using System;
 using System.Collections.Generic;
@@ -22,6 +25,31 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 	private const string DefaultIntroTitle = "{VISITOR} vs. {HOME}";
 	private const string DefaultIntroDetails = "Final Score {SCORE} {WINNER}";
+
+	protected override async Task<bool> ConfirmStopAsync()
+	{
+		var status = OperationStatus ?? string.Empty;
+		var isUpload = status.Contains("Uploading", StringComparison.OrdinalIgnoreCase);
+		var message = isUpload
+			? "Stop uploading? The upload will be cancelled."
+			: "Stop combine? The current operation will be cancelled.";
+		var title = isUpload ? "Stop upload" : "Stop combine";
+
+		return await Dispatcher.UIThread.InvokeAsync(async () =>
+		{
+			if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime
+			    {
+				    MainWindow: { } window
+			    })
+			{
+				return true;
+			}
+
+			var dialog = new YesNoConfirmWindow(message, title);
+			var result = await dialog.ShowDialog<bool?>(window).ConfigureAwait(true);
+			return result == true;
+		}).ConfigureAwait(true);
+	}
 
 	public ObservableCollection<YouTubeAccountOption> YouTubeUploadTargets { get; } = new();
 
