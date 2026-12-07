@@ -96,7 +96,7 @@ public static class YouTubeAccountService
 		string videoPath,
 		string title,
 		string description,
-		string privacyStatus = "unlisted",
+		string privacyStatus = "public",
 		CancellationToken ct = default,
 		Action<string> log = null,
 		Action<long, long> progress = null)
@@ -121,7 +121,7 @@ public static class YouTubeAccountService
 				},
 				Status = new VideoStatus
 				{
-					PrivacyStatus = string.IsNullOrWhiteSpace(privacyStatus) ? "unlisted" : privacyStatus.Trim(),
+					PrivacyStatus = string.IsNullOrWhiteSpace(privacyStatus) ? "public" : privacyStatus.Trim(),
 					SelfDeclaredMadeForKids = false,
 				},
 			};

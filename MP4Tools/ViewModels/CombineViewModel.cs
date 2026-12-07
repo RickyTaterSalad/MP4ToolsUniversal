@@ -1858,7 +1858,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 				combineOutputFile,
 				title,
 				description,
-				privacyStatus: "unlisted",
+				privacyStatus: "public",
 				ct,
 				Logger.Log,
 				progress: (sent, total) =>
@@ -1902,21 +1902,30 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 	private string BuildYouTubeTitle()
 	{
+		string title;
 		if (!string.IsNullOrWhiteSpace(IntroTitle))
-			return IntroTitle.Trim();
-
-		if (!string.IsNullOrWhiteSpace(VisitorName) && !string.IsNullOrWhiteSpace(HomeName))
 		{
-			var title = $"{VisitorName.Trim()} vs. {HomeName.Trim()}";
+			title = IntroTitle.Trim();
+		}
+		else if (!string.IsNullOrWhiteSpace(VisitorName) && !string.IsNullOrWhiteSpace(HomeName))
+		{
+			title = $"{VisitorName.Trim()} vs. {HomeName.Trim()}";
 			if (!string.IsNullOrWhiteSpace(EventInfo))
 				title = $"{title} — {EventInfo.Trim()}";
-			return title;
+		}
+		else if (!string.IsNullOrWhiteSpace(EventInfo))
+		{
+			title = EventInfo.Trim();
+		}
+		else
+		{
+			title = Path.GetFileNameWithoutExtension(OutputPath) ?? "Combined video";
 		}
 
-		if (!string.IsNullOrWhiteSpace(EventInfo))
-			return EventInfo.Trim();
+		if (EventDate.HasValue)
+			title = $"{EventDate.Value:yyyy-MM-dd} {title}";
 
-		return Path.GetFileNameWithoutExtension(OutputPath) ?? "Combined video";
+		return title;
 	}
 
 	private async Task WriteOffsetRecordingJsonIfNeededAsync(

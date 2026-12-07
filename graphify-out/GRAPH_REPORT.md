@@ -1,7 +1,7 @@
 # Graph Report - MP4ToolsUniversal  (2026-12-07)
 
 ## Corpus Check
-- 108 files · ~61,875 words
+- 108 files · ~61,894 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4128b4b1`
+- Built from commit: `b50e44c0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
