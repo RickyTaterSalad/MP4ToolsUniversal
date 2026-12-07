@@ -85,13 +85,15 @@ public partial class CombineViewModel : MP4ViewModelBase
 	/// <summary>
 	/// Duration-weighted combine progress (0–1). Media work (trim/intro/remux/concat/write)
 	/// fills up to <see cref="_progressMediaCap"/>; optional post-combine inning detection
-	/// uses the remainder.
+	/// uses mediaCap..youTubeStart; optional YouTube upload uses youTubeStart..1.
 	/// </summary>
 	private double _progressMediaCap = 1;
+	private double _progressYouTubeStart = 1;
 	private double _progressWorkTotal = 1;
 	private double _progressWorkDone;
 	private double _progressStageUnits = 1;
 	private double _lastProgressReported = -1;
+	private long _lastYouTubeStatusBytes = -1;
 
 	private string _homeName;
 
@@ -313,13 +315,25 @@ public partial class CombineViewModel : MP4ViewModelBase
 			Dispatcher.UIThread.Post(() => Progress = value);
 	}
 
-	private void BeginCombineProgress(bool reserveInningDetector)
+	private void BeginCombineProgress(bool reserveInningDetector, bool reserveYouTubeUpload)
 	{
-		_progressMediaCap = reserveInningDetector ? 0.85 : 1.0;
+		var postSlots = (reserveInningDetector ? 1 : 0) + (reserveYouTubeUpload ? 1 : 0);
+		_progressMediaCap = postSlots switch
+		{
+			0 => 1.0,
+			1 => 0.85,
+			_ => 0.75,
+		};
+		_progressYouTubeStart = reserveYouTubeUpload
+			? (reserveInningDetector
+				? _progressMediaCap + (1.0 - _progressMediaCap) * 0.5
+				: _progressMediaCap)
+			: 1.0;
 		_progressWorkTotal = 1;
 		_progressWorkDone = 0;
 		_progressStageUnits = 1;
 		_lastProgressReported = -1;
+		_lastYouTubeStatusBytes = -1;
 		if (Dispatcher.UIThread.CheckAccess())
 		{
 			Progress = 0;
@@ -376,7 +390,14 @@ public partial class CombineViewModel : MP4ViewModelBase
 	private void ReportCombineInningDetectorProgress(double progress01)
 	{
 		var p = Math.Clamp(progress01, 0, 1);
-		SetCombineProgress(_progressMediaCap + (1.0 - _progressMediaCap) * p);
+		var end = _progressYouTubeStart;
+		SetCombineProgress(_progressMediaCap + (end - _progressMediaCap) * p);
+	}
+
+	private void ReportYouTubeUploadProgress(double progress01)
+	{
+		var p = Math.Clamp(progress01, 0, 1);
+		SetCombineProgress(_progressYouTubeStart + (1.0 - _progressYouTubeStart) * p);
 	}
 
 	private void FinishCombineProgress()
@@ -1242,7 +1263,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 		Logger.LogMessageReceived += handler;
 		var ct = BeginFfmpegOperation();
 		CanCombine = false;
-		BeginCombineProgress(RunInningDetectorAfterCombine);
+		var uploadYouTube = !string.IsNullOrWhiteSpace(SelectedYouTubeUploadTarget?.Id);
+		BeginCombineProgress(RunInningDetectorAfterCombine, uploadYouTube);
 		ReportCombineStep("Starting combine…");
 		try
 		{
@@ -1807,7 +1829,9 @@ public partial class CombineViewModel : MP4ViewModelBase
 		var accountLabel = SelectedYouTubeUploadTarget?.DisplayName ?? accountId;
 		try
 		{
+			_lastYouTubeStatusBytes = -1;
 			ReportCombineStep($"Uploading to YouTube ({accountLabel})…");
+			ReportYouTubeUploadProgress(0);
 
 			var descriptionPath = Path.ChangeExtension(combineOutputFile, ".txt");
 			string description;
@@ -1836,12 +1860,33 @@ public partial class CombineViewModel : MP4ViewModelBase
 				description,
 				privacyStatus: "unlisted",
 				ct,
-				Logger.Log).ConfigureAwait(false);
+				Logger.Log,
+				progress: (sent, total) =>
+				{
+					ReportYouTubeUploadProgress(total > 0 ? (double)sent / total : 0);
+					// Refresh status ~every 512 KiB (or first/last) so the UI stays responsive.
+					if (_lastYouTubeStatusBytes >= 0
+						&& sent < total
+						&& sent - _lastYouTubeStatusBytes < 512L * 1024)
+					{
+						return;
+					}
+
+					_lastYouTubeStatusBytes = sent;
+					ReportCombineStep(
+						$"Uploading to YouTube ({accountLabel}): " +
+						$"{YouTubeAccountService.FormatByteSize(sent)} / {YouTubeAccountService.FormatByteSize(total)} " +
+						$"({YouTubeAccountService.FormatPercent(sent, total)})");
+				}).ConfigureAwait(false);
 
 			if (!result.Success)
 			{
 				Logger.Log($"YouTube upload failed: {result.ErrorMessage}");
 				ReportCombineStep($"YouTube upload failed: {result.ErrorMessage}");
+			}
+			else if (!string.IsNullOrWhiteSpace(result.VideoId))
+			{
+				ReportCombineStep($"YouTube upload complete: https://youtu.be/{result.VideoId}");
 			}
 		}
 		catch (OperationCanceledException)

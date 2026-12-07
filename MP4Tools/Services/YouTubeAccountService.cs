@@ -88,6 +88,9 @@ public static class YouTubeAccountService
 		await Task.CompletedTask.ConfigureAwait(false);
 	}
 
+	/// <param name="progress">
+	/// Optional callback with (bytesSent, totalBytes) as the resumable upload advances.
+	/// </param>
 	public static async Task<YouTubeUploadResult> UploadAsync(
 		string accountId,
 		string videoPath,
@@ -95,7 +98,8 @@ public static class YouTubeAccountService
 		string description,
 		string privacyStatus = "unlisted",
 		CancellationToken ct = default,
-		Action<string> log = null)
+		Action<string> log = null,
+		Action<long, long> progress = null)
 	{
 		if (string.IsNullOrWhiteSpace(accountId))
 			return new YouTubeUploadResult { Success = false, ErrorMessage = "No YouTube account selected." };
@@ -123,13 +127,30 @@ public static class YouTubeAccountService
 			};
 
 			await using var fileStream = File.OpenRead(videoPath);
+			var totalBytes = fileStream.Length;
+			progress?.Invoke(0, totalBytes);
+
 			var insert = youtube.Videos.Insert(video, "snippet,status", fileStream, "video/*");
-			insert.ProgressChanged += progress =>
+			long lastLoggedBytes = -1;
+			insert.ProgressChanged += uploadProgress =>
 			{
-				if (progress.Status == UploadStatus.Uploading)
-					log?.Invoke($"YouTube upload: {progress.BytesSent:N0} bytes sent…");
-				else if (progress.Status == UploadStatus.Failed)
-					log?.Invoke($"YouTube upload failed: {progress.Exception?.Message}");
+				if (uploadProgress.Status == UploadStatus.Uploading)
+				{
+					var sent = uploadProgress.BytesSent;
+					progress?.Invoke(sent, totalBytes);
+					// Keep the app log readable — roughly every 8 MiB or at completion.
+					if (lastLoggedBytes < 0 || sent - lastLoggedBytes >= 8L * 1024 * 1024 || sent >= totalBytes)
+					{
+						lastLoggedBytes = sent;
+						log?.Invoke(
+							$"YouTube upload: {FormatByteSize(sent)} / {FormatByteSize(totalBytes)}" +
+							$" ({FormatPercent(sent, totalBytes)})");
+					}
+				}
+				else if (uploadProgress.Status == UploadStatus.Failed)
+				{
+					log?.Invoke($"YouTube upload failed: {uploadProgress.Exception?.Message}");
+				}
 			};
 
 			var status = await insert.UploadAsync(ct).ConfigureAwait(false);
@@ -141,6 +162,8 @@ public static class YouTubeAccountService
 					ErrorMessage = status.Exception?.Message ?? "Upload failed.",
 				};
 			}
+
+			progress?.Invoke(totalBytes, totalBytes);
 
 			var videoId = insert.ResponseBody?.Id;
 			if (string.IsNullOrWhiteSpace(videoId))
@@ -164,6 +187,30 @@ public static class YouTubeAccountService
 			log?.Invoke($"YouTube upload error: {ex.Message}");
 			return new YouTubeUploadResult { Success = false, ErrorMessage = ex.Message };
 		}
+	}
+
+	public static string FormatByteSize(long bytes)
+	{
+		if (bytes < 1024)
+			return $"{bytes} B";
+		double value = bytes;
+		string[] units = ["KB", "MB", "GB", "TB"];
+		foreach (var unit in units)
+		{
+			value /= 1024.0;
+			if (value < 1024.0 || unit == units[^1])
+				return $"{value:0.0} {unit}";
+		}
+
+		return $"{bytes} B";
+	}
+
+	public static string FormatPercent(long sent, long total)
+	{
+		if (total <= 0)
+			return "0%";
+		var pct = 100.0 * Math.Clamp((double)sent / total, 0, 1);
+		return $"{pct:0.0}%";
 	}
 
 	private static async Task<UserCredential> AuthorizeAsync(string accountId, CancellationToken ct)
