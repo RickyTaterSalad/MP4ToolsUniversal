@@ -7,6 +7,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
 	public WizardViewModel WizardViewModel { get; }
 	public CombineViewModel CombineViewModel { get; }
+	public TrimWizardViewModel TrimWizardViewModel { get; }
 	public TrimViewModel TrimViewModel { get; }
 	public OptionsViewModel OptionsViewModel { get; }
 	public EditViewModel EditViewModel { get; }
@@ -20,7 +21,8 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		WizardViewModel = new WizardViewModel();
 		CombineViewModel = new CombineViewModel();
-		TrimViewModel = new TrimViewModel();
+		TrimWizardViewModel = new TrimWizardViewModel();
+		TrimViewModel = TrimWizardViewModel.Trim;
 		OptionsViewModel = new OptionsViewModel(settings);
 		EditViewModel = new EditViewModel(CombineViewModel);
 		AiViewModel = new AiViewModel();

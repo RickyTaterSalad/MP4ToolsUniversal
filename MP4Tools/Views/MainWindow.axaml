@@ -21,8 +21,11 @@
             <views:CombineView DataContext="{Binding CombineViewModel}" Margin="10"/>
         </TabItem> -->
         <TabItem Header="Trim">
-            <views:TrimView DataContext="{Binding TrimViewModel}" Margin="10"/>
+            <views:TrimWizardView DataContext="{Binding TrimWizardViewModel}" Margin="10"/>
         </TabItem>
+        <!-- <TabItem Header="Trim">
+            <views:TrimView DataContext="{Binding TrimViewModel}" Margin="10"/>
+        </TabItem> -->
        <!-- <TabItem Header="Encode">
             <views:EncodeView DataContext="{Binding EncodeViewModel}" Margin="10"/>
         </TabItem> -->
