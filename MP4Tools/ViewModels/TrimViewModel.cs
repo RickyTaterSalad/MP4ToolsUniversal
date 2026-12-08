@@ -250,11 +250,27 @@ public partial class TrimViewModel : MP4ViewModelBase
 			}
 
 			var start = IsStartRangeEnabled ? StartRange.Clone() : new TimeRange();
-			var end = IsEndRangeEnabled ? EndRange.Clone() : null;
+			TimeRange end = null;
+			var hasEndBound = IsEndRangeEnabled;
+			if (IsEndRangeEnabled)
+			{
+				var endSeconds = EndRange.TotalSeconds;
+				// At or past clip end → keep through EOF (no explicit -t).
+				if (endSeconds >= _inputDuration.TotalSeconds)
+				{
+					hasEndBound = false;
+					end = null;
+				}
+				else
+				{
+					end = EndRange.Clone();
+				}
+			}
+
 			var range = new StartStopRange(start, end, RangeLabel ?? string.Empty)
 			{
 				InputPath = InputPath,
-				HasEndBound = IsEndRangeEnabled,
+				HasEndBound = hasEndBound,
 				SelectedDrawTextPosition = DrawTextPosition.TopLeft
 			};
 			if (range.IsValidRange() && IsRangeWithinInputBounds(range))
@@ -880,6 +896,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 		if (endSeconds > durationSeconds)
 		{
 			Logger.Log("End seconds is longer than video duration");
+			return false;
 		}
 		return startSeconds >= 0 && endSeconds > startSeconds && endSeconds <= durationSeconds;
 	}
@@ -969,8 +986,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 
 				if (hours < 1)
 					VideoMinuteRange = [.. Enumerable.Range(0, min + 1)];
+				// Default end to the max in-bounds time (do not +1 — that fails Add validation).
 				EndRange.Minutes = min;
-				EndRange.Seconds = Math.Min(sec + 1, 59);
+				EndRange.Seconds = sec;
 				RefreshTrimAvailability();
 			});
 		}

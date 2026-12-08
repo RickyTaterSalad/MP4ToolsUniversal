@@ -72,6 +72,18 @@ public partial class WizardViewModel : ViewModelBase
 	[ObservableProperty]
 	private bool _canRestartFiles;
 
+	/// <summary>True after a successful combine on the confirm step; swaps Combine for Start Over.</summary>
+	[ObservableProperty]
+	private bool _isRunComplete;
+
+	[ObservableProperty]
+	private bool _showConfirmRunActions = true;
+
+	[ObservableProperty]
+	private bool _showConfirmStartOver;
+
+	private bool _combineRunWasActive;
+
 	public WizardViewModel()
 	{
 		Combine = new CombineViewModel
@@ -97,6 +109,8 @@ public partial class WizardViewModel : ViewModelBase
 
 	partial void OnCanRestartFilesChanged(bool value) => RestartFilesCommand.NotifyCanExecuteChanged();
 
+	partial void OnIsRunCompleteChanged(bool value) => RefreshConfirmActionVisibility();
+
 	/// <summary>
 	/// Return to the empty folder-drop state on step 0 without wiping event/intro details.
 	/// </summary>
@@ -105,6 +119,8 @@ public partial class WizardViewModel : ViewModelBase
 		if (!CanRestartFiles)
 			return;
 
+		IsRunComplete = false;
+		_combineRunWasActive = false;
 		WizardStepIndex = 0;
 		Combine.TrimFirstVideo = false;
 		Combine.TrimLastVideo = false;
@@ -114,6 +130,9 @@ public partial class WizardViewModel : ViewModelBase
 		Combine.EndRange.Seconds = 0;
 		Combine.SelectedInputFile = null;
 		Combine.SyncSelectedInputFiles([]);
+		Combine.OperationStatus = string.Empty;
+		Combine.ShowProgress = false;
+		Combine.Progress = 0;
 		// Clears InputFiles via OnInputPathSet.
 		Combine.InputPath = string.Empty;
 		RefreshHasInputFiles();
@@ -218,7 +237,7 @@ public partial class WizardViewModel : ViewModelBase
 
 	private void GoPrevious()
 	{
-		if (WizardStepIndex <= 0 || Combine.CanStop)
+		if (WizardStepIndex <= 0 || Combine.CanStop || IsRunComplete)
 			return;
 		WizardStepIndex--;
 	}
@@ -240,7 +259,12 @@ public partial class WizardViewModel : ViewModelBase
 				RefreshSourceFolderPath();
 				break;
 			case nameof(CombineViewModel.CanStop):
+				UpdateRunCompleteFromCombineStop();
 				RefreshNavigation();
+				break;
+			case nameof(CombineViewModel.OperationStatus):
+				if (!Combine.CanStop && _combineRunWasActive == false && WizardStepIndex == 2)
+					TryMarkCombineRunComplete();
 				break;
 			case nameof(CombineViewModel.IncludeIntro):
 				SyncIntroRadiosFromCombine();
@@ -301,13 +325,54 @@ public partial class WizardViewModel : ViewModelBase
 		SourceFolderPath = first == null ? "" : (Path.GetDirectoryName(first.Path) ?? "");
 	}
 
+	private void UpdateRunCompleteFromCombineStop()
+	{
+		if (Combine.CanStop)
+		{
+			_combineRunWasActive = true;
+			IsRunComplete = false;
+			return;
+		}
+
+		if (_combineRunWasActive)
+		{
+			_combineRunWasActive = false;
+			TryMarkCombineRunComplete();
+		}
+	}
+
+	private void TryMarkCombineRunComplete()
+	{
+		if (WizardStepIndex != 2 || Combine.CanStop)
+			return;
+		IsRunComplete = IsSuccessfulOperationStatus(Combine.OperationStatus);
+	}
+
+	private static bool IsSuccessfulOperationStatus(string status)
+	{
+		if (string.IsNullOrWhiteSpace(status))
+			return false;
+		return status.Equals("Finished successfully.", StringComparison.OrdinalIgnoreCase)
+			|| status.StartsWith("YouTube upload complete", StringComparison.OrdinalIgnoreCase);
+	}
+
+	private void RefreshConfirmActionVisibility()
+	{
+		var onConfirm = WizardStepIndex == 2;
+		ShowConfirmStartOver = onConfirm && IsRunComplete && !Combine.CanStop;
+		ShowConfirmRunActions = onConfirm && !IsRunComplete && !Combine.CanStop;
+	}
+
 	private void RefreshNavigation()
 	{
 		CanGoNext = WizardStepIndex < 2
 			&& !Combine.CanStop
+			&& !IsRunComplete
 			&& (WizardStepIndex > 0 || HasInputFiles);
-		CanGoPrevious = WizardStepIndex > 0 && !Combine.CanStop;
-		CanRestartFiles = WizardStepIndex == 0 && HasInputFiles && !Combine.CanStop;
+		CanGoPrevious = WizardStepIndex > 0 && !Combine.CanStop && !IsRunComplete;
+		CanRestartFiles = !Combine.CanStop
+			&& ((WizardStepIndex == 0 && HasInputFiles) || (WizardStepIndex == 2 && IsRunComplete));
+		RefreshConfirmActionVisibility();
 	}
 
 	private void SchedulePreviewRefresh()

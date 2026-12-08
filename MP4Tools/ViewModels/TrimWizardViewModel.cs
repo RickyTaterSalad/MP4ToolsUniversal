@@ -35,11 +35,23 @@ public partial class TrimWizardViewModel : ViewModelBase
 	[ObservableProperty]
 	private bool _canRestart;
 
+	/// <summary>True after a successful trim on the confirm step; swaps Trim buttons for Start Over.</summary>
+	[ObservableProperty]
+	private bool _isRunComplete;
+
+	[ObservableProperty]
+	private bool _showConfirmRunActions = true;
+
+	[ObservableProperty]
+	private bool _showConfirmStartOver;
+
 	[ObservableProperty]
 	private int _rangeCount;
 
 	[ObservableProperty]
 	private string _rangesSummary = "";
+
+	private bool _trimRunWasActive;
 
 	public RelayCommand NextCommand { get; }
 	public RelayCommand PreviousCommand { get; }
@@ -77,6 +89,8 @@ public partial class TrimWizardViewModel : ViewModelBase
 
 	partial void OnCanRestartChanged(bool value) => RestartCommand.NotifyCanExecuteChanged();
 
+	partial void OnIsRunCompleteChanged(bool value) => RefreshConfirmActionVisibility();
+
 	private void GoNext()
 	{
 		if (WizardStepIndex >= 1)
@@ -86,7 +100,7 @@ public partial class TrimWizardViewModel : ViewModelBase
 
 	private void GoPrevious()
 	{
-		if (WizardStepIndex <= 0 || Trim.CanStop)
+		if (WizardStepIndex <= 0 || Trim.CanStop || IsRunComplete)
 			return;
 		WizardStepIndex--;
 	}
@@ -97,6 +111,8 @@ public partial class TrimWizardViewModel : ViewModelBase
 		if (!CanRestart)
 			return;
 
+		IsRunComplete = false;
+		_trimRunWasActive = false;
 		WizardStepIndex = 0;
 		Trim.ClearTimeRangesCommand.Execute(null);
 		Trim.ResetTimeRangeCommand.Execute(null);
@@ -149,10 +165,55 @@ public partial class TrimWizardViewModel : ViewModelBase
 				RefreshNavigation();
 				break;
 			case nameof(TrimViewModel.CanTrim):
-			case nameof(TrimViewModel.CanStop):
 				RefreshNavigation();
 				break;
+			case nameof(TrimViewModel.CanStop):
+				UpdateRunCompleteFromTrimStop();
+				RefreshNavigation();
+				break;
+			case nameof(TrimViewModel.OperationStatus):
+				if (!Trim.CanStop && !_trimRunWasActive && WizardStepIndex == 1)
+					TryMarkTrimRunComplete();
+				break;
 		}
+	}
+
+	private void UpdateRunCompleteFromTrimStop()
+	{
+		if (Trim.CanStop)
+		{
+			_trimRunWasActive = true;
+			IsRunComplete = false;
+			return;
+		}
+
+		if (_trimRunWasActive)
+		{
+			_trimRunWasActive = false;
+			TryMarkTrimRunComplete();
+		}
+	}
+
+	private void TryMarkTrimRunComplete()
+	{
+		if (WizardStepIndex != 1 || Trim.CanStop)
+			return;
+		IsRunComplete = IsSuccessfulOperationStatus(Trim.OperationStatus);
+	}
+
+	private static bool IsSuccessfulOperationStatus(string status)
+	{
+		if (string.IsNullOrWhiteSpace(status))
+			return false;
+		return status.Equals("Finished successfully.", StringComparison.OrdinalIgnoreCase)
+			|| status.Equals("Trim finished successfully.", StringComparison.OrdinalIgnoreCase);
+	}
+
+	private void RefreshConfirmActionVisibility()
+	{
+		var onConfirm = WizardStepIndex == 1;
+		ShowConfirmStartOver = onConfirm && IsRunComplete && !Trim.CanStop;
+		ShowConfirmRunActions = onConfirm && !IsRunComplete && !Trim.CanStop;
 	}
 
 	private void RefreshHasInputVideo() =>
@@ -175,8 +236,11 @@ public partial class TrimWizardViewModel : ViewModelBase
 
 	private void RefreshNavigation()
 	{
-		CanGoNext = WizardStepIndex == 0 && Trim.CanTrim && !Trim.CanStop;
-		CanGoPrevious = WizardStepIndex > 0 && !Trim.CanStop;
-		CanRestart = WizardStepIndex == 0 && (HasInputVideo || RangeCount > 0) && !Trim.CanStop;
+		CanGoNext = WizardStepIndex == 0 && Trim.CanTrim && !Trim.CanStop && !IsRunComplete;
+		CanGoPrevious = WizardStepIndex > 0 && !Trim.CanStop && !IsRunComplete;
+		CanRestart = !Trim.CanStop
+			&& ((WizardStepIndex == 0 && (HasInputVideo || RangeCount > 0))
+				|| (WizardStepIndex == 1 && IsRunComplete));
+		RefreshConfirmActionVisibility();
 	}
 }

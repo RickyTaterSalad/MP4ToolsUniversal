@@ -502,10 +502,19 @@
 					<Button Command="{Binding Combine.CombineCommand}"
 							Padding="4"
 							IsEnabled="{Binding Combine.CanCombine}"
-							IsVisible="{Binding !Combine.CanStop}">
+							IsVisible="{Binding ShowConfirmRunActions}">
 						<StackPanel Orientation="Horizontal">
 							<materialIcons:MaterialIcon Kind="VectorCombine"/>
 							<TextBlock Text="Combine" Margin="5,0,5,0"/>
+						</StackPanel>
+					</Button>
+					<Button Command="{Binding RestartFilesCommand}"
+							Padding="12,6"
+							IsVisible="{Binding ShowConfirmStartOver}"
+							ToolTip.Tip="Clear inputs and start the wizard again">
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<materialIcons:MaterialIcon Kind="Restart"/>
+							<TextBlock Text="Start Over"/>
 						</StackPanel>
 					</Button>
 				</StackPanel>
