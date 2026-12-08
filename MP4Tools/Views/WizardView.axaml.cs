@@ -469,13 +469,13 @@ public partial class WizardView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
-		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || GetCombine() is not { } vm)
+		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || DataContext is not WizardViewModel wizard)
 			return;
 
 		var paths = await FileDropHelper.GetDroppedLocalPathsAsync(e.DataTransfer);
 		foreach (var path in paths)
 		{
-			if (vm.AcceptDroppedFolder(path) || vm.AcceptDroppedVideoFile(path))
+			if (wizard.ReplaceInputFolder(path) || wizard.ReplaceInputVideoFile(path))
 			{
 				e.Handled = true;
 				break;

@@ -67,6 +67,10 @@ public partial class WizardViewModel : ViewModelBase
 
 	public RelayCommand NextCommand { get; }
 	public RelayCommand PreviousCommand { get; }
+	public RelayCommand RestartFilesCommand { get; }
+
+	[ObservableProperty]
+	private bool _canRestartFiles;
 
 	public WizardViewModel()
 	{
@@ -78,6 +82,7 @@ public partial class WizardViewModel : ViewModelBase
 
 		NextCommand = new RelayCommand(GoNext, () => CanGoNext);
 		PreviousCommand = new RelayCommand(GoPrevious, () => CanGoPrevious);
+		RestartFilesCommand = new RelayCommand(RestartFiles, () => CanRestartFiles);
 
 		Combine.InputFiles.CollectionChanged += OnCombineInputFilesChanged;
 		Combine.PropertyChanged += OnCombinePropertyChanged;
@@ -88,6 +93,64 @@ public partial class WizardViewModel : ViewModelBase
 		RefreshSourceFolderPath();
 		RefreshNavigation();
 		SyncIntroRadiosFromCombine();
+	}
+
+	partial void OnCanRestartFilesChanged(bool value) => RestartFilesCommand.NotifyCanExecuteChanged();
+
+	/// <summary>
+	/// Return to the empty folder-drop state on step 0 without wiping event/intro details.
+	/// </summary>
+	private void RestartFiles()
+	{
+		if (!CanRestartFiles)
+			return;
+
+		WizardStepIndex = 0;
+		Combine.TrimFirstVideo = false;
+		Combine.TrimLastVideo = false;
+		Combine.StartRange.Minutes = 0;
+		Combine.StartRange.Seconds = 0;
+		Combine.EndRange.Minutes = 0;
+		Combine.EndRange.Seconds = 0;
+		Combine.SelectedInputFile = null;
+		Combine.SyncSelectedInputFiles([]);
+		// Clears InputFiles via OnInputPathSet.
+		Combine.InputPath = string.Empty;
+		RefreshHasInputFiles();
+		RefreshSourceFolderPath();
+		RefreshNavigation();
+	}
+
+	/// <summary>
+	/// Replace the wizard clip list with videos from <paramref name="folderPath"/>.
+	/// Always reloads, even when the same folder is dropped again.
+	/// </summary>
+	public bool ReplaceInputFolder(string folderPath)
+	{
+		if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath) || Combine.CanStop)
+			return false;
+
+		WizardStepIndex = 0;
+		if (string.Equals(Combine.InputPath, folderPath, StringComparison.OrdinalIgnoreCase))
+		{
+			// Force OnInputPathSet to run a full clear+reload for the same path.
+			Combine.InputPath = string.Empty;
+		}
+
+		return Combine.AcceptDroppedFolder(folderPath);
+	}
+
+	/// <summary>Replace the wizard clip list with a single dropped video.</summary>
+	public bool ReplaceInputVideoFile(string filePath)
+	{
+		if (!CombineFile.IsSupportedVideoFile(filePath) || Combine.CanStop)
+			return false;
+
+		WizardStepIndex = 0;
+		if (string.Equals(Combine.InputPath, filePath, StringComparison.OrdinalIgnoreCase))
+			Combine.InputPath = string.Empty;
+
+		return Combine.AcceptDroppedVideoFile(filePath);
 	}
 
 	private void OnStartRangeChanged(object sender, PropertyChangedEventArgs e)
@@ -244,6 +307,7 @@ public partial class WizardViewModel : ViewModelBase
 			&& !Combine.CanStop
 			&& (WizardStepIndex > 0 || HasInputFiles);
 		CanGoPrevious = WizardStepIndex > 0 && !Combine.CanStop;
+		CanRestartFiles = WizardStepIndex == 0 && HasInputFiles && !Combine.CanStop;
 	}
 
 	private void SchedulePreviewRefresh()

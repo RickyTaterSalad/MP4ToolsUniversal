@@ -174,19 +174,30 @@
 				<TextBlock Grid.Row="2"
 						   Margin="0,8,0,0"
 						   Opacity="0.55"
-						   Text="Tip: drop another folder here to replace the file list."/>
+						   Text="Tip: drop another folder here to replace these files, or use Start over to return to the empty drop zone."/>
 			</Grid>
 
-			<Button Grid.Row="1"
-					HorizontalAlignment="Right"
-					Padding="12,6"
-					Command="{Binding NextCommand}"
-					IsEnabled="{Binding CanGoNext}">
-				<StackPanel Orientation="Horizontal" Spacing="6">
-					<TextBlock Text="Next"/>
-					<materialIcons:MaterialIcon Kind="ArrowRight"/>
-				</StackPanel>
-			</Button>
+			<Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+				<Button Padding="12,6"
+						Command="{Binding RestartFilesCommand}"
+						IsEnabled="{Binding CanRestartFiles}"
+						IsVisible="{Binding HasInputFiles}"
+						ToolTip.Tip="Clear the current clips and return to the folder drop step">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<materialIcons:MaterialIcon Kind="Restart"/>
+						<TextBlock Text="Start over"/>
+					</StackPanel>
+				</Button>
+				<Button Grid.Column="2"
+						Padding="12,6"
+						Command="{Binding NextCommand}"
+						IsEnabled="{Binding CanGoNext}">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<TextBlock Text="Next"/>
+						<materialIcons:MaterialIcon Kind="ArrowRight"/>
+					</StackPanel>
+				</Button>
+			</Grid>
 		</Grid>
 
 		<!-- Step 1: Event / intro details -->
