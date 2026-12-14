@@ -15,11 +15,12 @@ Multi-segment Trim And Combine (Resolve-safe) still uses the concat demuxer + st
 
 ## ffmpeg passes
 
-Omit `-t` when the trim has no end bound (through EOF).
+Stream copy can begin only on a keyframe. Pass 1 seeks to the keyframe at or before the requested start, and audio is cut at that same keyframe. When the trim has an end bound, `-t` is lengthened by the keyframe preroll so the clip still ends at the requested stop. Omit `-t` when the trim has no end bound (through EOF).
 
 ```bash
-# pass 1 → TS (Annex-B bsf when codec is HEVC/H.264)
-ffmpeg -y -ss START -i INPUT -t DURATION \
+# KEYFRAME is the video keyframe at or before START.
+# DURATION_ALIGNED is DURATION + (START - KEYFRAME) when an end bound is set.
+ffmpeg -y -ss KEYFRAME -i INPUT -t DURATION_ALIGNED \
   -map 0:v:0 -map 0:a:0 -c:v copy -bsf:v hevc_mp4toannexb \
   -c:a aac -b:a 192k -f mpegts TMP.ts
 
@@ -27,13 +28,12 @@ ffmpeg -y -ss START -i INPUT -t DURATION \
 ffmpeg -y -i TMP.ts \
   -map 0:v:0 -map 0:a:0 \
   -c:v copy -c:a libopus -b:a 192k -ac 2 \
-  -af asetpts=PTS-STARTPTS \
   -avoid_negative_ts make_zero -fflags +genpts \
   -movflags +faststart+write_colr \
   OUTPUT.mp4
 ```
 
-Pass 1 uses AAC in the TS intermediate (Opus-in-TS is unreliable). Pass 2 audio codec/bitrate match trim settings (`EncodingSettingsDto.TrimAudioCodec` → `libopus`, `192k`).
+Pass 1 uses AAC in the TS intermediate (Opus-in-TS is unreliable). Pass 2 audio codec/bitrate match trim settings (`EncodingSettingsDto.TrimAudioCodec` → `libopus`, `192k`). Pass 2 leaves audio timestamps on the same origin as the copied video.
 
 ## Library entry points
 

@@ -381,6 +381,26 @@
       "source_location": "L6"
     },
     {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange",
+      "label": "ReplaceSegmentRange",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "is_partial": true,
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "replacesegmentrange",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L7"
+    },
+    {
       "id": "mp4toolslib_timerange_mp4toolslib_timerange",
       "label": "TimeRange",
       "_callable": true,
@@ -482,7 +502,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -501,7 +521,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "is_nested_type": true,
@@ -521,7 +541,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -540,7 +560,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "is_nested_type": true,
@@ -554,33 +574,13 @@
       "source_location": "L22"
     },
     {
-      "id": "mp4toolslib_segmentreplacecomposer_mp4toolslib_removalrange",
-      "label": "RemovalRange",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": ".ApplyAsync",
-      "file_type": "code",
-      "metadata": {
-        "is_nested_type": true,
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s139"
-        ]
-      },
-      "norm_label": "removalrange",
-      "source_file": "MP4ToolsLib/SegmentReplaceComposer.cs",
-      "source_location": "L16"
-    },
-    {
       "id": "mp4toolslib_volumepathhelper_mp4toolslib_volumepathhelper",
       "label": "VolumePathHelper",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -1383,26 +1383,6 @@
       "source_location": "L17"
     },
     {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange",
-      "label": "ReplaceSegmentRange",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "is_partial": true,
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "replacesegmentrange",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L7"
-    },
-    {
       "id": "mp4toolslib_ffmpegutils_mp4toolslib_ffmpegutils",
       "label": "FFMpegUtils",
       "_callable": true,
@@ -1776,7 +1756,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -1787,6 +1767,45 @@
       "norm_label": "mpegtsconcataudio",
       "source_file": "MP4ToolsLib/MpegTsConcatAudio.cs",
       "source_location": "L9"
+    },
+    {
+      "id": "mp4toolslib_segmentreplacecomposer_mp4toolslib_removalrange",
+      "label": "RemovalRange",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "is_nested_type": true,
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s139"
+        ]
+      },
+      "norm_label": "removalrange",
+      "source_file": "MP4ToolsLib/SegmentReplaceComposer.cs",
+      "source_location": "L16"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper",
+      "label": "TempPathHelper",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ]
+      },
+      "norm_label": "temppathhelper",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L6"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel",
@@ -1809,6 +1828,25 @@
       "source_location": "L22"
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo",
+      "label": "ArtifactSegmentInfo",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "artifactsegmentinfo",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L426"
+    },
+    {
       "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactmanifest",
       "label": "InningDetectionArtifactManifest",
       "_callable": true,
@@ -1826,6 +1864,25 @@
       "norm_label": "inningdetectionartifactmanifest",
       "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
       "source_location": "L396"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime",
+      "label": "InningDetectionArtifactRuntime",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "inningdetectionartifactruntime",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L15"
     },
     {
       "id": "mp4tools_program_mp4tools_program",
@@ -1898,31 +1955,12 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ]
       },
       "norm_label": "davincimpegtsroundtrip",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L14"
-    },
-    {
-      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream",
-      "label": "MpegTsVideoBitstream",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 54,
-      "community_name": ".TrimAsync",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s0"
-        ]
-      },
-      "norm_label": "mpegtsvideobitstream",
-      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
-      "source_location": "L7"
+      "source_location": "L15"
     },
     {
       "id": "mp4tools_viewmodels_inningdetectorviewmodel_mp4tools_viewmodels_inningdetectorviewmodel",
@@ -1971,7 +2009,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -1990,7 +2028,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -2117,25 +2155,6 @@
       "norm_label": "inningdetectionresult",
       "source_file": "MP4ToolsLib/InningDetector/InningDetectionResult.cs",
       "source_location": "L12"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper",
-      "label": "TempPathHelper",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ]
-      },
-      "norm_label": "temppathhelper",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L6"
     },
     {
       "id": "mp4toolslib_inningdetector_lrfinningdetector_mp4toolslib_lrfinningdetector",
@@ -2410,6 +2429,25 @@
       "source_location": "L25"
     },
     {
+      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream",
+      "label": "MpegTsVideoBitstream",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 72,
+      "community_name": ".GetMp4ToAnnexBOption",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "mpegtsvideobitstream",
+      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
+      "source_location": "L7"
+    },
+    {
       "id": "mp4tools_services_uibehaviorsettingsruntime_mp4tools_services_uibehaviorsettingsruntime",
       "label": "UiBehaviorSettingsRuntime",
       "_callable": true,
@@ -2525,41 +2563,22 @@
       "source_location": "L15"
     },
     {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo",
-      "label": "ArtifactSegmentInfo",
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter",
+      "label": "InningDetectionRecordingWriter",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s248"
+          "s193"
         ]
       },
-      "norm_label": "artifactsegmentinfo",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L426"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime",
-      "label": "InningDetectionArtifactRuntime",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "inningdetectionartifactruntime",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "norm_label": "inningdetectionrecordingwriter",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
       "source_location": "L15"
     },
     {
@@ -2621,25 +2640,6 @@
       "norm_label": "generateintroview",
       "source_file": "MP4Tools/Views/GenerateIntroView.axaml.cs",
       "source_location": "L10"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter",
-      "label": "InningDetectionRecordingWriter",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s193"
-        ]
-      },
-      "norm_label": "inningdetectionrecordingwriter",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
-      "source_location": "L15"
     },
     {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_exporttrimstate",
@@ -3554,24 +3554,6 @@
       "norm_label": ".syncselectedinputfiles()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L208"
-    },
-    {
-      "id": "mp4tools_viewmodels_wizardviewmodel_mp4tools_viewmodels_wizardviewmodel_replaceinputvideofile",
-      "label": ".ReplaceInputVideoFile()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "CombineFile",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s352"
-        ]
-      },
-      "norm_label": ".replaceinputvideofile()",
-      "source_file": "MP4Tools/ViewModels/WizardViewModel.cs",
-      "source_location": "L163"
     },
     {
       "id": "mp4tools_views_combineview_axaml_mp4tools_views_combineview_oninputfilesselectionchanged",
@@ -4899,7 +4881,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -4931,7 +4913,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -4957,7 +4939,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -4983,7 +4965,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5015,7 +4997,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5033,7 +5015,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5051,7 +5033,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5069,7 +5051,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5113,7 +5095,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5145,7 +5127,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5189,7 +5171,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -5214,6 +5196,104 @@
       "norm_label": ".rebuildstartskiprangesandclamp()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L822"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_onpendingintrochanged",
+      "label": ".OnPendingIntroChanged()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": ".OnPropertyChanged",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": ".onpendingintrochanged()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L59"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_onreplacewithtextchanged",
+      "label": ".OnReplaceWithTextChanged()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": ".OnPropertyChanged",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": ".onreplacewithtextchanged()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L51"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentviewmodel_mp4tools_viewmodels_replacesegmentviewmodel_onselectedsegmentchanged",
+      "label": ".OnSelectedSegmentChanged()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": ".OnPropertyChanged",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ]
+      },
+      "norm_label": ".onselectedsegmentchanged()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentViewModel.cs",
+      "source_location": "L130"
+    },
+    {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_onsettingsapplied",
+      "label": ".OnSettingsApplied()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": ".OnPropertyChanged",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ]
+      },
+      "norm_label": ".onsettingsapplied()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L209"
+    },
+    {
+      "id": "mp4toolslib_timerange_mp4toolslib_timerange_onpropertychanged",
+      "label": ".OnPropertyChanged()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 16,
+      "community_name": ".OnPropertyChanged",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s125"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Invoke",
+            "receiver_type": "PropertyChanged?",
+            "lang": "csharp",
+            "line": "L108"
+          }
+        ]
+      },
+      "norm_label": ".onpropertychanged()",
+      "source_file": "MP4ToolsLib/TimeRange.cs",
+      "source_location": "L106"
     },
     {
       "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_onendrangechanged",
@@ -5250,6 +5330,42 @@
       "norm_label": ".onstartrangechanged()",
       "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
       "source_location": "L65"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_ontimepartchanged",
+      "label": ".OnTimePartChanged()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": ".ontimepartchanged()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L76"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_tostring",
+      "label": ".ToString()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": ".tostring()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L89"
     },
     {
       "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_wiretimerange",
@@ -5637,7 +5753,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -5650,80 +5766,12 @@
       "source_location": "L16"
     },
     {
-      "id": "mp4tools_viewmodels_replacesegmentviewmodel_mp4tools_viewmodels_replacesegmentviewmodel_applyasync",
-      "label": ".ApplyAsync()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": ".ApplyAsync",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Select",
-            "receiver_type": "ObservableCollection",
-            "lang": "csharp",
-            "line": "L561"
-          },
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L565"
-          },
-          {
-            "callee": "NewGuid",
-            "receiver_type": "Guid",
-            "lang": "csharp",
-            "line": "L590"
-          },
-          {
-            "callee": "OrderBy",
-            "receiver_type": "ObservableCollection",
-            "lang": "csharp",
-            "line": "L597"
-          },
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L628"
-          },
-          {
-            "callee": "Add",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L630"
-          },
-          {
-            "callee": "Count",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L642"
-          },
-          {
-            "callee": "WriteLine",
-            "receiver_type": "Debug",
-            "lang": "csharp",
-            "line": "L682"
-          }
-        ]
-      },
-      "norm_label": ".applyasync()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentViewModel.cs",
-      "source_location": "L554"
-    },
-    {
       "id": "mp4toolslib_diskspaceestimator_mp4toolslib_diskspaceestimator_applymargin",
       "label": ".ApplyMargin()",
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5749,7 +5797,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5781,7 +5829,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5807,7 +5855,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5845,7 +5893,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5863,7 +5911,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5881,7 +5929,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5919,7 +5967,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5945,7 +5993,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5971,7 +6019,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -5989,7 +6037,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6033,7 +6081,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6059,7 +6107,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6077,7 +6125,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6109,7 +6157,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6141,7 +6189,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6159,7 +6207,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -6185,7 +6233,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -7404,6 +7452,88 @@
       "source_location": "L2158"
     },
     {
+      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_findearliestbatterstartinsamples",
+      "label": ".FindEarliestBatterStartInSamples()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s186"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L2088"
+          },
+          {
+            "callee": "ThrowIfCancellationRequested",
+            "receiver_type": "CancellationToken",
+            "lang": "csharp",
+            "line": "L2094"
+          },
+          {
+            "callee": "ImRead",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L2099"
+          }
+        ]
+      },
+      "norm_label": ".findearliestbatterstartinsamples()",
+      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
+      "source_location": "L2073"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_findfirstbatterafterwarmup",
+      "label": ".FindFirstBatterAfterWarmup()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s186"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Min",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L1719"
+          },
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L1719"
+          },
+          {
+            "callee": "ThrowIfCancellationRequested",
+            "receiver_type": "CancellationToken",
+            "lang": "csharp",
+            "line": "L1722"
+          },
+          {
+            "callee": "ImRead",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L1724"
+          }
+        ]
+      },
+      "norm_label": ".findfirstbatterafterwarmup()",
+      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
+      "source_location": "L1708"
+    },
+    {
       "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_formatelapsed",
       "label": ".FormatElapsed()",
       "_callable": true,
@@ -7598,38 +7728,6 @@
       "source_location": "L2487"
     },
     {
-      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_pickrefinebatterrunstart",
-      "label": ".PickRefineBatterRunStart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "HalfInningDetector",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s186"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L1996"
-          },
-          {
-            "callee": "Add",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L2015"
-          }
-        ]
-      },
-      "norm_label": ".pickrefinebatterrunstart()",
-      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
-      "source_location": "L1987"
-    },
-    {
       "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_probedurationwithopencv",
       "label": ".ProbeDurationWithOpenCv()",
       "_callable": true,
@@ -7816,6 +7914,32 @@
       "source_location": "L2347"
     },
     {
+      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_throwdowngaplimitseconds",
+      "label": ".ThrowDownGapLimitSeconds()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s186"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L545"
+          }
+        ]
+      },
+      "norm_label": ".throwdowngaplimitseconds()",
+      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
+      "source_location": "L543"
+    },
+    {
       "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_tryresolverefineextract",
       "label": ".TryResolveRefineExtract()",
       "_callable": true,
@@ -7858,6 +7982,98 @@
       "norm_label": ".tryresolve()",
       "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
       "source_location": "L25"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_mp4toolslib_introtitlecardclassifier_issolidtextcard",
+      "label": ".IsSolidTextCard()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s34"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Empty",
+            "receiver_type": "Mat",
+            "lang": "csharp",
+            "line": "L17"
+          },
+          {
+            "callee": "Min",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L21"
+          },
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L21"
+          },
+          {
+            "callee": "Round",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L22"
+          },
+          {
+            "callee": "Resize",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L24"
+          },
+          {
+            "callee": "GaussianBlur",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L27"
+          },
+          {
+            "callee": "At",
+            "receiver_type": "Mat",
+            "lang": "csharp",
+            "line": "L40"
+          },
+          {
+            "callee": "Sort",
+            "receiver_type": "Array",
+            "lang": "csharp",
+            "line": "L48"
+          },
+          {
+            "callee": "Abs",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L64"
+          },
+          {
+            "callee": "CvtColor",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L91"
+          },
+          {
+            "callee": "Laplacian",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L93"
+          },
+          {
+            "callee": "MeanStdDev",
+            "receiver_type": "Cv2",
+            "lang": "csharp",
+            "line": "L94"
+          }
+        ]
+      },
+      "norm_label": ".issolidtextcard()",
+      "source_file": "MP4ToolsLib/InningDetector/IntroTitleCardClassifier.cs",
+      "source_location": "L15"
     },
     {
       "id": "mp4tools_viewmodels_pendingintrospec_mp4tools_viewmodels_pendingintrospec_firstnonempty",
@@ -10120,6 +10336,24 @@
       "source_location": "L14"
     },
     {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_createtrimoutputpath",
+      "label": ".CreateTrimOutputPath()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 28,
+      "community_name": "StartStopRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ]
+      },
+      "norm_label": ".createtrimoutputpath()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L855"
+    },
+    {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_isprocessabletrimrange",
       "label": ".IsProcessableTrimRange()",
       "_callable": true,
@@ -10254,20 +10488,20 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ],
         "unresolved_calls": [
           {
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L41"
+            "line": "L42"
           }
         ]
       },
       "norm_label": ".buildpass1args()",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L25"
+      "source_location": "L26"
     },
     {
       "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass2args",
@@ -10280,12 +10514,12 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ]
       },
       "norm_label": ".buildpass2args()",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L57"
+      "source_location": "L60"
     },
     {
       "id": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_build",
@@ -10708,50 +10942,6 @@
       "source_location": "L346"
     },
     {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_buildyoutubetitle",
-      "label": ".BuildYouTubeTitle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": ".Log",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s517"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Trim",
-            "receiver_type": "IntroTitle",
-            "lang": "csharp",
-            "line": "L1936"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "VisitorName",
-            "lang": "csharp",
-            "line": "L1940"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "HomeName",
-            "lang": "csharp",
-            "line": "L1940"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "EventInfo",
-            "lang": "csharp",
-            "line": "L1942"
-          }
-        ]
-      },
-      "norm_label": ".buildyoutubetitle()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1931"
-    },
-    {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_combine",
       "label": ".Combine()",
       "_callable": true,
@@ -10820,6 +11010,32 @@
       "norm_label": ".createboxscoresessionifneededasync()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L2300"
+    },
+    {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_getclipdurationseconds",
+      "label": ".GetClipDurationSeconds()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": ".Log",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "TryGetValue",
+            "receiver_type": "IReadOnlyDictionary",
+            "lang": "csharp",
+            "line": "L464"
+          }
+        ]
+      },
+      "norm_label": ".getclipdurationseconds()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L457"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_reportcombinestep",
@@ -10990,38 +11206,6 @@
       "norm_label": ".uploadmodifiedrecordingifneededasync()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L2028"
-    },
-    {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_uploadtoyoutubeifneededasync",
-      "label": ".UploadToYouTubeIfNeededAsync()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": ".Log",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s517"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1866"
-          },
-          {
-            "callee": "ReadAllTextAsync",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1868"
-          }
-        ]
-      },
-      "norm_label": ".uploadtoyoutubeifneededasync()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1848"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_writecombineeditmapifneededasync",
@@ -11830,6 +12014,24 @@
       "source_location": "L84"
     },
     {
+      "id": "mp4tools_viewmodels_mp4viewmodelbase_mp4tools_mp4viewmodelbase_runandlogffmpegasync",
+      "label": ".RunAndLogFFMpegAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "MP4ViewModelBase",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools",
+        "scope_chain": [
+          "s247"
+        ]
+      },
+      "norm_label": ".runandlogffmpegasync()",
+      "source_file": "MP4Tools/ViewModels/MP4ViewModelBase.cs",
+      "source_location": "L225"
+    },
+    {
       "id": "mp4toolslib_modifiedrecordinguploader_mp4toolslib_modifiedrecordinguploader_canuploadfromsource",
       "label": ".CanUploadFromSource()",
       "_callable": true,
@@ -12410,24 +12612,6 @@
       "source_location": "L375"
     },
     {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactsession_recttoanon",
-      "label": ".RectToAnon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "InningDetectionArtifactSession",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": ".recttoanon()",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L361"
-    },
-    {
       "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactsession_sanitizestem",
       "label": ".SanitizeStem()",
       "_callable": true,
@@ -12614,32 +12798,6 @@
       "norm_label": ".readinputvideobitdepthasync()",
       "source_file": "MP4Tools/ViewModels/MP4ViewModelBase.cs",
       "source_location": "L200"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_oninputpathset",
-      "label": ".OnInputPathSet()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "StreamProbeInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "WriteLine",
-            "receiver_type": "Debug",
-            "lang": "csharp",
-            "line": "L317"
-          }
-        ]
-      },
-      "norm_label": ".oninputpathset()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L308"
     },
     {
       "id": "mp4toolslib_videobitdepthhelper_mp4toolslib_videobitdepthhelper_formatdisplay",
@@ -13118,6 +13276,24 @@
       "source_location": "L147"
     },
     {
+      "id": "mp4tools_viewmodels_wizardviewmodel_mp4tools_viewmodels_wizardviewmodel_replaceinputvideofile",
+      "label": ".ReplaceInputVideoFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "WizardViewModel",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s352"
+        ]
+      },
+      "norm_label": ".replaceinputvideofile()",
+      "source_file": "MP4Tools/ViewModels/WizardViewModel.cs",
+      "source_location": "L163"
+    },
+    {
       "id": "mp4tools_viewmodels_wizardviewmodel_mp4tools_viewmodels_wizardviewmodel_restartfiles",
       "label": ".RestartFiles()",
       "_callable": true,
@@ -13208,84 +13384,12 @@
       "source_location": "L328"
     },
     {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_onpendingintrochanged",
-      "label": ".OnPendingIntroChanged()",
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_clear",
+      "label": ".Clear()",
       "_callable": true,
       "_origin": "ast",
       "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": ".onpendingintrochanged()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L59"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_onreplacewithtextchanged",
-      "label": ".OnReplaceWithTextChanged()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": ".onreplacewithtextchanged()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L51"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_ontimepartchanged",
-      "label": ".OnTimePartChanged()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": ".ontimepartchanged()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L76"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_tostring",
-      "label": ".ToString()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": ".tostring()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L89"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentviewmodel_mp4tools_viewmodels_replacesegmentviewmodel_onselectedsegmentchanged",
-      "label": ".OnSelectedSegmentChanged()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
+      "community_name": ".ReadFileInfoAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -13293,53 +13397,173 @@
           "s376"
         ]
       },
-      "norm_label": ".onselectedsegmentchanged()",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentViewModel.cs",
-      "source_location": "L130"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_onsettingsapplied",
-      "label": ".OnSettingsApplied()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ]
-      },
-      "norm_label": ".onsettingsapplied()",
+      "norm_label": ".clear()",
       "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L209"
+      "source_location": "L49"
     },
     {
-      "id": "mp4toolslib_timerange_mp4toolslib_timerange_onpropertychanged",
-      "label": ".OnPropertyChanged()",
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_cleartimeranges",
+      "label": ".ClearTimeRanges()",
       "_callable": true,
       "_origin": "ast",
       "community": 39,
-      "community_name": "ReplaceSegmentRange",
+      "community_name": ".ReadFileInfoAsync",
       "file_type": "code",
       "metadata": {
-        "namespace": "MP4ToolsLib",
+        "namespace": "MP4Tools.ViewModels",
         "scope_chain": [
-          "s125"
+          "s376"
+        ]
+      },
+      "norm_label": ".cleartimeranges()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L820"
+    },
+    {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_importtrimfile",
+      "label": ".ImportTrimFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 39,
+      "community_name": ".ReadFileInfoAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
         ],
         "unresolved_calls": [
           {
-            "callee": "Invoke",
-            "receiver_type": "PropertyChanged?",
+            "callee": "Exists",
+            "receiver_type": "File",
             "lang": "csharp",
-            "line": "L108"
+            "line": "L906"
+          },
+          {
+            "callee": "Deserialize",
+            "receiver_type": "JsonSerializer",
+            "lang": "csharp",
+            "line": "L910"
+          },
+          {
+            "callee": "ReadAllText",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L910"
+          },
+          {
+            "callee": "WriteLine",
+            "receiver_type": "Debug",
+            "lang": "csharp",
+            "line": "L936"
           }
         ]
       },
-      "norm_label": ".onpropertychanged()",
-      "source_file": "MP4ToolsLib/TimeRange.cs",
-      "source_location": "L106"
+      "norm_label": ".importtrimfile()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L904"
+    },
+    {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_oninputpathset",
+      "label": ".OnInputPathSet()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 39,
+      "community_name": ".ReadFileInfoAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "WriteLine",
+            "receiver_type": "Debug",
+            "lang": "csharp",
+            "line": "L317"
+          }
+        ]
+      },
+      "norm_label": ".oninputpathset()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L308"
+    },
+    {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_readfileinfoasync",
+      "label": ".ReadFileInfoAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 39,
+      "community_name": ".ReadFileInfoAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L975"
+          },
+          {
+            "callee": "FromSeconds",
+            "receiver_type": "TimeSpan",
+            "lang": "csharp",
+            "line": "L976"
+          },
+          {
+            "callee": "Floor",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L976"
+          },
+          {
+            "callee": "Range",
+            "receiver_type": "Enumerable",
+            "lang": "csharp",
+            "line": "L984"
+          },
+          {
+            "callee": "WriteLine",
+            "receiver_type": "Debug",
+            "lang": "csharp",
+            "line": "L997"
+          }
+        ]
+      },
+      "norm_label": ".readfileinfoasync()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L954"
+    },
+    {
+      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_refreshtrimavailability",
+      "label": ".RefreshTrimAvailability()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 39,
+      "community_name": ".ReadFileInfoAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L839"
+          }
+        ]
+      },
+      "norm_label": ".refreshtrimavailability()",
+      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
+      "source_location": "L834"
     },
     {
       "id": "mp4toolslib_ffmpegutils_mp4toolslib_ffmpegutils_applyforcedffmpegargs",
@@ -15312,6 +15536,32 @@
       "source_location": "L691"
     },
     {
+      "id": "mp4toolslib_introvideocomposerasync_mp4toolslib_introvideocomposerasync_trydeletesourceaftertempsready",
+      "label": ".TryDeleteSourceAfterTempsReady()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 43,
+      "community_name": ".PrependIntroAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s151"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L750"
+          }
+        ]
+      },
+      "norm_label": ".trydeletesourceaftertempsready()",
+      "source_file": "MP4ToolsLib/IntroVideoComposerAsync.cs",
+      "source_location": "L742"
+    },
+    {
       "id": "mp4toolslib_introvideocomposerasync_mp4toolslib_introvideocomposerasync_tryparsedurationseconds",
       "label": ".TryParseDurationSeconds()",
       "_callable": true,
@@ -15761,7 +16011,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -15812,134 +16062,218 @@
       "source_location": "L9"
     },
     {
-      "id": "mp4tools_viewmodels_mp4viewmodelbase_mp4tools_mp4viewmodelbase_runandlogffmpegasync",
-      "label": ".RunAndLogFFMpegAsync()",
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_combineinternal",
+      "label": ".CombineInternal()",
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools",
-        "scope_chain": [
-          "s247"
-        ]
-      },
-      "norm_label": ".runandlogffmpegasync()",
-      "source_file": "MP4Tools/ViewModels/MP4ViewModelBase.cs",
-      "source_location": "L225"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_clear",
-      "label": ".Clear()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
         "scope_chain": [
-          "s376"
-        ]
-      },
-      "norm_label": ".clear()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L49"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_cleartimeranges",
-      "label": ".ClearTimeRanges()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ]
-      },
-      "norm_label": ".cleartimeranges()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L820"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_readfileinfoasync",
-      "label": ".ReadFileInfoAsync()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L975"
-          },
-          {
-            "callee": "FromSeconds",
-            "receiver_type": "TimeSpan",
-            "lang": "csharp",
-            "line": "L976"
-          },
-          {
-            "callee": "Floor",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L976"
-          },
-          {
-            "callee": "Range",
-            "receiver_type": "Enumerable",
-            "lang": "csharp",
-            "line": "L984"
-          },
-          {
-            "callee": "WriteLine",
-            "receiver_type": "Debug",
-            "lang": "csharp",
-            "line": "L997"
-          }
-        ]
-      },
-      "norm_label": ".readfileinfoasync()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L954"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_refreshtrimavailability",
-      "label": ".RefreshTrimAvailability()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
+          "s517"
         ],
         "unresolved_calls": [
           {
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L839"
+            "line": "L1359"
+          },
+          {
+            "callee": "AddRange",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1391"
+          },
+          {
+            "callee": "WhenAll",
+            "receiver_type": "Task",
+            "lang": "csharp",
+            "line": "L1401"
+          },
+          {
+            "callee": "Select",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1401"
+          },
+          {
+            "callee": "ThrowIfCancellationRequested",
+            "receiver_type": "CancellationToken",
+            "lang": "csharp",
+            "line": "L1405"
+          },
+          {
+            "callee": "AsInputParameterString",
+            "receiver_type": "StartRange",
+            "lang": "csharp",
+            "line": "L1439"
+          },
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L1445"
+          },
+          {
+            "callee": "Add",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1458"
+          },
+          {
+            "callee": "Sum",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1475"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "IntroTitle?",
+            "lang": "csharp",
+            "line": "L1483"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "IntroSubtitle?",
+            "lang": "csharp",
+            "line": "L1484"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "IntroDetails?",
+            "lang": "csharp",
+            "line": "L1485"
+          },
+          {
+            "callee": "First",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1497"
+          },
+          {
+            "callee": "NewGuid",
+            "receiver_type": "Guid",
+            "lang": "csharp",
+            "line": "L1505"
+          },
+          {
+            "callee": "TryGetValue",
+            "receiver_type": "Dictionary",
+            "lang": "csharp",
+            "line": "L1546"
+          },
+          {
+            "callee": "FromSeconds",
+            "receiver_type": "TimeSpan",
+            "lang": "csharp",
+            "line": "L1550"
+          },
+          {
+            "callee": "WriteAllLines",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1579"
+          },
+          {
+            "callee": "Delete",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1627"
+          },
+          {
+            "callee": "Move",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1628"
+          },
+          {
+            "callee": "Remove",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1629"
+          },
+          {
+            "callee": "Contains",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L1737"
           }
         ]
       },
-      "norm_label": ".refreshtrimavailability()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L834"
+      "norm_label": ".combineinternal()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1339"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentviewmodel_mp4tools_viewmodels_replacesegmentviewmodel_applyasync",
+      "label": ".ApplyAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s376"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Select",
+            "receiver_type": "ObservableCollection",
+            "lang": "csharp",
+            "line": "L561"
+          },
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L565"
+          },
+          {
+            "callee": "NewGuid",
+            "receiver_type": "Guid",
+            "lang": "csharp",
+            "line": "L590"
+          },
+          {
+            "callee": "OrderBy",
+            "receiver_type": "ObservableCollection",
+            "lang": "csharp",
+            "line": "L597"
+          },
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L628"
+          },
+          {
+            "callee": "Add",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L630"
+          },
+          {
+            "callee": "Count",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L642"
+          },
+          {
+            "callee": "WriteLine",
+            "receiver_type": "Debug",
+            "lang": "csharp",
+            "line": "L682"
+          }
+        ]
+      },
+      "norm_label": ".applyasync()",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentViewModel.cs",
+      "source_location": "L554"
     },
     {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_reporttrimstep",
@@ -15947,7 +16281,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -15965,7 +16299,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -16003,7 +16337,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.ViewModels",
@@ -16078,12 +16412,44 @@
       "source_location": "L390"
     },
     {
+      "id": "mp4toolslib_fileutils_mp4toolslib_fileutils_trydeletefile",
+      "label": ".TryDeleteFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s69"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L13"
+          },
+          {
+            "callee": "Delete",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L15"
+          }
+        ]
+      },
+      "norm_label": ".trydeletefile()",
+      "source_file": "MP4ToolsLib/FileUtils.cs",
+      "source_location": "L9"
+    },
+    {
       "id": "mp4toolslib_mpegtsconcataudio_mp4toolslib_mpegtsconcataudio_appendmp4totsaudiooptions",
       "label": ".AppendMp4ToTsAudioOptions()",
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -16109,7 +16475,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -16127,7 +16493,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -16138,6 +16504,190 @@
       "norm_label": ".shouldtranscodeaudiomp4tots()",
       "source_file": "MP4ToolsLib/MpegTsConcatAudio.cs",
       "source_location": "L11"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_deletetemporarydirectoryunlessretained",
+      "label": ".DeleteTemporaryDirectoryUnlessRetained()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "Directory",
+            "lang": "csharp",
+            "line": "L113"
+          },
+          {
+            "callee": "Delete",
+            "receiver_type": "Directory",
+            "lang": "csharp",
+            "line": "L114"
+          }
+        ]
+      },
+      "norm_label": ".deletetemporarydirectoryunlessretained()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L105"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_deletetemporaryfileunlessretained",
+      "label": ".DeleteTemporaryFileUnlessRetained()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ]
+      },
+      "norm_label": ".deletetemporaryfileunlessretained()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L96"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettempfilename",
+      "label": ".GetTempFileName()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "NewGuid",
+            "receiver_type": "Guid",
+            "lang": "csharp",
+            "line": "L40"
+          }
+        ]
+      },
+      "norm_label": ".gettempfilename()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L38"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettemppath",
+      "label": ".GetTempPath()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "Directory",
+            "lang": "csharp",
+            "line": "L27"
+          },
+          {
+            "callee": "CreateDirectory",
+            "receiver_type": "Directory",
+            "lang": "csharp",
+            "line": "L28"
+          },
+          {
+            "callee": "WriteLine",
+            "receiver_type": "Console",
+            "lang": "csharp",
+            "line": "L32"
+          }
+        ]
+      },
+      "norm_label": ".gettemppath()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L19"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_isundertemproot",
+      "label": ".IsUnderTempRoot()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ]
+      },
+      "norm_label": ".isundertemproot()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L43"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_trydeleteobsoletetemporaryonoutputvolume",
+      "label": ".TryDeleteObsoleteTemporaryOnOutputVolume()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s32"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L75"
+          }
+        ]
+      },
+      "norm_label": ".trydeleteobsoletetemporaryonoutputvolume()",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L68"
+    },
+    {
+      "id": "mp4toolslib_volumepathhelper_mp4toolslib_volumepathhelper_islikelyremovableorsdmedia",
+      "label": ".IsLikelyRemovableOrSdMedia()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s51"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "IsWindows",
+            "receiver_type": "OperatingSystem",
+            "lang": "csharp",
+            "line": "L72"
+          }
+        ]
+      },
+      "norm_label": ".islikelyremovableorsdmedia()",
+      "source_file": "MP4ToolsLib/VolumePathHelper.cs",
+      "source_location": "L63"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_begincombineprogressstage",
@@ -16164,6 +16714,24 @@
       "norm_label": ".begincombineprogressstage()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L387"
+    },
+    {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_buildgameinfooutputfilename",
+      "label": ".BuildGameInfoOutputFileName()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "CombineViewModel",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ]
+      },
+      "norm_label": ".buildgameinfooutputfilename()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1079"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_completecombineprogressstage",
@@ -16272,6 +16840,24 @@
       "norm_label": ".onintrotitlechanged()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L588"
+    },
+    {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_onsettingsapplied",
+      "label": ".OnSettingsApplied()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "CombineViewModel",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ]
+      },
+      "norm_label": ".onsettingsapplied()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1021"
     },
     {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_optinintrofromgameinfo",
@@ -16536,6 +17122,32 @@
       "source_location": "L2387"
     },
     {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_updateoutputpathfromgameinfo",
+      "label": ".UpdateOutputPathFromGameInfo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "CombineViewModel",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1046"
+          }
+        ]
+      },
+      "norm_label": ".updateoutputpathfromgameinfo()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1026"
+    },
+    {
       "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_updatesubtitlefromeventinfoanddate",
       "label": ".UpdateSubtitleFromEventInfoAndDate()",
       "_callable": true,
@@ -16552,6 +17164,24 @@
       "norm_label": ".updatesubtitlefromeventinfoanddate()",
       "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
       "source_location": "L1057"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime_apply",
+      "label": ".Apply()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": ".apply()",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L20"
     },
     {
       "id": "mp4tools_program_mp4tools_program_buildavaloniaapp",
@@ -16886,6 +17516,24 @@
       "source_location": "L140"
     },
     {
+      "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "label": ".AlignTrimWindowAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".TrimAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s148"
+        ]
+      },
+      "norm_label": ".aligntrimwindowasync()",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167"
+    },
+    {
       "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_annexbnote",
       "label": ".AnnexBNote()",
       "_callable": true,
@@ -16896,12 +17544,56 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ]
       },
       "norm_label": ".annexbnote()",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L160"
+      "source_location": "L274"
+    },
+    {
+      "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "label": ".FindKeyframeAtOrBeforeAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".TrimAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s148"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L205"
+          }
+        ]
+      },
+      "norm_label": ".findkeyframeatorbeforeasync()",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L199"
+    },
+    {
+      "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_formatseconds",
+      "label": ".FormatSeconds()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".TrimAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s148"
+        ]
+      },
+      "norm_label": ".formatseconds()",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L267"
     },
     {
       "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_runpassasync",
@@ -16914,12 +17606,12 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ]
       },
       "norm_label": ".runpassasync()",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166"
+      "source_location": "L280"
     },
     {
       "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_trimasync",
@@ -16932,7 +17624,7 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s120"
+          "s148"
         ],
         "unresolved_calls": [
           {
@@ -16951,7 +17643,7 @@
             "callee": "NewGuid",
             "receiver_type": "Guid",
             "lang": "csharp",
-            "line": "L135"
+            "line": "L138"
           }
         ]
       },
@@ -16960,8 +17652,8 @@
       "source_location": "L101"
     },
     {
-      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexbfiltername",
-      "label": ".GetMp4ToAnnexBFilterName()",
+      "id": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_tryparsetimestamp",
+      "label": ".TryParseTimestamp()",
       "_callable": true,
       "_origin": "ast",
       "community": 54,
@@ -16970,30 +17662,12 @@
       "metadata": {
         "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s0"
+          "s148"
         ]
       },
-      "norm_label": ".getmp4toannexbfiltername()",
-      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
-      "source_location": "L21"
-    },
-    {
-      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexboption",
-      "label": ".GetMp4ToAnnexBOption()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 54,
-      "community_name": ".TrimAsync",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s0"
-        ]
-      },
-      "norm_label": ".getmp4toannexboption()",
-      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
-      "source_location": "L13"
+      "norm_label": ".tryparsetimestamp()",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L241"
     },
     {
       "id": "mp4tools_viewmodels_inningdetectorviewmodel_mp4tools_viewmodels_inningdetectorviewmodel_clear",
@@ -17529,7 +18203,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17561,7 +18235,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17605,7 +18279,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17631,7 +18305,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17649,7 +18323,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17667,7 +18341,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17693,7 +18367,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17719,7 +18393,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -17750,6 +18424,82 @@
       "norm_label": ".uploadasync()",
       "source_file": "MP4Tools/Services/YouTubeAccountService.cs",
       "source_location": "L94"
+    },
+    {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_buildyoutubetitle",
+      "label": ".BuildYouTubeTitle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 58,
+      "community_name": ".UploadToYouTubeIfNeededAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Trim",
+            "receiver_type": "IntroTitle",
+            "lang": "csharp",
+            "line": "L1936"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "VisitorName",
+            "lang": "csharp",
+            "line": "L1940"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "HomeName",
+            "lang": "csharp",
+            "line": "L1940"
+          },
+          {
+            "callee": "Trim",
+            "receiver_type": "EventInfo",
+            "lang": "csharp",
+            "line": "L1942"
+          }
+        ]
+      },
+      "norm_label": ".buildyoutubetitle()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1931"
+    },
+    {
+      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_uploadtoyoutubeifneededasync",
+      "label": ".UploadToYouTubeIfNeededAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 58,
+      "community_name": ".UploadToYouTubeIfNeededAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s517"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1866"
+          },
+          {
+            "callee": "ReadAllTextAsync",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L1868"
+          }
+        ]
+      },
+      "norm_label": ".uploadtoyoutubeifneededasync()",
+      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
+      "source_location": "L1848"
     },
     {
       "id": "mp4tools_views_lrfinningdetectorview_axaml_mp4tools_views_lrfinningdetectorview_browsefolderbutton_onclick",
@@ -18492,418 +19242,12 @@
       "source_location": "L50"
     },
     {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_combineinternal",
-      "label": ".CombineInternal()",
+      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_pickrefinebatterrunstart",
+      "label": ".PickRefineBatterRunStart()",
       "_callable": true,
       "_origin": "ast",
       "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s517"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1359"
-          },
-          {
-            "callee": "AddRange",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1391"
-          },
-          {
-            "callee": "WhenAll",
-            "receiver_type": "Task",
-            "lang": "csharp",
-            "line": "L1401"
-          },
-          {
-            "callee": "Select",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1401"
-          },
-          {
-            "callee": "ThrowIfCancellationRequested",
-            "receiver_type": "CancellationToken",
-            "lang": "csharp",
-            "line": "L1405"
-          },
-          {
-            "callee": "AsInputParameterString",
-            "receiver_type": "StartRange",
-            "lang": "csharp",
-            "line": "L1439"
-          },
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L1445"
-          },
-          {
-            "callee": "Add",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1458"
-          },
-          {
-            "callee": "Sum",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1475"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "IntroTitle?",
-            "lang": "csharp",
-            "line": "L1483"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "IntroSubtitle?",
-            "lang": "csharp",
-            "line": "L1484"
-          },
-          {
-            "callee": "Trim",
-            "receiver_type": "IntroDetails?",
-            "lang": "csharp",
-            "line": "L1485"
-          },
-          {
-            "callee": "First",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1497"
-          },
-          {
-            "callee": "NewGuid",
-            "receiver_type": "Guid",
-            "lang": "csharp",
-            "line": "L1505"
-          },
-          {
-            "callee": "TryGetValue",
-            "receiver_type": "Dictionary",
-            "lang": "csharp",
-            "line": "L1546"
-          },
-          {
-            "callee": "FromSeconds",
-            "receiver_type": "TimeSpan",
-            "lang": "csharp",
-            "line": "L1550"
-          },
-          {
-            "callee": "WriteAllLines",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1579"
-          },
-          {
-            "callee": "Delete",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1627"
-          },
-          {
-            "callee": "Move",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1628"
-          },
-          {
-            "callee": "Remove",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1629"
-          },
-          {
-            "callee": "Contains",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L1737"
-          }
-        ]
-      },
-      "norm_label": ".combineinternal()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1339"
-    },
-    {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_createtrimoutputpath",
-      "label": ".CreateTrimOutputPath()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ]
-      },
-      "norm_label": ".createtrimoutputpath()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L855"
-    },
-    {
-      "id": "mp4toolslib_fileutils_mp4toolslib_fileutils_trydeletefile",
-      "label": ".TryDeleteFile()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s69"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L13"
-          },
-          {
-            "callee": "Delete",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L15"
-          }
-        ]
-      },
-      "norm_label": ".trydeletefile()",
-      "source_file": "MP4ToolsLib/FileUtils.cs",
-      "source_location": "L9"
-    },
-    {
-      "id": "mp4toolslib_introvideocomposerasync_mp4toolslib_introvideocomposerasync_trydeletesourceaftertempsready",
-      "label": ".TryDeleteSourceAfterTempsReady()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s151"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L750"
-          }
-        ]
-      },
-      "norm_label": ".trydeletesourceaftertempsready()",
-      "source_file": "MP4ToolsLib/IntroVideoComposerAsync.cs",
-      "source_location": "L742"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_deletetemporarydirectoryunlessretained",
-      "label": ".DeleteTemporaryDirectoryUnlessRetained()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "Directory",
-            "lang": "csharp",
-            "line": "L113"
-          },
-          {
-            "callee": "Delete",
-            "receiver_type": "Directory",
-            "lang": "csharp",
-            "line": "L114"
-          }
-        ]
-      },
-      "norm_label": ".deletetemporarydirectoryunlessretained()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L105"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_deletetemporaryfileunlessretained",
-      "label": ".DeleteTemporaryFileUnlessRetained()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ]
-      },
-      "norm_label": ".deletetemporaryfileunlessretained()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L96"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettempfilename",
-      "label": ".GetTempFileName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "NewGuid",
-            "receiver_type": "Guid",
-            "lang": "csharp",
-            "line": "L40"
-          }
-        ]
-      },
-      "norm_label": ".gettempfilename()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L38"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettemppath",
-      "label": ".GetTempPath()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "Directory",
-            "lang": "csharp",
-            "line": "L27"
-          },
-          {
-            "callee": "CreateDirectory",
-            "receiver_type": "Directory",
-            "lang": "csharp",
-            "line": "L28"
-          },
-          {
-            "callee": "WriteLine",
-            "receiver_type": "Console",
-            "lang": "csharp",
-            "line": "L32"
-          }
-        ]
-      },
-      "norm_label": ".gettemppath()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L19"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_isundertemproot",
-      "label": ".IsUnderTempRoot()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ]
-      },
-      "norm_label": ".isundertemproot()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L43"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_trydeleteobsoletetemporaryonoutputvolume",
-      "label": ".TryDeleteObsoleteTemporaryOnOutputVolume()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s32"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L75"
-          }
-        ]
-      },
-      "norm_label": ".trydeleteobsoletetemporaryonoutputvolume()",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
-      "source_location": "L68"
-    },
-    {
-      "id": "mp4toolslib_volumepathhelper_mp4toolslib_volumepathhelper_islikelyremovableorsdmedia",
-      "label": ".IsLikelyRemovableOrSdMedia()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 62,
-      "community_name": ".CombineInternal",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s51"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "IsWindows",
-            "receiver_type": "OperatingSystem",
-            "lang": "csharp",
-            "line": "L72"
-          }
-        ]
-      },
-      "norm_label": ".islikelyremovableorsdmedia()",
-      "source_file": "MP4ToolsLib/VolumePathHelper.cs",
-      "source_location": "L63"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_throwdowngaplimitseconds",
-      "label": ".ThrowDownGapLimitSeconds()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 63,
-      "community_name": ".DetectCoreAsync",
+      "community_name": ".PickRefineBatterRunStart",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4ToolsLib",
@@ -18915,13 +19259,37 @@
             "callee": "Max",
             "receiver_type": "Math",
             "lang": "csharp",
-            "line": "L545"
+            "line": "L1996"
+          },
+          {
+            "callee": "Add",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L2015"
           }
         ]
       },
-      "norm_label": ".throwdowngaplimitseconds()",
+      "norm_label": ".pickrefinebatterrunstart()",
       "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
-      "source_location": "L543"
+      "source_location": "L1987"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactsession_recttoanon",
+      "label": ".RectToAnon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 63,
+      "community_name": ".DetectCoreAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": ".recttoanon()",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L361"
     },
     {
       "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactsession_writedetectoroptionsasync",
@@ -20362,66 +20730,40 @@
       "source_location": "L456"
     },
     {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_buildgameinfooutputfilename",
-      "label": ".BuildGameInfoOutputFileName()",
+      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexbfiltername",
+      "label": ".GetMp4ToAnnexBFilterName()",
       "_callable": true,
       "_origin": "ast",
       "community": 72,
-      "community_name": ".BuildGameInfoOutputFileName",
+      "community_name": ".GetMp4ToAnnexBOption",
       "file_type": "code",
       "metadata": {
-        "namespace": "MP4Tools.ViewModels",
+        "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s517"
+          "s0"
         ]
       },
-      "norm_label": ".buildgameinfooutputfilename()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1079"
+      "norm_label": ".getmp4toannexbfiltername()",
+      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
+      "source_location": "L21"
     },
     {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_onsettingsapplied",
-      "label": ".OnSettingsApplied()",
+      "id": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexboption",
+      "label": ".GetMp4ToAnnexBOption()",
       "_callable": true,
       "_origin": "ast",
       "community": 72,
-      "community_name": ".BuildGameInfoOutputFileName",
+      "community_name": ".GetMp4ToAnnexBOption",
       "file_type": "code",
       "metadata": {
-        "namespace": "MP4Tools.ViewModels",
+        "namespace": "MP4ToolsLib",
         "scope_chain": [
-          "s517"
+          "s0"
         ]
       },
-      "norm_label": ".onsettingsapplied()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1021"
-    },
-    {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_updateoutputpathfromgameinfo",
-      "label": ".UpdateOutputPathFromGameInfo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 72,
-      "community_name": ".BuildGameInfoOutputFileName",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s517"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L1046"
-          }
-        ]
-      },
-      "norm_label": ".updateoutputpathfromgameinfo()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L1026"
+      "norm_label": ".getmp4toannexboption()",
+      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
+      "source_location": "L13"
     },
     {
       "id": "mp4tools_services_baseballloggersettingsruntime_mp4tools_services_baseballloggersettingsruntime_apply",
@@ -20616,6 +20958,44 @@
       "source_location": "L44"
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_buildsessionjson",
+      "label": ".BuildSessionJson()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s193"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L58"
+          },
+          {
+            "callee": "OrderBy",
+            "receiver_type": "IReadOnlyList",
+            "lang": "csharp",
+            "line": "L61"
+          },
+          {
+            "callee": "Add",
+            "receiver_type": "JsonArray",
+            "lang": "csharp",
+            "line": "L65"
+          }
+        ]
+      },
+      "norm_label": ".buildsessionjson()",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
+      "source_location": "L50"
+    },
+    {
       "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_builduniqueoutputpath",
       "label": ".BuildUniqueOutputPath()",
       "_callable": true,
@@ -20658,6 +21038,82 @@
       "norm_label": ".buildyoutubedescriptionpath()",
       "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
       "source_location": "L37"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_formatelapsed",
+      "label": ".FormatElapsed()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s193"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L161"
+          },
+          {
+            "callee": "FromSeconds",
+            "receiver_type": "TimeSpan",
+            "lang": "csharp",
+            "line": "L162"
+          },
+          {
+            "callee": "Floor",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L162"
+          }
+        ]
+      },
+      "norm_label": ".formatelapsed()",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
+      "source_location": "L159"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_inferrecordingstart",
+      "label": ".InferRecordingStart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s193"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L144"
+          },
+          {
+            "callee": "GetLastWriteTime",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L146"
+          },
+          {
+            "callee": "Max",
+            "receiver_type": "Math",
+            "lang": "csharp",
+            "line": "L147"
+          }
+        ]
+      },
+      "norm_label": ".inferrecordingstart()",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
+      "source_location": "L140"
     },
     {
       "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_writeasync",
@@ -20720,24 +21176,6 @@
       "norm_label": ".writesessionandyoutubeasync()",
       "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
       "source_location": "L114"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime_apply",
-      "label": ".Apply()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": ".apply()",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L20"
     },
     {
       "id": "mp4tools_viewmodels_replacesegmentviewmodel_mp4tools_viewmodels_replacesegmentviewmodel_addsegment",
@@ -21184,120 +21622,6 @@
       "source_location": "L49"
     },
     {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_buildsessionjson",
-      "label": ".BuildSessionJson()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s193"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L58"
-          },
-          {
-            "callee": "OrderBy",
-            "receiver_type": "IReadOnlyList",
-            "lang": "csharp",
-            "line": "L61"
-          },
-          {
-            "callee": "Add",
-            "receiver_type": "JsonArray",
-            "lang": "csharp",
-            "line": "L65"
-          }
-        ]
-      },
-      "norm_label": ".buildsessionjson()",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
-      "source_location": "L50"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_formatelapsed",
-      "label": ".FormatElapsed()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s193"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L161"
-          },
-          {
-            "callee": "FromSeconds",
-            "receiver_type": "TimeSpan",
-            "lang": "csharp",
-            "line": "L162"
-          },
-          {
-            "callee": "Floor",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L162"
-          }
-        ]
-      },
-      "norm_label": ".formatelapsed()",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
-      "source_location": "L159"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_mp4toolslib_inningdetectionrecordingwriter_inferrecordingstart",
-      "label": ".InferRecordingStart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s193"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L144"
-          },
-          {
-            "callee": "GetLastWriteTime",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L146"
-          },
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L147"
-          }
-        ]
-      },
-      "norm_label": ".inferrecordingstart()",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
-      "source_location": "L140"
-    },
-    {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_exportstate",
       "label": ".ExportState()",
       "_callable": true,
@@ -21330,50 +21654,6 @@
       "source_location": "L942"
     },
     {
-      "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_importtrimfile",
-      "label": ".ImportTrimFile()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "ExportTrimState",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s376"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Exists",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L906"
-          },
-          {
-            "callee": "Deserialize",
-            "receiver_type": "JsonSerializer",
-            "lang": "csharp",
-            "line": "L910"
-          },
-          {
-            "callee": "ReadAllText",
-            "receiver_type": "File",
-            "lang": "csharp",
-            "line": "L910"
-          },
-          {
-            "callee": "WriteLine",
-            "receiver_type": "Debug",
-            "lang": "csharp",
-            "line": "L936"
-          }
-        ]
-      },
-      "norm_label": ".importtrimfile()",
-      "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
-      "source_location": "L904"
-    },
-    {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_trimviewmodel_writetrimexport",
       "label": ".WriteTrimExport()",
       "_callable": true,
@@ -21390,180 +21670,6 @@
       "norm_label": ".writetrimexport()",
       "source_file": "MP4Tools/ViewModels/TrimViewModel.cs",
       "source_location": "L815"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_findearliestbatterstartinsamples",
-      "label": ".FindEarliestBatterStartInSamples()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s186"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L2088"
-          },
-          {
-            "callee": "ThrowIfCancellationRequested",
-            "receiver_type": "CancellationToken",
-            "lang": "csharp",
-            "line": "L2094"
-          },
-          {
-            "callee": "ImRead",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L2099"
-          }
-        ]
-      },
-      "norm_label": ".findearliestbatterstartinsamples()",
-      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
-      "source_location": "L2073"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_halfinningdetector_mp4toolslib_halfinningdetector_findfirstbatterafterwarmup",
-      "label": ".FindFirstBatterAfterWarmup()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s186"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Min",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L1719"
-          },
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L1719"
-          },
-          {
-            "callee": "ThrowIfCancellationRequested",
-            "receiver_type": "CancellationToken",
-            "lang": "csharp",
-            "line": "L1722"
-          },
-          {
-            "callee": "ImRead",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L1724"
-          }
-        ]
-      },
-      "norm_label": ".findfirstbatterafterwarmup()",
-      "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
-      "source_location": "L1708"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_mp4toolslib_introtitlecardclassifier_issolidtextcard",
-      "label": ".IsSolidTextCard()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s34"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Empty",
-            "receiver_type": "Mat",
-            "lang": "csharp",
-            "line": "L17"
-          },
-          {
-            "callee": "Min",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L21"
-          },
-          {
-            "callee": "Max",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L21"
-          },
-          {
-            "callee": "Round",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L22"
-          },
-          {
-            "callee": "Resize",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L24"
-          },
-          {
-            "callee": "GaussianBlur",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L27"
-          },
-          {
-            "callee": "At",
-            "receiver_type": "Mat",
-            "lang": "csharp",
-            "line": "L40"
-          },
-          {
-            "callee": "Sort",
-            "receiver_type": "Array",
-            "lang": "csharp",
-            "line": "L48"
-          },
-          {
-            "callee": "Abs",
-            "receiver_type": "Math",
-            "lang": "csharp",
-            "line": "L64"
-          },
-          {
-            "callee": "CvtColor",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L91"
-          },
-          {
-            "callee": "Laplacian",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L93"
-          },
-          {
-            "callee": "MeanStdDev",
-            "receiver_type": "Cv2",
-            "lang": "csharp",
-            "line": "L94"
-          }
-        ]
-      },
-      "norm_label": ".issolidtextcard()",
-      "source_file": "MP4ToolsLib/InningDetector/IntroTitleCardClassifier.cs",
-      "source_location": "L15"
     },
     {
       "id": "mp4tools_viewlocator_mp4tools_viewlocator_build",
@@ -21920,43 +22026,6 @@
       "norm_label": ".applyconfiguration()",
       "source_file": "MP4ToolsLib/TempPathHelper.cs",
       "source_location": "L11"
-    },
-    {
-      "id": "mp4tools_viewmodels_combineviewmodel_mp4tools_viewmodels_combineviewmodel_getclipdurationseconds",
-      "label": ".GetClipDurationSeconds()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": ".GetClipDurationSeconds",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s517"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "TryGetValue",
-            "receiver_type": "IReadOnlyDictionary",
-            "lang": "csharp",
-            "line": "L464"
-          }
-        ]
-      },
-      "norm_label": ".getclipdurationseconds()",
-      "source_file": "MP4Tools/ViewModels/CombineViewModel.cs",
-      "source_location": "L457"
-    },
-    {
-      "id": "mp4toolslib_davincioutputencoding",
-      "label": "DaVinciOutputEncoding.cs",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": ".Pair",
-      "file_type": "code",
-      "norm_label": "davincioutputencoding.cs",
-      "source_file": "MP4ToolsLib/DaVinciOutputEncoding.cs",
-      "source_location": "L1"
     },
     {
       "id": "mp4toolslib_davincioutputencoding_cs_icollection",
@@ -22390,6 +22459,17 @@
       "norm_label": "drawtextpositions",
       "source_file": "MP4ToolsLib/DrawTextUtils.cs",
       "source_location": "L22"
+    },
+    {
+      "id": "mp4toolslib_ranges",
+      "label": "Ranges.cs",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "DrawTextPosition",
+      "file_type": "code",
+      "norm_label": "ranges.cs",
+      "source_file": "MP4ToolsLib/Ranges.cs",
+      "source_location": "L1"
     },
     {
       "id": "mp4toolslib_ranges_mp4toolslib_drawtextposition_bottomleft",
@@ -23466,9 +23546,20 @@
       "label": "PropertyChangedEventArgs",
       "_origin": "ast",
       "community": 16,
-      "community_name": ".RebuildEndSkipRangesAndClamp",
+      "community_name": ".OnPropertyChanged",
       "file_type": "code",
       "norm_label": "propertychangedeventargs",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "guid",
+      "label": "Guid",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "norm_label": "guid",
       "source_file": "",
       "source_location": ""
     },
@@ -23482,6 +23573,119 @@
       "norm_label": "inotifypropertychanged",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_cs_propertychangedeventargs",
+      "label": "PropertyChangedEventArgs",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "norm_label": "propertychangedeventargs",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_endseconds",
+      "label": "EndSeconds",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "endseconds",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L44"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_hasreplacement",
+      "label": "HasReplacement",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "hasreplacement",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L26"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_id",
+      "label": "Id",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "id",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L9"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_isvalid",
+      "label": "IsValid",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "isvalid",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L46"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_replacementstatus",
+      "label": "ReplacementStatus",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "replacementstatus",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L31"
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_startseconds",
+      "label": "StartSeconds",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "TimeRange",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4Tools.ViewModels",
+        "scope_chain": [
+          "s78"
+        ]
+      },
+      "norm_label": "startseconds",
+      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
+      "source_location": "L43"
     },
     {
       "id": "mp4toolslib_timerange",
@@ -23800,7 +24004,7 @@
       "label": "CheckResult",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "checkresult",
       "source_file": "",
@@ -23811,7 +24015,7 @@
       "label": "EndSeconds",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "endseconds",
       "source_file": "",
@@ -23822,7 +24026,7 @@
       "label": "Estimate",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "estimate",
       "source_file": "",
@@ -23833,20 +24037,9 @@
       "label": "Task",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "task",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentviewmodel_cs_list",
-      "label": "List",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": ".ApplyAsync",
-      "file_type": "code",
-      "norm_label": "list",
       "source_file": "",
       "source_location": ""
     },
@@ -23855,7 +24048,7 @@
       "label": "DiskSpaceEstimator.cs",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "diskspaceestimator.cs",
       "source_file": "MP4ToolsLib/DiskSpaceEstimator.cs",
@@ -23866,7 +24059,7 @@
       "label": "IEnumerable",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "ienumerable",
       "source_file": "",
@@ -23877,7 +24070,7 @@
       "label": "VolumePathHelper.cs",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "volumepathhelper.cs",
       "source_file": "MP4ToolsLib/VolumePathHelper.cs",
@@ -23888,7 +24081,7 @@
       "label": "StartSeconds",
       "_origin": "ast",
       "community": 19,
-      "community_name": ".ApplyAsync",
+      "community_name": ".EstimateReplaceSegment",
       "file_type": "code",
       "norm_label": "startseconds",
       "source_file": "",
@@ -24442,28 +24635,6 @@
       "source_location": "L74"
     },
     {
-      "id": "confidence",
-      "label": "Confidence",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "HalfInningDetector",
-      "file_type": "code",
-      "norm_label": "confidence",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "inbox",
-      "label": "InBox",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "HalfInningDetector",
-      "file_type": "code",
-      "norm_label": "inbox",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "irefinemediasource",
       "label": "IRefineMediaSource",
       "_origin": "ast",
@@ -24530,13 +24701,35 @@
       "source_location": ""
     },
     {
-      "id": "time",
-      "label": "Time",
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_cs_timedsampleframe",
+      "label": "TimedSampleFrame",
       "_origin": "ast",
       "community": 22,
       "community_name": "HalfInningDetector",
       "file_type": "code",
-      "norm_label": "time",
+      "norm_label": "timedsampleframe",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_cs_mat",
+      "label": "Mat",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "norm_label": "mat",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_cs_vec3b",
+      "label": "Vec3b",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "HalfInningDetector",
+      "file_type": "code",
+      "norm_label": "vec3b",
       "source_file": "",
       "source_location": ""
     },
@@ -25582,17 +25775,6 @@
       "source_location": ""
     },
     {
-      "id": "mp4toolslib_ranges",
-      "label": "Ranges.cs",
-      "_origin": "ast",
-      "community": 28,
-      "community_name": "StartStopRange",
-      "file_type": "code",
-      "norm_label": "ranges.cs",
-      "source_file": "MP4ToolsLib/Ranges.cs",
-      "source_location": "L1"
-    },
-    {
       "id": "mp4toolslib_ranges_mp4toolslib_startstoprange_endrange",
       "label": "EndRange",
       "_origin": "ast",
@@ -25861,6 +26043,17 @@
       "source_location": ""
     },
     {
+      "id": "ireadonlydictionary",
+      "label": "IReadOnlyDictionary",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": ".Log",
+      "file_type": "code",
+      "norm_label": "ireadonlydictionary",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "mp4tools_viewmodels_combineviewmodel_cs_cancellationtoken",
       "label": "CancellationToken",
       "_origin": "ast",
@@ -26091,6 +26284,17 @@
       "source_location": "L1"
     },
     {
+      "id": "mp4toolslib_davincioutputencoding",
+      "label": "DaVinciOutputEncoding.cs",
+      "_origin": "ast",
+      "community": 30,
+      "community_name": "MP4ToolsLib",
+      "file_type": "code",
+      "norm_label": "davincioutputencoding.cs",
+      "source_file": "MP4ToolsLib/DaVinciOutputEncoding.cs",
+      "source_location": "L1"
+    },
+    {
       "id": "mp4toolslib_ffmpeguserhints",
       "label": "FfmpegUserHints.cs",
       "_origin": "ast",
@@ -26135,6 +26339,17 @@
       "source_location": "L1"
     },
     {
+      "id": "mp4toolslib_inningdetector_lrfinningdetector",
+      "label": "LrfInningDetector.cs",
+      "_origin": "ast",
+      "community": 30,
+      "community_name": "MP4ToolsLib",
+      "file_type": "code",
+      "norm_label": "lrfinningdetector.cs",
+      "source_file": "MP4ToolsLib/InningDetector/LrfInningDetector.cs",
+      "source_location": "L1"
+    },
+    {
       "id": "mp4toolslib_introframeextractor",
       "label": "IntroFrameExtractor.cs",
       "_origin": "ast",
@@ -26143,17 +26358,6 @@
       "file_type": "code",
       "norm_label": "introframeextractor.cs",
       "source_file": "MP4ToolsLib/IntroFrameExtractor.cs",
-      "source_location": "L1"
-    },
-    {
-      "id": "mp4toolslib_introvideocomposerasync",
-      "label": "IntroVideoComposerAsync.cs",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "MP4ToolsLib",
-      "file_type": "code",
-      "norm_label": "introvideocomposerasync.cs",
-      "source_file": "MP4ToolsLib/IntroVideoComposerAsync.cs",
       "source_location": "L1"
     },
     {
@@ -26187,17 +26391,6 @@
       "file_type": "code",
       "norm_label": "segmentreplacecomposer.cs",
       "source_file": "MP4ToolsLib/SegmentReplaceComposer.cs",
-      "source_location": "L1"
-    },
-    {
-      "id": "mp4toolslib_temppathhelper",
-      "label": "TempPathHelper.cs",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "MP4ToolsLib",
-      "file_type": "code",
-      "norm_label": "temppathhelper.cs",
-      "source_file": "MP4ToolsLib/TempPathHelper.cs",
       "source_location": "L1"
     },
     {
@@ -26616,6 +26809,28 @@
       "source_location": ""
     },
     {
+      "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_action",
+      "label": "Action",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "MP4ViewModelBase",
+      "file_type": "code",
+      "norm_label": "action",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_cancellationtoken",
+      "label": "CancellationToken",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "MP4ViewModelBase",
+      "file_type": "code",
+      "norm_label": "cancellationtoken",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_eventargs",
       "label": "EventArgs",
       "_origin": "ast",
@@ -26941,17 +27156,6 @@
       "community_name": "InningDetectionArtifactSession",
       "file_type": "code",
       "norm_label": "list",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_cs_rect2d",
-      "label": "Rect2d",
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "InningDetectionArtifactSession",
-      "file_type": "code",
-      "norm_label": "rect2d",
       "source_file": "",
       "source_location": ""
     },
@@ -27534,130 +27738,6 @@
       "norm_label": "restartfilescommand",
       "source_file": "MP4Tools/ViewModels/WizardViewModel.cs",
       "source_location": "L70"
-    },
-    {
-      "id": "guid",
-      "label": "Guid",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "norm_label": "guid",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_cs_propertychangedeventargs",
-      "label": "PropertyChangedEventArgs",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "norm_label": "propertychangedeventargs",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_endseconds",
-      "label": "EndSeconds",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "endseconds",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L44"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_hasreplacement",
-      "label": "HasReplacement",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "hasreplacement",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L26"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_id",
-      "label": "Id",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "id",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L9"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_isvalid",
-      "label": "IsValid",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "isvalid",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L46"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_replacementstatus",
-      "label": "ReplacementStatus",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "replacementstatus",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L31"
-    },
-    {
-      "id": "mp4tools_viewmodels_replacesegmentrange_mp4tools_viewmodels_replacesegmentrange_startseconds",
-      "label": "StartSeconds",
-      "_origin": "ast",
-      "community": 39,
-      "community_name": "ReplaceSegmentRange",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4Tools.ViewModels",
-        "scope_chain": [
-          "s78"
-        ]
-      },
-      "norm_label": "startseconds",
-      "source_file": "MP4Tools/ViewModels/ReplaceSegmentRange.cs",
-      "source_location": "L43"
     },
     {
       "id": "audio",
@@ -29208,6 +29288,17 @@
       "source_location": ""
     },
     {
+      "id": "mp4toolslib_introvideocomposerasync",
+      "label": "IntroVideoComposerAsync.cs",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": ".PrependIntroAsync",
+      "file_type": "code",
+      "norm_label": "introvideocomposerasync.cs",
+      "source_file": "MP4ToolsLib/IntroVideoComposerAsync.cs",
+      "source_location": "L1"
+    },
+    {
       "id": "mp4toolslib_introvideocomposerasync_cs_action",
       "label": "Action",
       "_origin": "ast",
@@ -29730,22 +29821,11 @@
       "source_location": "L5"
     },
     {
-      "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_action",
-      "label": "Action",
-      "_origin": "ast",
-      "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
-      "file_type": "code",
-      "norm_label": "action",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "mp4tools_viewmodels_trimviewmodel_cs_cancellationtoken",
       "label": "CancellationToken",
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "norm_label": "cancellationtoken",
       "source_file": "",
@@ -29756,7 +29836,7 @@
       "label": "List",
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "norm_label": "list",
       "source_file": "",
@@ -29767,7 +29847,7 @@
       "label": "Task",
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "norm_label": "task",
       "source_file": "",
@@ -29778,9 +29858,31 @@
       "label": "ICollection",
       "_origin": "ast",
       "community": 48,
-      "community_name": ".TrimAndCombineAsyncInternal",
+      "community_name": ".CombineInternal",
       "file_type": "code",
       "norm_label": "icollection",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_temppathhelper",
+      "label": "TempPathHelper.cs",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "norm_label": "temppathhelper.cs",
+      "source_file": "MP4ToolsLib/TempPathHelper.cs",
+      "source_location": "L1"
+    },
+    {
+      "id": "mp4toolslib_temppathhelper_cs_action",
+      "label": "Action",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": ".CombineInternal",
+      "file_type": "code",
+      "norm_label": "action",
       "source_file": "",
       "source_location": ""
     },
@@ -30457,6 +30559,17 @@
       "source_location": "L54"
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore",
+      "label": "InningDetectionArtifactStore.cs",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "norm_label": "inningdetectionartifactstore.cs",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L1"
+    },
+    {
       "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_cs_datetimeoffset",
       "label": "DateTimeOffset",
       "_origin": "ast",
@@ -30466,6 +30579,91 @@
       "norm_label": "datetimeoffset",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_clipindex",
+      "label": "ClipIndex",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "clipindex",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L428"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_contributionseconds",
+      "label": "ContributionSeconds",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "contributionseconds",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L431"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_gamestartseconds",
+      "label": "GameStartSeconds",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "gamestartseconds",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L432"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_localstartseconds",
+      "label": "LocalStartSeconds",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "localstartseconds",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L430"
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_mediapath",
+      "label": "MediaPath",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "mediapath",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L429"
     },
     {
       "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactmanifest_combinemapcopypath",
@@ -30893,6 +31091,23 @@
       "source_location": "L399"
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime_enabled",
+      "label": "Enabled",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "InningDetectionArtifactManifest",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "MP4ToolsLib",
+        "scope_chain": [
+          "s248"
+        ]
+      },
+      "norm_label": "enabled",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
+      "source_location": "L18"
+    },
+    {
       "id": "appbuilder",
       "label": "AppBuilder",
       "_origin": "ast",
@@ -31003,6 +31218,17 @@
       "source_location": ""
     },
     {
+      "id": "durationlimit",
+      "label": "DurationLimit",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": ".TrimAsync",
+      "file_type": "code",
+      "norm_label": "durationlimit",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "func",
       "label": "Func",
       "_origin": "ast",
@@ -31058,15 +31284,15 @@
       "source_location": ""
     },
     {
-      "id": "mp4toolslib_mpegtsvideobitstream",
-      "label": "MpegTsVideoBitstream.cs",
+      "id": "seektimestamp",
+      "label": "SeekTimestamp",
       "_origin": "ast",
       "community": 54,
       "community_name": ".TrimAsync",
       "file_type": "code",
-      "norm_label": "mpegtsvideobitstream.cs",
-      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
-      "source_location": "L1"
+      "norm_label": "seektimestamp",
+      "source_file": "",
+      "source_location": ""
     },
     {
       "id": "mp4tools_viewmodels_inningdetectorviewmodel_cs_asyncrelaycommand",
@@ -31223,7 +31449,7 @@
       "label": "Channel",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "channel",
       "source_file": "",
@@ -31234,7 +31460,7 @@
       "label": "YouTubeAccountService.cs",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "youtubeaccountservice.cs",
       "source_file": "MP4Tools/Services/YouTubeAccountService.cs",
@@ -31245,7 +31471,7 @@
       "label": "Action",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "action",
       "source_file": "",
@@ -31256,7 +31482,7 @@
       "label": "CancellationToken",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "cancellationtoken",
       "source_file": "",
@@ -31267,7 +31493,7 @@
       "label": "Task",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "task",
       "source_file": "",
@@ -31278,7 +31504,7 @@
       "label": "ErrorMessage",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -31295,7 +31521,7 @@
       "label": "Success",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -31312,7 +31538,7 @@
       "label": "VideoId",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "metadata": {
         "namespace": "MP4Tools.Services",
@@ -31329,7 +31555,7 @@
       "label": "TokenResponse",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "tokenresponse",
       "source_file": "",
@@ -31340,7 +31566,7 @@
       "label": "UserCredential",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "usercredential",
       "source_file": "",
@@ -31351,7 +31577,7 @@
       "label": "YouTubeService",
       "_origin": "ast",
       "community": 58,
-      "community_name": ".UploadAsync",
+      "community_name": ".UploadToYouTubeIfNeededAsync",
       "file_type": "code",
       "norm_label": "youtubeservice",
       "source_file": "",
@@ -31748,13 +31974,35 @@
       "source_location": "L14"
     },
     {
-      "id": "mp4toolslib_temppathhelper_cs_action",
-      "label": "Action",
+      "id": "confidence",
+      "label": "Confidence",
       "_origin": "ast",
       "community": 62,
-      "community_name": ".CombineInternal",
+      "community_name": ".PickRefineBatterRunStart",
       "file_type": "code",
-      "norm_label": "action",
+      "norm_label": "confidence",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "inbox",
+      "label": "InBox",
+      "_origin": "ast",
+      "community": 62,
+      "community_name": ".PickRefineBatterRunStart",
+      "file_type": "code",
+      "norm_label": "inbox",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "time",
+      "label": "Time",
+      "_origin": "ast",
+      "community": 62,
+      "community_name": ".PickRefineBatterRunStart",
+      "file_type": "code",
+      "norm_label": "time",
       "source_file": "",
       "source_location": ""
     },
@@ -31770,15 +32018,15 @@
       "source_location": ""
     },
     {
-      "id": "mp4toolslib_inningdetector_lrfinningdetector",
-      "label": "LrfInningDetector.cs",
+      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_cs_rect2d",
+      "label": "Rect2d",
       "_origin": "ast",
       "community": 63,
       "community_name": ".DetectCoreAsync",
       "file_type": "code",
-      "norm_label": "lrfinningdetector.cs",
-      "source_file": "MP4ToolsLib/InningDetector/LrfInningDetector.cs",
-      "source_location": "L1"
+      "norm_label": "rect2d",
+      "source_file": "",
+      "source_location": ""
     },
     {
       "id": "mp4toolslib_inningdetector_lrfinningdetector_cs_action",
@@ -32765,17 +33013,6 @@
       "source_location": ""
     },
     {
-      "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_cancellationtoken",
-      "label": "CancellationToken",
-      "_origin": "ast",
-      "community": 71,
-      "community_name": ".BeginFfmpegOperation",
-      "file_type": "code",
-      "norm_label": "cancellationtoken",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "mp4tools_viewmodels_mp4viewmodelbase_cs_cancellationtokensource",
       "label": "CancellationTokenSource",
       "_origin": "ast",
@@ -32796,6 +33033,17 @@
       "norm_label": "task",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_mpegtsvideobitstream",
+      "label": "MpegTsVideoBitstream.cs",
+      "_origin": "ast",
+      "community": 72,
+      "community_name": ".GetMp4ToAnnexBOption",
+      "file_type": "code",
+      "norm_label": "mpegtsvideobitstream.cs",
+      "source_file": "MP4ToolsLib/MpegTsVideoBitstream.cs",
+      "source_location": "L1"
     },
     {
       "id": "mp4tools_services_uibehaviorsettingsruntime",
@@ -33481,6 +33729,17 @@
       "source_location": "L412"
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter",
+      "label": "InningDetectionRecordingWriter.cs",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "norm_label": "inningdetectionrecordingwriter.cs",
+      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
+      "source_location": "L1"
+    },
+    {
       "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_action",
       "label": "Action",
       "_origin": "ast",
@@ -33503,6 +33762,28 @@
       "source_location": ""
     },
     {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_datetime",
+      "label": "DateTime",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "norm_label": "datetime",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_ireadonlylist",
+      "label": "IReadOnlyList",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "norm_label": "ireadonlylist",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_jsonobject",
       "label": "JsonObject",
       "_origin": "ast",
@@ -33510,6 +33791,17 @@
       "community_name": ".WriteSessionAndYoutubeAsync",
       "file_type": "code",
       "norm_label": "jsonobject",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_jsonserializeroptions",
+      "label": "JsonSerializerOptions",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": ".WriteSessionAndYoutubeAsync",
+      "file_type": "code",
+      "norm_label": "jsonserializeroptions",
       "source_file": "",
       "source_location": ""
     },
@@ -33523,119 +33815,6 @@
       "norm_label": "task",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore",
-      "label": "InningDetectionArtifactStore.cs",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "norm_label": "inningdetectionartifactstore.cs",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L1"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_clipindex",
-      "label": "ClipIndex",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "clipindex",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L428"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_contributionseconds",
-      "label": "ContributionSeconds",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "contributionseconds",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L431"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_gamestartseconds",
-      "label": "GameStartSeconds",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "gamestartseconds",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L432"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_localstartseconds",
-      "label": "LocalStartSeconds",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "localstartseconds",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L430"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_artifactsegmentinfo_mediapath",
-      "label": "MediaPath",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "mediapath",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L429"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_mp4toolslib_inningdetectionartifactruntime_enabled",
-      "label": "Enabled",
-      "_origin": "ast",
-      "community": 79,
-      "community_name": "ArtifactSegmentInfo",
-      "file_type": "code",
-      "metadata": {
-        "namespace": "MP4ToolsLib",
-        "scope_chain": [
-          "s248"
-        ]
-      },
-      "norm_label": "enabled",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionArtifactStore.cs",
-      "source_location": "L18"
     },
     {
       "id": "mp4tools_viewmodels_replacesegmentviewmodel_cs_asyncrelaycommand",
@@ -33656,6 +33835,17 @@
       "community_name": "ReplaceSegmentViewModel",
       "file_type": "code",
       "norm_label": "ireadonlylist",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "mp4tools_viewmodels_replacesegmentviewmodel_cs_list",
+      "label": "List",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "ReplaceSegmentViewModel",
+      "file_type": "code",
+      "norm_label": "list",
       "source_file": "",
       "source_location": ""
     },
@@ -34048,50 +34238,6 @@
       "source_location": ""
     },
     {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter",
-      "label": "InningDetectionRecordingWriter.cs",
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "norm_label": "inningdetectionrecordingwriter.cs",
-      "source_file": "MP4ToolsLib/InningDetector/InningDetectionRecordingWriter.cs",
-      "source_location": "L1"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_datetime",
-      "label": "DateTime",
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "norm_label": "datetime",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_ireadonlylist",
-      "label": "IReadOnlyList",
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "norm_label": "ireadonlylist",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionrecordingwriter_cs_jsonserializeroptions",
-      "label": "JsonSerializerOptions",
-      "_origin": "ast",
-      "community": 82,
-      "community_name": "InningDetectionRecordingWriter",
-      "file_type": "code",
-      "norm_label": "jsonserializeroptions",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "mp4tools_viewmodels_trimviewmodel_mp4tools_viewmodels_exporttrimstate_inputfile",
       "label": "InputFile",
       "_origin": "ast",
@@ -34285,39 +34431,6 @@
       "norm_label": "when it applies",
       "source_file": "Notes/davinci-resolve-safe-trim.md",
       "source_location": "L7"
-    },
-    {
-      "id": "mp4toolslib_inningdetector_inningdetectionartifactstore_cs_timedsampleframe",
-      "label": "TimedSampleFrame",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "norm_label": "timedsampleframe",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_cs_mat",
-      "label": "Mat",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "norm_label": "mat",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "mp4toolslib_inningdetector_introtitlecardclassifier_cs_vec3b",
-      "label": "Vec3b",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": ".FindEarliestBatterStartInSamples",
-      "file_type": "code",
-      "norm_label": "vec3b",
-      "source_file": "",
-      "source_location": ""
     },
     {
       "id": "control",
@@ -34784,17 +34897,6 @@
       "norm_label": "warmup",
       "source_file": "MP4ToolsLib/InningDetector/HalfInningDetector.cs",
       "source_location": "L250"
-    },
-    {
-      "id": "ireadonlydictionary",
-      "label": "IReadOnlyDictionary",
-      "_origin": "ast",
-      "community": 91,
-      "community_name": ".GetClipDurationSeconds",
-      "file_type": "code",
-      "norm_label": "ireadonlydictionary",
-      "source_file": "",
-      "source_location": ""
     },
     {
       "id": "mp4tools_notes_1_vs_1_working_analysis_1_mp4",
@@ -43356,6 +43458,42 @@
       "weight": 1.0
     },
     {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_tryparsetimestamp",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L174",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L177",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_formatseconds",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_annexbnote",
       "target": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexbfiltername",
       "relation": "calls",
@@ -43364,7 +43502,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L162",
+      "source_location": "L276",
       "weight": 1.0
     },
     {
@@ -43376,24 +43514,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L34",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass1args",
       "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegoption_pair",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L36",
-      "weight": 1.0
-    },
-    {
-      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass1args",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_defaultinputthreadqueue",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -43405,7 +43531,7 @@
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass1args",
-      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_quoted",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_defaultinputthreadqueue",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -43417,6 +43543,18 @@
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass1args",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_quoted",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_buildpass1args",
       "target": "mp4toolslib_mpegtsvideobitstream_mp4toolslib_mpegtsvideobitstream_getmp4toannexboption",
       "relation": "calls",
       "_origin": "ast",
@@ -43424,7 +43562,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -43436,7 +43574,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -43448,7 +43586,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -43460,7 +43598,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L72",
+      "source_location": "L75",
       "weight": 1.0
     },
     {
@@ -43472,7 +43610,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L74",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -43484,7 +43622,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L75",
+      "source_location": "L78",
       "weight": 1.0
     },
     {
@@ -43496,7 +43634,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L75",
+      "source_location": "L78",
       "weight": 1.0
     },
     {
@@ -43524,8 +43662,20 @@
       "weight": 1.0
     },
     {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "target": "mp4toolslib_ffmpegcli_mp4toolslib_ffmpegcommandline_quoted",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L209",
+      "weight": 1.0
+    },
+    {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_trimasync",
-      "target": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettemppath",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -43537,6 +43687,18 @@
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_trimasync",
+      "target": "mp4toolslib_temppathhelper_mp4toolslib_temppathhelper_gettemppath",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L138",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_trimasync",
       "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_annexbnote",
       "relation": "calls",
       "_origin": "ast",
@@ -43544,7 +43706,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L139",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -43556,7 +43718,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L140",
+      "source_location": "L143",
       "weight": 1.0
     },
     {
@@ -43568,7 +43730,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L141",
+      "source_location": "L144",
       "weight": 1.0
     },
     {
@@ -43580,7 +43742,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L148",
+      "source_location": "L151",
       "weight": 1.0
     },
     {
@@ -43592,7 +43754,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L156",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -55959,7 +56121,7 @@
         "ref_token": "CancellationToken"
       },
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -56440,6 +56602,21 @@
       },
       "source_file": "MP4ToolsLib/DrawTextUtils.cs",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "durationlimit",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "DurationLimit"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -57235,6 +57412,21 @@
       },
       "source_file": "MP4ToolsLib/RecordingJsonElapsedOffset.cs",
       "source_location": "L378",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "seektimestamp",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "SeekTimestamp"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -58854,6 +59046,36 @@
       "weight": 1.0
     },
     {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_action",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "Action"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_action",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "Action"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L199",
+      "weight": 1.0
+    },
+    {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_runpassasync",
       "target": "mp4toolslib_davincimpegtsroundtrip_cs_action",
       "relation": "references",
@@ -58865,7 +59087,7 @@
         "ref_token": "Action"
       },
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -60231,6 +60453,36 @@
       },
       "source_file": "MP4ToolsLib/DaVinciAudioRemux.cs",
       "source_location": "L157",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L199",
       "weight": 1.0
     },
     {
@@ -62150,7 +62402,7 @@
         "ref_token": "Func"
       },
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -66731,6 +66983,36 @@
       "weight": 1.0
     },
     {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L167",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L199",
+      "weight": 1.0
+    },
+    {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_runpassasync",
       "target": "mp4toolslib_davincimpegtsroundtrip_cs_task",
       "relation": "references",
@@ -66742,7 +67024,7 @@
         "ref_token": "Task"
       },
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -70011,7 +70293,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -70022,7 +70304,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -76700,24 +76982,35 @@
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
-      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_annexbnote",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_aligntrimwindowasync",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L160",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
       "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
-      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_runpassasync",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_findkeyframeatorbeforeasync",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L166",
+      "source_location": "L199",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_tryparsetimestamp",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L241",
       "weight": 1.0
     },
     {
@@ -76728,7 +77021,40 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L25",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_formatseconds",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L267",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_annexbnote",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L274",
+      "weight": 1.0
+    },
+    {
+      "source": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip",
+      "target": "mp4toolslib_davincimpegtsroundtrip_mp4toolslib_davincimpegtsroundtrip_runpassasync",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
+      "source_location": "L280",
       "weight": 1.0
     },
     {
@@ -76739,7 +77065,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MP4ToolsLib/DaVinciMpegTsRoundtrip.cs",
-      "source_location": "L57",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -81129,5 +81455,5 @@
       "source_file": "MP4Tools/Notes/1_vs_1_working_analysis.md"
     }
   ],
-  "built_at_commit": "3e804030f5493d17ef837abca49e22774e1347d6"
+  "built_at_commit": "5783b96385dde59fe3f9080e91805e7d57f8b53d"
 }

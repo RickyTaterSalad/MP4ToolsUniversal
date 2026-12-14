@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -53,6 +54,8 @@ public static class DaVinciMpegTsRoundtrip
 
 	/// <summary>
 	/// Pass 2: remux MPEG-TS to MP4 — video copy, Opus audio, timing/colr flags for Resolve.
+	/// Audio timestamps stay on the same origin as the copied video. An audio-only
+	/// <c>asetpts</c> reset would slide the sound away from the picture.
 	/// </summary>
 	public static string BuildPass2Args(
 		string inputTsPath,
@@ -79,9 +82,6 @@ public static class DaVinciMpegTsRoundtrip
 			FfmpegOption.Pair(FfmpegArguments.SelectAudioCodec, codec),
 			FfmpegOption.Pair(FfmpegArguments.AudioBitrate, bitrate),
 			FfmpegOption.Pair(FfmpegArguments.AudioChannels, DefaultOutputAudioChannels),
-			FfmpegOption.Pair(
-				FfmpegArguments.AudioFilter,
-				DaVinciOutputEncoding.ResetAudioPresentationTimestampsFilter),
 			FfmpegOption.Pair("-avoid_negative_ts", "make_zero"),
 			FfmpegOption.Pair("-fflags", "+genpts"),
 			FfmpegOption.Pair(FfmpegArguments.MuxerFlags, "+faststart+write_colr"),
@@ -132,12 +132,15 @@ public static class DaVinciMpegTsRoundtrip
 				.ConfigureAwait(false);
 		}
 
+		var aligned = await AlignTrimWindowAsync(inputPath, seekTimestamp, durationLimit, ct, log)
+			.ConfigureAwait(false);
+
 		var tsPath = Path.Combine(TempPathHelper.GetTempPath(), $"resolve_trim_{Guid.NewGuid():N}.ts");
 		try
 		{
 			log?.Invoke(
 				$"Resolve-safe trim pass 1/2: MPEG-TS (video copy{AnnexBNote(videoCodecName)}, AAC)…");
-			var pass1 = BuildPass1Args(inputPath, tsPath, seekTimestamp, durationLimit, videoCodecName);
+			var pass1 = BuildPass1Args(inputPath, tsPath, aligned.SeekTimestamp, aligned.DurationLimit, videoCodecName);
 			await RunPassAsync(pass1, ct, workDir, log, runFfmpeg).ConfigureAwait(false);
 
 			if (!File.Exists(tsPath) || new FileInfo(tsPath).Length == 0)
@@ -155,6 +158,117 @@ public static class DaVinciMpegTsRoundtrip
 		{
 			TempPathHelper.DeleteTemporaryFileUnlessRetained(tsPath);
 		}
+	}
+
+	/// <summary>
+	/// Stream copy can start only on a keyframe. Move the seek back to that keyframe and
+	/// start audio there too, then lengthen <c>-t</c> so the requested end time stays put.
+	/// </summary>
+	internal static async Task<(string SeekTimestamp, string DurationLimit)> AlignTrimWindowAsync(
+		string inputPath,
+		string seekTimestamp,
+		string durationLimit,
+		CancellationToken ct,
+		Action<string> log)
+	{
+		if (!TryParseTimestamp(seekTimestamp, out var seekSeconds))
+			return (seekTimestamp, durationLimit);
+
+		var keyframeSeconds = await FindKeyframeAtOrBeforeAsync(inputPath, seekSeconds, ct, log)
+			.ConfigureAwait(false);
+		if (keyframeSeconds == null)
+		{
+			log?.Invoke("Resolve-safe trim: keyframe probe found no start point; using the requested seek.");
+			return (seekTimestamp, durationLimit);
+		}
+
+		var preroll = seekSeconds - keyframeSeconds.Value;
+		if (preroll < 0.0005)
+			return (seekTimestamp, durationLimit);
+
+		var alignedSeek = FormatSeconds(keyframeSeconds.Value);
+		var alignedDuration = durationLimit;
+		if (TryParseTimestamp(durationLimit, out var durationSeconds))
+			alignedDuration = FormatSeconds(durationSeconds + preroll);
+
+		log?.Invoke(
+			$"Resolve-safe trim: starting audio and video at keyframe {alignedSeek} ({preroll:0.###}s before {seekTimestamp}).");
+		return (alignedSeek, alignedDuration);
+	}
+
+	static async Task<double?> FindKeyframeAtOrBeforeAsync(
+		string inputPath,
+		double seekSeconds,
+		CancellationToken ct,
+		Action<string> log)
+	{
+		var readUntil = Math.Max(0, seekSeconds) + 0.05;
+		var args =
+			"-v error -select_streams v:0 -show_entries packet=pts_time,flags -of csv=p=0 " +
+			$"-read_intervals \"%+{readUntil.ToString("0.###", CultureInfo.InvariantCulture)}\" " +
+			FfmpegCommandLine.Quoted(inputPath);
+
+		string output;
+		try
+		{
+			output = await FFMpegUtils.Instance.RunCaptureFFProbeAsync(args, ct, log).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			log?.Invoke($"Resolve-safe trim: keyframe probe failed ({ex.Message}).");
+			return null;
+		}
+
+		double? best = null;
+		foreach (var line in (output ?? string.Empty).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+		{
+			var parts = line.Split(',', 2, StringSplitOptions.TrimEntries);
+			if (parts.Length < 2 || parts[1].IndexOf('K') < 0)
+				continue;
+			if (!double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var pts))
+				continue;
+			if (pts <= seekSeconds + 0.0005 && (best == null || pts > best.Value))
+				best = pts;
+		}
+
+		return best;
+	}
+
+	internal static bool TryParseTimestamp(string value, out double seconds)
+	{
+		seconds = 0;
+		if (string.IsNullOrWhiteSpace(value))
+			return false;
+
+		var text = value.Trim();
+		if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out seconds))
+			return seconds >= 0;
+
+		var parts = text.Split(':');
+		if (parts.Length is < 2 or > 3)
+			return false;
+
+		double total = 0;
+		foreach (var part in parts)
+		{
+			if (!double.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out var piece) || piece < 0)
+				return false;
+			total = (total * 60) + piece;
+		}
+
+		seconds = total;
+		return true;
+	}
+
+	static string FormatSeconds(double seconds)
+	{
+		if (seconds < 0)
+			seconds = 0;
+		return seconds.ToString("0.###", CultureInfo.InvariantCulture);
 	}
 
 	static string AnnexBNote(string videoCodecName)
