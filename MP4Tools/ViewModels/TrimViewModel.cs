@@ -1,3 +1,4 @@
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,6 +7,7 @@ using MP4ToolsLib;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -37,6 +39,51 @@ public partial class TrimViewModel : MP4ViewModelBase
 
 	private TimeSpan _inputDuration = TimeSpan.Zero;
 
+	private CancellationTokenSource _previewCts;
+	private const int PreviewMaxWidth = 240;
+	private const int PreviewDebounceMs = 300;
+
+	private Bitmap _startPreviewImage;
+	public Bitmap StartPreviewImage
+	{
+		get => _startPreviewImage;
+		private set
+		{
+			var previous = _startPreviewImage;
+			if (SetProperty(ref _startPreviewImage, value))
+			{
+				OnPropertyChanged(nameof(HasStartPreviewImage));
+				previous?.Dispose();
+			}
+		}
+	}
+
+	public bool HasStartPreviewImage => _startPreviewImage != null;
+
+	private Bitmap _endPreviewImage;
+	public Bitmap EndPreviewImage
+	{
+		get => _endPreviewImage;
+		private set
+		{
+			var previous = _endPreviewImage;
+			if (SetProperty(ref _endPreviewImage, value))
+			{
+				OnPropertyChanged(nameof(HasEndPreviewImage));
+				previous?.Dispose();
+			}
+		}
+	}
+
+	public bool HasEndPreviewImage => _endPreviewImage != null;
+
+	private string _previewStatus = "Previews appear when a video is loaded.";
+	public string PreviewStatus
+	{
+		get => _previewStatus;
+		private set => SetProperty(ref _previewStatus, value);
+	}
+
 	private void ReportTrimStep(string message)
 	{
 		var m = message ?? string.Empty;
@@ -50,6 +97,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 	{
 		OperationStatus = string.Empty;
 		ClearTimeRanges();
+		ClearPreviews("Previews appear when a video is loaded.");
 		return base.Clear();
 	}
 
@@ -63,6 +111,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 		{
 			SetProperty(ref _selectedStartStopRange, value);
 			OnPropertyChanged(nameof(HasSelectedRange));
+			SchedulePreviewRefresh();
 		}
 	}
 	public bool IsHoursRangeEnabled => VideoHourRange.Count > 1;
@@ -172,7 +221,8 @@ public partial class TrimViewModel : MP4ViewModelBase
 				OnPropertyChanged(nameof(IsStartRangeEnabled));
 				return;
 			}
-			SetProperty(ref _isStartRangeEnabled, value);
+			if (SetProperty(ref _isStartRangeEnabled, value))
+				SchedulePreviewRefresh();
 		}
 	}
 
@@ -187,7 +237,8 @@ public partial class TrimViewModel : MP4ViewModelBase
 				OnPropertyChanged(nameof(IsEndRangeEnabled));
 				return;
 			}
-			SetProperty(ref _isEndRangeEnabled, value);
+			if (SetProperty(ref _isEndRangeEnabled, value))
+				SchedulePreviewRefresh();
 		}
 	}
 
@@ -222,6 +273,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 		_videMinuteRange = new List<int>(TimeRange.Range);
 		_rangeLabel = string.Empty;
 
+		StartRange.PropertyChanged += OnDraftRangePropertyChanged;
+		EndRange.PropertyChanged += OnDraftRangePropertyChanged;
+
 		ResetTimeRangeCommand = new RelayCommand(() =>
 		{
 			IsStartRangeEnabled = true;
@@ -232,6 +286,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 			EndRange.Hours = 0;
 			EndRange.Minutes = 0;
 			EndRange.Seconds = 0;
+			SchedulePreviewRefresh();
 		});
 
 		TrimAndCombineCommand = new AsyncRelayCommand(async () => await TrimAndCombineAsync());
@@ -309,14 +364,193 @@ public partial class TrimViewModel : MP4ViewModelBase
 	{
 		try
 		{
+			if (string.IsNullOrWhiteSpace(InputPath) || !File.Exists(InputPath))
+			{
+				ClearPreviews("Previews appear when a video is loaded.");
+				return;
+			}
+
+			PreviewStatus = "Loading video…";
 			await ReadInputVideoBitDepthAsync().ConfigureAwait(true);
 			await ReadFileInfoAsync().ConfigureAwait(true);
+			SchedulePreviewRefresh();
 		}
 		catch (Exception ex)
 		{
 			Debug.WriteLine($"[Trim OnInputPathSet] {ex}");
 			Logger.Log($"Trim input load: {ex.Message}");
+			ClearPreviews($"Preview unavailable: {ex.Message}");
 		}
+	}
+
+	private void OnDraftRangePropertyChanged(object sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName is nameof(TimeRange.Hours) or nameof(TimeRange.Minutes) or nameof(TimeRange.Seconds))
+			SchedulePreviewRefresh();
+	}
+
+	private void SchedulePreviewRefresh()
+	{
+		if (string.IsNullOrWhiteSpace(InputPath) && SelectedStartStopRange == null)
+		{
+			ClearPreviews("Previews appear when a video is loaded.");
+			return;
+		}
+
+		_previewCts?.Cancel();
+		_previewCts?.Dispose();
+		var cts = new CancellationTokenSource();
+		_previewCts = cts;
+		_ = RefreshPreviewsDebouncedAsync(cts);
+	}
+
+	private async Task RefreshPreviewsDebouncedAsync(CancellationTokenSource cts)
+	{
+		try
+		{
+			await Task.Delay(PreviewDebounceMs, cts.Token).ConfigureAwait(true);
+			PreviewStatus = "Updating previews…";
+			await RefreshPreviewsAsync(cts.Token).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException)
+		{
+			// superseded
+		}
+		catch (Exception ex)
+		{
+			PreviewStatus = $"Preview failed: {ex.Message}";
+			Debug.WriteLine($"[Trim preview] {ex}");
+		}
+	}
+
+	private async Task RefreshPreviewsAsync(CancellationToken ct)
+	{
+		ResolvePreviewTargets(out var videoPath, out var startSeconds, out var endSeconds, out var endLabel);
+
+		if (string.IsNullOrWhiteSpace(videoPath) || !File.Exists(videoPath))
+		{
+			ClearPreviews("Previews appear when a video is loaded.");
+			return;
+		}
+
+		string startPath = null;
+		string endPath = null;
+		Bitmap startBitmap = null;
+		Bitmap endBitmap = null;
+		try
+		{
+			startPath = await IntroFrameExtractor.ExtractFrameAtAsync(
+					videoPath, startSeconds, PreviewMaxWidth, ct, _ => { })
+				.ConfigureAwait(false);
+			endPath = await IntroFrameExtractor.ExtractFrameAtAsync(
+					videoPath, endSeconds, PreviewMaxWidth, ct, _ => { })
+				.ConfigureAwait(false);
+
+			ct.ThrowIfCancellationRequested();
+
+			startBitmap = new Bitmap(startPath);
+			endBitmap = new Bitmap(endPath);
+
+			void Apply()
+			{
+				StartPreviewImage = startBitmap;
+				EndPreviewImage = endBitmap;
+				startBitmap = null;
+				endBitmap = null;
+				PreviewStatus = $"Start {FormatPreviewTime(startSeconds)} · End {endLabel}";
+			}
+
+			if (Dispatcher.UIThread.CheckAccess())
+				Apply();
+			else
+				await Dispatcher.UIThread.InvokeAsync(Apply);
+		}
+		finally
+		{
+			startBitmap?.Dispose();
+			endBitmap?.Dispose();
+			TempPathHelper.DeleteTemporaryFileUnlessRetained(startPath);
+			TempPathHelper.DeleteTemporaryFileUnlessRetained(endPath);
+		}
+	}
+
+	private void ResolvePreviewTargets(
+		out string videoPath,
+		out double startSeconds,
+		out double endSeconds,
+		out string endLabel)
+	{
+		var selected = SelectedStartStopRange;
+		if (selected != null)
+		{
+			videoPath = ResolveRangeInputPath(selected);
+			if (string.IsNullOrWhiteSpace(videoPath))
+				videoPath = InputPath;
+
+			startSeconds = selected.StartRange?.TotalSeconds ?? 0;
+			if (!selected.HasEndBound || selected.EndRange == null)
+			{
+				endSeconds = ResolveNearEofSeconds(videoPath);
+				endLabel = "end";
+			}
+			else
+			{
+				endSeconds = selected.EndRange.TotalSeconds;
+				endLabel = FormatPreviewTime(endSeconds);
+			}
+			return;
+		}
+
+		videoPath = InputPath;
+		startSeconds = IsStartRangeEnabled ? StartRange.TotalSeconds : 0;
+		if (!IsEndRangeEnabled)
+		{
+			endSeconds = ResolveNearEofSeconds(videoPath);
+			endLabel = "end";
+		}
+		else
+		{
+			endSeconds = EndRange.TotalSeconds;
+			if (_inputDuration > TimeSpan.Zero && endSeconds >= _inputDuration.TotalSeconds)
+			{
+				endSeconds = ResolveNearEofSeconds(videoPath);
+				endLabel = "end";
+			}
+			else
+			{
+				endLabel = FormatPreviewTime(endSeconds);
+			}
+		}
+	}
+
+	private double ResolveNearEofSeconds(string videoPath)
+	{
+		if (_inputDuration > TimeSpan.Zero
+			&& (string.IsNullOrWhiteSpace(videoPath)
+				|| string.Equals(videoPath, InputPath, StringComparison.OrdinalIgnoreCase)))
+		{
+			return Math.Max(0, _inputDuration.TotalSeconds);
+		}
+
+		// Selected range may use a different source; fall back to a small seek from 0
+		// when duration for that file is unknown in this VM.
+		return Math.Max(0, _inputDuration.TotalSeconds);
+	}
+
+	private static string FormatPreviewTime(double seconds)
+	{
+		var ts = TimeSpan.FromSeconds(Math.Max(0, seconds));
+		if (ts.TotalHours >= 1)
+			return $"{(int)ts.TotalHours:00}:{ts.Minutes:00}:{ts.Seconds:00}";
+		return $"{ts.Minutes:00}:{ts.Seconds:00}";
+	}
+
+	private void ClearPreviews(string status)
+	{
+		_previewCts?.Cancel();
+		StartPreviewImage = null;
+		EndPreviewImage = null;
+		PreviewStatus = status ?? string.Empty;
 	}
 
 	/// <summary>Uses a dropped video file as the Trim source.</summary>

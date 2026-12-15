@@ -139,89 +139,163 @@
 					</StackPanel>
 				</Border>
 
-				<DockPanel Grid.Row="2" LastChildFill="True">
-					<Grid DockPanel.Dock="Top" Margin="0,0,0,6" ColumnDefinitions="Auto,*,Auto">
-						<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
-							<TextBlock Text="Ranges"
-									   VerticalAlignment="Center"
-									   FontSize="12"
-									   FontWeight="SemiBold"
-									   Opacity="0.65"
-									   LetterSpacing="0.4"/>
-							<TextBlock VerticalAlignment="Center" Opacity="0.55">
-								<TextBlock.Text>
-									<MultiBinding StringFormat="{}{0} added">
-										<Binding Path="RangeCount"/>
-									</MultiBinding>
-								</TextBlock.Text>
-							</TextBlock>
-							<Button Command="{Binding Trim.RemoveTimeRangeCommand}"
-									Padding="4"
-									IsEnabled="{Binding Trim.HasSelectedRange}"
-									ToolTip.Tip="Remove selected range">
-								<StackPanel Orientation="Horizontal">
-									<materialIcons:MaterialIcon Kind="Minus"/>
-									<TextBlock Text="Remove" Margin="5,0,5,0"/>
-								</StackPanel>
-							</Button>
-							<Button Command="{Binding Trim.ClearTimeRangesCommand}"
-									Padding="4"
-									ToolTip.Tip="Remove all ranges">
-								<StackPanel Orientation="Horizontal">
-									<materialIcons:MaterialIcon Kind="Delete"/>
-									<TextBlock Text="Clear list" Margin="5,0,5,0"/>
-								</StackPanel>
-							</Button>
-						</StackPanel>
-					</Grid>
-					<ListBox ItemsSource="{Binding Trim.TrimRanges}"
-							 SelectedItem="{Binding Trim.SelectedStartStopRange}">
-						<ListBox.Styles>
-							<Style Selector="ListBoxItem">
-								<Setter Property="Padding" Value="8,6"/>
-								<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-							</Style>
-						</ListBox.Styles>
-						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="mlib:StartStopRange">
-								<Border Background="Transparent"
-										PointerPressed="OnListBoxItemPointerPressed"
-										DragDrop.AllowDrop="True"
-										DragDrop.DragOver="OnListBoxItemDragOver"
-										DragDrop.Drop="OnListBoxItemDrop">
-									<Grid ColumnDefinitions="*,Auto,320" ColumnSpacing="16">
-										<TextBlock Text="{Binding SourceFileName}"
+				<Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+					<DockPanel LastChildFill="True">
+						<Grid DockPanel.Dock="Top" Margin="0,0,0,6" ColumnDefinitions="Auto,*,Auto">
+							<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+								<TextBlock Text="Ranges"
+										   VerticalAlignment="Center"
+										   FontSize="12"
+										   FontWeight="SemiBold"
+										   Opacity="0.65"
+										   LetterSpacing="0.4"/>
+								<TextBlock VerticalAlignment="Center" Opacity="0.55">
+									<TextBlock.Text>
+										<MultiBinding StringFormat="{}{0} added">
+											<Binding Path="RangeCount"/>
+										</MultiBinding>
+									</TextBlock.Text>
+								</TextBlock>
+								<Button Command="{Binding Trim.RemoveTimeRangeCommand}"
+										Padding="4"
+										IsEnabled="{Binding Trim.HasSelectedRange}"
+										ToolTip.Tip="Remove selected range">
+									<StackPanel Orientation="Horizontal">
+										<materialIcons:MaterialIcon Kind="Minus"/>
+										<TextBlock Text="Remove" Margin="5,0,5,0"/>
+									</StackPanel>
+								</Button>
+								<Button Command="{Binding Trim.ClearTimeRangesCommand}"
+										Padding="4"
+										ToolTip.Tip="Remove all ranges">
+									<StackPanel Orientation="Horizontal">
+										<materialIcons:MaterialIcon Kind="Delete"/>
+										<TextBlock Text="Clear list" Margin="5,0,5,0"/>
+									</StackPanel>
+								</Button>
+							</StackPanel>
+						</Grid>
+						<ListBox ItemsSource="{Binding Trim.TrimRanges}"
+								 SelectedItem="{Binding Trim.SelectedStartStopRange}"
+								 HorizontalAlignment="Stretch">
+							<ListBox.Styles>
+								<Style Selector="ListBoxItem">
+									<Setter Property="Padding" Value="8,6"/>
+									<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+								</Style>
+							</ListBox.Styles>
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="mlib:StartStopRange">
+									<Border Background="Transparent"
+											PointerPressed="OnListBoxItemPointerPressed"
+											DragDrop.AllowDrop="True"
+											DragDrop.DragOver="OnListBoxItemDragOver"
+											DragDrop.Drop="OnListBoxItemDrop">
+										<Grid ColumnDefinitions="*,Auto,140" ColumnSpacing="10">
+											<TextBlock Text="{Binding SourceFileName}"
+													   VerticalAlignment="Center"
+													   HorizontalAlignment="Stretch"
+													   TextTrimming="CharacterEllipsis"
+													   TextWrapping="NoWrap"
+													   Opacity="0.9"
+													   ToolTip.Tip="{Binding InputPath}"/>
+											<StackPanel Grid.Column="1"
+														Orientation="Horizontal"
+														Spacing="6"
+														VerticalAlignment="Center">
+												<TextBlock Text="{Binding StartRange}"
+														   VerticalAlignment="Center"
+														   FontFamily="Consolas, monospace"/>
+												<TextBlock Text="–"
+														   VerticalAlignment="Center"
+														   Opacity="0.55"/>
+												<TextBlock Text="{Binding EndRangeDisplay}"
+														   VerticalAlignment="Center"
+														   FontFamily="Consolas, monospace"/>
+											</StackPanel>
+											<TextBox Grid.Column="2"
+													 PlaceholderText="Label"
+													 Text="{Binding Label}"
+													 HorizontalAlignment="Stretch"
+													 VerticalAlignment="Center"/>
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</DockPanel>
+
+					<Border Grid.Column="1"
+							Background="#14000000"
+							BorderBrush="#33FFFFFF"
+							BorderThickness="1"
+							CornerRadius="6"
+							Padding="12"
+							MinWidth="280"
+							MaxWidth="520"
+							VerticalAlignment="Stretch">
+						<StackPanel Spacing="10">
+							<StackPanel Spacing="2">
+								<TextBlock Text="Cut previews"
+										   FontSize="12"
+										   FontWeight="SemiBold"
+										   Opacity="0.75"/>
+								<TextBlock Text="{Binding Trim.PreviewStatus}"
+										   FontSize="11"
+										   Opacity="0.55"
+										   TextWrapping="Wrap"/>
+							</StackPanel>
+							<Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+								<StackPanel Spacing="6">
+									<TextBlock Text="Start" FontSize="11" Opacity="0.65"/>
+									<Border Background="#10000000"
+											BorderBrush="#22FFFFFF"
+											BorderThickness="1"
+											CornerRadius="4"
+											MinHeight="110"
+											Padding="4">
+										<Panel>
+											<TextBlock Text="—"
+													   HorizontalAlignment="Center"
+													   VerticalAlignment="Center"
+													   Opacity="0.35"
+													   IsVisible="{Binding !Trim.HasStartPreviewImage}"/>
+											<Image Source="{Binding Trim.StartPreviewImage}"
+												   Stretch="Uniform"
+												   MaxHeight="160"
+												   HorizontalAlignment="Center"
 												   VerticalAlignment="Center"
-												   HorizontalAlignment="Stretch"
-												   TextTrimming="CharacterEllipsis"
-												   TextWrapping="NoWrap"
-												   Opacity="0.9"
-												   ToolTip.Tip="{Binding InputPath}"/>
-										<StackPanel Grid.Column="1"
-													Orientation="Horizontal"
-													Spacing="6"
-													VerticalAlignment="Center">
-											<TextBlock Text="{Binding StartRange}"
+												   IsVisible="{Binding Trim.HasStartPreviewImage}"/>
+										</Panel>
+									</Border>
+								</StackPanel>
+								<StackPanel Grid.Column="1" Spacing="6">
+									<TextBlock Text="End" FontSize="11" Opacity="0.65"/>
+									<Border Background="#10000000"
+											BorderBrush="#22FFFFFF"
+											BorderThickness="1"
+											CornerRadius="4"
+											MinHeight="110"
+											Padding="4">
+										<Panel>
+											<TextBlock Text="—"
+													   HorizontalAlignment="Center"
 													   VerticalAlignment="Center"
-													   FontFamily="Consolas, monospace"/>
-											<TextBlock Text="–"
-													   VerticalAlignment="Center"
-													   Opacity="0.55"/>
-											<TextBlock Text="{Binding EndRangeDisplay}"
-													   VerticalAlignment="Center"
-													   FontFamily="Consolas, monospace"/>
-										</StackPanel>
-										<TextBox Grid.Column="2"
-												 PlaceholderText="Label"
-												 Text="{Binding Label}"
-												 HorizontalAlignment="Stretch"
-												 VerticalAlignment="Center"/>
-									</Grid>
-								</Border>
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-				</DockPanel>
+													   Opacity="0.35"
+													   IsVisible="{Binding !Trim.HasEndPreviewImage}"/>
+											<Image Source="{Binding Trim.EndPreviewImage}"
+												   Stretch="Uniform"
+												   MaxHeight="160"
+												   HorizontalAlignment="Center"
+												   VerticalAlignment="Center"
+												   IsVisible="{Binding Trim.HasEndPreviewImage}"/>
+										</Panel>
+									</Border>
+								</StackPanel>
+							</Grid>
+						</StackPanel>
+					</Border>
+				</Grid>
 			</Grid>
 
 			<Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
