@@ -61,9 +61,9 @@
 									<materialIcons:MaterialIcon Kind="Play" VerticalAlignment="Center" Margin="0,0,10,0"/>
 									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding VideoHourRange}" Width="50" SelectedValue="{Binding StartRange.Hours}" IsEnabled="{Binding IsHoursRangeEnabled}"/>
 									<Label Content=" h " VerticalAlignment="Bottom"/>
-									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding VideoMinuteRange}" Width="50" SelectedValue="{Binding StartRange.Minutes}"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding StartVideoMinuteRange}" Width="50" SelectedValue="{Binding StartRange.Minutes}"/>
 									<Label Content=" m " VerticalAlignment="Bottom"/>
-									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Range}" Width="50" SelectedValue="{Binding StartRange.Seconds}"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding StartVideoSecondRange}" Width="50" SelectedValue="{Binding StartRange.Seconds}"/>
 									<Label Content=" s " VerticalAlignment="Bottom"/>
 								</StackPanel>
 							</StackPanel>
@@ -77,23 +77,14 @@
 									<materialIcons:MaterialIcon Kind="Stop" VerticalAlignment="Center" Margin="0,0,10,0"/>
 									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding VideoHourRange}" Width="50" SelectedValue="{Binding EndRange.Hours}" IsEnabled="{Binding IsHoursRangeEnabled}"/>
 									<Label Content=" h " VerticalAlignment="Bottom"/>
-									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding VideoMinuteRange}" Width="50" SelectedValue="{Binding EndRange.Minutes}"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding EndVideoMinuteRange}" Width="50" SelectedValue="{Binding EndRange.Minutes}"/>
 									<Label Content=" m " VerticalAlignment="Bottom"/>
-									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding Range}" Width="50" SelectedValue="{Binding EndRange.Seconds}"/>
+									<ComboBox Classes="twoDigitTime" ItemsSource="{Binding EndVideoSecondRange}" Width="50" SelectedValue="{Binding EndRange.Seconds}"/>
 									<Label Content=" s " VerticalAlignment="Bottom"/>
 								</StackPanel>
 							</StackPanel>
 						</StackPanel>
 					</StackPanel>
-					<Grid Margin="25,0,0,0">
-						<Grid.RowDefinitions>
-							<RowDefinition Height="auto"/>
-							<RowDefinition Height="auto"/>
-							<RowDefinition Height="auto"/>
-							<RowDefinition Height="auto"/>
-						</Grid.RowDefinitions>
-						<TextBox PlaceholderText="Label" Text="{Binding RangeLabel}" Grid.Row="1" HorizontalAlignment="Stretch" Margin="0,10,30,10"/>
-					</Grid>
 				</StackPanel>
 			</Border>
 		</StackPanel>
@@ -152,14 +143,10 @@
 								DragDrop.AllowDrop="True"
 								DragDrop.DragOver="OnListBoxItemDragOver"
 								DragDrop.Drop="OnListBoxItemDrop">
-						<TextBlock Text="{Binding SourceFileName}" VerticalAlignment="Center" MinWidth="120" MaxWidth="220"
-								   TextTrimming="CharacterEllipsis" Opacity="0.85"
+						<TextBlock Text="{Binding StartRange}" VerticalAlignment="Center"
 								   ToolTip.Tip="{Binding InputPath}"/>
-						<TextBlock Text="  " VerticalAlignment="Center"/>
-						<TextBlock Text="{Binding StartRange}" VerticalAlignment="Center"/>
 						<TextBlock Text=" - " VerticalAlignment="Center"/>
 						<TextBlock Text="{Binding EndRangeDisplay}" VerticalAlignment="Center"/>
-						<TextBox PlaceholderText="Label" Text="{Binding Label}" MinWidth="180" Margin="10,0,0,0"/>
 					</StackPanel>
 				</DataTemplate>
 			</ListBox.ItemTemplate>

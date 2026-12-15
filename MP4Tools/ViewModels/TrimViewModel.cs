@@ -40,8 +40,11 @@ public partial class TrimViewModel : MP4ViewModelBase
 	private TimeSpan _inputDuration = TimeSpan.Zero;
 
 	private CancellationTokenSource _previewCts;
-	private const int PreviewMaxWidth = 240;
+	private const int PreviewMaxWidth = 960;
+	private const int HoverPreviewMaxWidth = 420;
 	private const int PreviewDebounceMs = 300;
+	private readonly Dictionary<string, (Bitmap Start, Bitmap End)> _rangeHoverPreviewCache = new(StringComparer.Ordinal);
+	private readonly object _rangeHoverPreviewCacheLock = new();
 
 	private Bitmap _startPreviewImage;
 	public Bitmap StartPreviewImage
@@ -155,18 +158,27 @@ public partial class TrimViewModel : MP4ViewModelBase
 		}
 	}
 
+	private List<int> _startVideoMinuteRange = new(TimeRange.Range);
+	private List<int> _startVideoSecondRange = new(TimeRange.Range);
+	private List<int> _endVideoMinuteRange = new(TimeRange.Range);
+	private List<int> _endVideoSecondRange = new(TimeRange.Range);
+	private bool _suppressDraftRangeClamp;
+
+	public IReadOnlyList<int> StartVideoMinuteRange => _startVideoMinuteRange;
+	public IReadOnlyList<int> StartVideoSecondRange => _startVideoSecondRange;
+	public IReadOnlyList<int> EndVideoMinuteRange => _endVideoMinuteRange;
+	public IReadOnlyList<int> EndVideoSecondRange => _endVideoSecondRange;
+
+	private int MaxDraftTotalSeconds =>
+		_inputDuration <= TimeSpan.Zero
+			? int.MaxValue
+			: Math.Max(0, (int)_inputDuration.TotalSeconds);
+
 	private bool _canTrim = false;
 	public bool CanTrim
 	{
 		get => _canTrim;
 		set => SetProperty(ref _canTrim, value);
-	}
-
-	private string _rangeLabel;
-	public string RangeLabel
-	{
-		get => _rangeLabel;
-		set => SetProperty(ref _rangeLabel, value);
 	}
 
 	private string _outputFolder = string.Empty;
@@ -271,7 +283,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 
 		_videoHourRange = new List<int>(TimeRange.Range);
 		_videMinuteRange = new List<int>(TimeRange.Range);
-		_rangeLabel = string.Empty;
 
 		StartRange.PropertyChanged += OnDraftRangePropertyChanged;
 		EndRange.PropertyChanged += OnDraftRangePropertyChanged;
@@ -280,12 +291,21 @@ public partial class TrimViewModel : MP4ViewModelBase
 		{
 			IsStartRangeEnabled = true;
 			IsEndRangeEnabled = true;
-			StartRange.Hours = 0;
-			StartRange.Minutes = 0;
-			StartRange.Seconds = 0;
-			EndRange.Hours = 0;
-			EndRange.Minutes = 0;
-			EndRange.Seconds = 0;
+			_suppressDraftRangeClamp = true;
+			try
+			{
+				StartRange.Hours = 0;
+				StartRange.Minutes = 0;
+				StartRange.Seconds = 0;
+				EndRange.Hours = 0;
+				EndRange.Minutes = 0;
+				EndRange.Seconds = 0;
+			}
+			finally
+			{
+				_suppressDraftRangeClamp = false;
+			}
+			RebuildAllDraftTimePickers();
 			SchedulePreviewRefresh();
 		});
 
@@ -322,7 +342,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 				}
 			}
 
-			var range = new StartStopRange(start, end, RangeLabel ?? string.Empty)
+			var range = new StartStopRange(start, end)
 			{
 				InputPath = InputPath,
 				HasEndBound = hasEndBound,
@@ -331,7 +351,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 			if (range.IsValidRange() && IsRangeWithinInputBounds(range))
 			{
 				TrimRanges.Add(range);
-				RangeLabel = string.Empty;
+				PrefetchRangeHoverPreviewAsync(range);
 			}
 			else if (!range.IsValidRange())
 				Logger.Log("Add range: end time must be after start.");
@@ -385,8 +405,102 @@ public partial class TrimViewModel : MP4ViewModelBase
 
 	private void OnDraftRangePropertyChanged(object sender, PropertyChangedEventArgs e)
 	{
-		if (e.PropertyName is nameof(TimeRange.Hours) or nameof(TimeRange.Minutes) or nameof(TimeRange.Seconds))
-			SchedulePreviewRefresh();
+		if (_suppressDraftRangeClamp)
+			return;
+		if (e.PropertyName is not (nameof(TimeRange.Hours) or nameof(TimeRange.Minutes) or nameof(TimeRange.Seconds)))
+			return;
+
+		if (ReferenceEquals(sender, StartRange))
+			RebuildStartDraftTimePickersAndClamp();
+		else if (ReferenceEquals(sender, EndRange))
+			RebuildEndDraftTimePickersAndClamp();
+
+		SchedulePreviewRefresh();
+	}
+
+	private void RebuildAllDraftTimePickers()
+	{
+		RebuildStartDraftTimePickersAndClamp();
+		RebuildEndDraftTimePickersAndClamp();
+	}
+
+	private void RebuildStartDraftTimePickersAndClamp()
+	{
+		RebuildDraftTimePickersAndClamp(
+			StartRange,
+			ref _startVideoMinuteRange,
+			ref _startVideoSecondRange,
+			nameof(StartVideoMinuteRange),
+			nameof(StartVideoSecondRange));
+	}
+
+	private void RebuildEndDraftTimePickersAndClamp()
+	{
+		RebuildDraftTimePickersAndClamp(
+			EndRange,
+			ref _endVideoMinuteRange,
+			ref _endVideoSecondRange,
+			nameof(EndVideoMinuteRange),
+			nameof(EndVideoSecondRange));
+	}
+
+	private void RebuildDraftTimePickersAndClamp(
+		TimeRange range,
+		ref List<int> minuteRange,
+		ref List<int> secondRange,
+		string minutePropertyName,
+		string secondPropertyName)
+	{
+		var maxTotal = MaxDraftTotalSeconds;
+		_suppressDraftRangeClamp = true;
+		try
+		{
+			if (maxTotal == int.MaxValue)
+			{
+				minuteRange = [.. TimeRange.Range];
+				secondRange = [.. TimeRange.Range];
+				OnPropertyChanged(minutePropertyName);
+				OnPropertyChanged(secondPropertyName);
+				return;
+			}
+
+			ClampDraftTimeRangeToMax(range, maxTotal);
+
+			var maxHours = maxTotal / 3600;
+			if (range.Hours > maxHours)
+				range.Hours = maxHours;
+
+			var remainingAfterHours = Math.Max(0, maxTotal - range.Hours * 3600);
+			var maxMinutes = Math.Min(59, remainingAfterHours / 60);
+			minuteRange = [.. Enumerable.Range(0, maxMinutes + 1)];
+			if (range.Minutes > maxMinutes)
+				range.Minutes = maxMinutes;
+
+			var remainingAfterMinutes = Math.Max(0, remainingAfterHours - range.Minutes * 60);
+			var maxSeconds = Math.Min(59, remainingAfterMinutes);
+			secondRange = [.. Enumerable.Range(0, maxSeconds + 1)];
+			if (range.Seconds > maxSeconds)
+				range.Seconds = maxSeconds;
+		}
+		finally
+		{
+			_suppressDraftRangeClamp = false;
+		}
+
+		OnPropertyChanged(minutePropertyName);
+		OnPropertyChanged(secondPropertyName);
+	}
+
+	private static void ClampDraftTimeRangeToMax(TimeRange range, int maxTotalSeconds)
+	{
+		maxTotalSeconds = Math.Max(0, maxTotalSeconds);
+		if ((int)range.TotalSeconds <= maxTotalSeconds)
+			return;
+
+		var ts = TimeSpan.FromSeconds(maxTotalSeconds);
+		range.Hours = (int)ts.TotalHours;
+		range.Minutes = ts.Minutes;
+		range.Seconds = ts.Seconds;
 	}
 
 	private void SchedulePreviewRefresh()
@@ -551,6 +665,120 @@ public partial class TrimViewModel : MP4ViewModelBase
 		StartPreviewImage = null;
 		EndPreviewImage = null;
 		PreviewStatus = status ?? string.Empty;
+		ClearRangeHoverPreviewCache();
+	}
+
+	/// <summary>
+	/// Loads (or returns cached) start/end thumbnails for a list range.
+	/// Bitmaps are owned by the trim VM cache — do not dispose the returned instances.
+	/// </summary>
+	public async Task<(Bitmap Start, Bitmap End)?> GetOrLoadRangeHoverPreviewsAsync(
+		StartStopRange range,
+		CancellationToken ct = default)
+	{
+		if (range == null)
+			return null;
+
+		var cacheKey = BuildRangeHoverCacheKey(range);
+		lock (_rangeHoverPreviewCacheLock)
+		{
+			if (_rangeHoverPreviewCache.TryGetValue(cacheKey, out var cached))
+				return cached;
+		}
+
+		ResolveRangePreviewTimes(range, out var videoPath, out var startSeconds, out var endSeconds);
+		if (string.IsNullOrWhiteSpace(videoPath) || !File.Exists(videoPath))
+			return null;
+
+		string startPath = null;
+		string endPath = null;
+		Bitmap startBitmap = null;
+		Bitmap endBitmap = null;
+		try
+		{
+			startPath = await IntroFrameExtractor.ExtractFrameAtAsync(
+					videoPath, startSeconds, HoverPreviewMaxWidth, ct, _ => { })
+				.ConfigureAwait(false);
+			endPath = await IntroFrameExtractor.ExtractFrameAtAsync(
+					videoPath, endSeconds, HoverPreviewMaxWidth, ct, _ => { })
+				.ConfigureAwait(false);
+			ct.ThrowIfCancellationRequested();
+
+			startBitmap = new Bitmap(startPath);
+			endBitmap = new Bitmap(endPath);
+			var pair = (startBitmap, endBitmap);
+
+			lock (_rangeHoverPreviewCacheLock)
+			{
+				if (_rangeHoverPreviewCache.TryGetValue(cacheKey, out var raced))
+				{
+					startBitmap.Dispose();
+					endBitmap.Dispose();
+					startBitmap = null;
+					endBitmap = null;
+					return raced;
+				}
+				_rangeHoverPreviewCache[cacheKey] = pair;
+			}
+
+			startBitmap = null;
+			endBitmap = null;
+			return pair;
+		}
+		finally
+		{
+			startBitmap?.Dispose();
+			endBitmap?.Dispose();
+			TempPathHelper.DeleteTemporaryFileUnlessRetained(startPath);
+			TempPathHelper.DeleteTemporaryFileUnlessRetained(endPath);
+		}
+	}
+
+	public void PrefetchRangeHoverPreviewAsync(StartStopRange range)
+	{
+		if (range == null)
+			return;
+		_ = GetOrLoadRangeHoverPreviewsAsync(range, CancellationToken.None);
+	}
+
+	private void ResolveRangePreviewTimes(
+		StartStopRange range,
+		out string videoPath,
+		out double startSeconds,
+		out double endSeconds)
+	{
+		videoPath = ResolveRangeInputPath(range);
+		if (string.IsNullOrWhiteSpace(videoPath))
+			videoPath = InputPath;
+
+		startSeconds = range.StartRange?.TotalSeconds ?? 0;
+		if (!range.HasEndBound || range.EndRange == null)
+			endSeconds = ResolveNearEofSeconds(videoPath);
+		else
+			endSeconds = range.EndRange.TotalSeconds;
+	}
+
+	private string BuildRangeHoverCacheKey(StartStopRange range)
+	{
+		ResolveRangePreviewTimes(range, out var videoPath, out var startSeconds, out var endSeconds);
+		return string.Create(
+			System.Globalization.CultureInfo.InvariantCulture,
+			$"{videoPath}|{startSeconds:0.###}|{endSeconds:0.###}|{range.HasEndBound}");
+	}
+
+	private void ClearRangeHoverPreviewCache()
+	{
+		List<(Bitmap Start, Bitmap End)> doomed;
+		lock (_rangeHoverPreviewCacheLock)
+		{
+			doomed = _rangeHoverPreviewCache.Values.ToList();
+			_rangeHoverPreviewCache.Clear();
+		}
+		foreach (var (start, end) in doomed)
+		{
+			start?.Dispose();
+			end?.Dispose();
+		}
 	}
 
 	/// <summary>Uses a dropped video file as the Trim source.</summary>
@@ -653,8 +881,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 				trimPipelineSucceeded = false;
 				Logger.Log("Trim failed: segment file(s) missing. FFmpeg steps above may show ** Exit Code ** — RunAndLog does not stop the pipeline when encode fails.");
 				ReportTrimStep("Failed: trim did not produce all segment files.");
-				ClearTimeRanges();
-				Logger.Log(combine ? "Trim and combine complete." : "Trim complete.");
+				Logger.Log(combine ? "Trim and combine failed; keeping trim ranges." : "Trim failed; keeping trim ranges.");
 				return;
 			}
 
@@ -862,24 +1089,29 @@ public partial class TrimViewModel : MP4ViewModelBase
 				Logger.Log("Error deleting temporary files");
 			}
 
-			ClearTimeRanges();
-			Logger.Log("Trim and combine complete.");
-			if (combine && trimPipelineSucceeded)
+			if (trimPipelineSucceeded)
 			{
+				ClearTimeRanges();
+				Logger.Log("Trim and combine complete.");
 				ReportTrimStep("Finished successfully.");
 				if (UiBehaviorSettingsRuntime.OpenOutputFolderOnComplete)
 					FolderOpener.OpenContainingFolderIfExists(outTrimmedFolder);
 			}
+			else
+			{
+				Logger.Log("Trim and combine failed; keeping trim ranges.");
+			}
 		}
 		catch (OperationCanceledException)
 		{
-			Logger.Log("Trim cancelled.");
+			Logger.Log("Trim cancelled; keeping trim ranges.");
 			throw;
 		}
 		catch (Exception ex)
 		{
 			ReportTrimStep($"Failed: {ex.Message}");
 			Logger.Log($"Trim failed: {ex.Message}");
+			Logger.Log("Keeping trim ranges after failure.");
 		}
 		finally
 		{
@@ -1062,6 +1294,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 		{
 			Logger.Log("Error clearing time ranges");
 		}
+		ClearRangeHoverPreviewCache();
 		RefreshTrimAvailability();
 	}
 
@@ -1159,7 +1392,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 							{
 								range.InputPath = exportObj.InputFile;
 							}
+							range.Label = string.Empty;
 							TrimRanges.Add(range);
+							PrefetchRangeHoverPreviewAsync(range);
 						}
 					}
 				}
@@ -1216,13 +1451,24 @@ public partial class TrimViewModel : MP4ViewModelBase
 				var min = _inputDuration.Minutes;
 				var sec = _inputDuration.Seconds;
 				VideoHourRange = [.. Enumerable.Range(0, hours + 1)];
-				EndRange.Hours = hours;
+				VideoMinuteRange = hours < 1
+					? [.. Enumerable.Range(0, min + 1)]
+					: [.. TimeRange.Range];
 
-				if (hours < 1)
-					VideoMinuteRange = [.. Enumerable.Range(0, min + 1)];
-				// Default end to the max in-bounds time (do not +1 — that fails Add validation).
-				EndRange.Minutes = min;
-				EndRange.Seconds = sec;
+				_suppressDraftRangeClamp = true;
+				try
+				{
+					// Default end to the max in-bounds time (do not +1 — that fails Add validation).
+					EndRange.Hours = hours;
+					EndRange.Minutes = min;
+					EndRange.Seconds = sec;
+				}
+				finally
+				{
+					_suppressDraftRangeClamp = false;
+				}
+
+				RebuildAllDraftTimePickers();
 				RefreshTrimAvailability();
 			});
 		}
