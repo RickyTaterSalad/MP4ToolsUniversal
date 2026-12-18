@@ -88,7 +88,6 @@ public partial class WizardViewModel : ViewModelBase
 	{
 		Combine = new CombineViewModel
 		{
-			RunInningDetectorAfterCombine = false,
 			IncludeIntro = true,
 		};
 

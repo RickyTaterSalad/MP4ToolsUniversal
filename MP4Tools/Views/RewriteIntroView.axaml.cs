@@ -47,17 +47,6 @@ public partial class RewriteIntroView : UserControl
 				continue;
 
 			e.Handled = true;
-
-			if (TopLevel.GetTopLevel(this) is not Window owner)
-				return;
-
-			var dialog = new YesNoConfirmWindow(
-				"Read the existing intro text from this video and fill the rewrite fields?",
-				"Read Intro");
-			var readIntro = await dialog.ShowDialog<bool?>(owner);
-			if (readIntro == true)
-				await vm.ReadIntroFromVideoAsync();
-
 			return;
 		}
 			}

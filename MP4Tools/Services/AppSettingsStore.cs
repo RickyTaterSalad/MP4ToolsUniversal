@@ -49,41 +49,6 @@ public sealed class AppUserSettings
 	public bool UseResolveSafeEncoding { get; set; } = true;
 
 	/// <summary>
-	/// Baseball Logger Server base URL (e.g. https://logger.example.com). Used when uploading a modified recording
-	/// with a bare share token; share URLs already include the host.
-	/// </summary>
-	public string BaseballLoggerServerUrl { get; set; } = "";
-
-	/// <summary>
-	/// Baseball Logger Server API key (<c>apikey</c> header). Optional for share-token revision uploads;
-	/// required for box-score image upload.
-	/// </summary>
-	public string BaseballLoggerApiKey { get; set; } = "";
-
-	/// <summary>
-	/// OpenRouter API key for vision features (e.g. reading an existing intro title card).
-	/// </summary>
-	public string OpenRouterApiKey { get; set; } = "";
-
-	/// <summary>
-	/// OpenRouter model id for intro vision OCR. Empty uses the built-in default.
-	/// </summary>
-	public string OpenRouterModel { get; set; } = "";
-
-	/// <summary>
-	/// Seconds between analyzed frames when running the inning detector on DJI .LRF proxies
-	/// (AI → LRF Inning Detector, or Combine after-encode LRF path). Default 3.
-	/// </summary>
-	public double LrfInningSampleIntervalSeconds { get; set; } = 3;
-
-	/// <summary>
-	/// When true (default), inning detection keeps a named debug package (frames, maps, options,
-	/// events, and <c>CURSOR_REFINE.md</c>) under the temp folder for Cursor/model refinement.
-	/// Null in older settings files means disabled.
-	/// </summary>
-	public bool? SaveInningDetectionArtifacts { get; set; }
-
-	/// <summary>
 	/// Path to the Google OAuth Desktop client secrets JSON for YouTube Data API uploads.
 	/// Empty uses <see cref="YouTubeSettingsRuntime.DefaultClientSecretsPath"/>.
 	/// </summary>
@@ -181,7 +146,6 @@ public static class AppSettingsStore
 		Current = settings ?? new AppUserSettings();
 		TempPathHelper.ApplyConfiguration(Current.TempDirectory, Current.RetainTemporaryFiles);
 		EncodingSettingsRuntime.Apply(Current);
-		InningDetectionArtifactRuntime.Apply(Current.SaveInningDetectionArtifacts);
 		SettingsChanged?.Invoke(null, EventArgs.Empty);
 	}
 

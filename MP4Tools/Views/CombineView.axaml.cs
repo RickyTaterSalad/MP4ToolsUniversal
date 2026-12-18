@@ -511,58 +511,6 @@ public partial class CombineView : UserControl
 		}
 	}
 
-	private async void BrowseJsonButton_OnClick(object sender, RoutedEventArgs e)
-	{
-		var topLevel = TopLevel.GetTopLevel(this);
-		var files = await topLevel!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-		{
-			Title = "Select Recording JSON",
-			AllowMultiple = false,
-			FileTypeFilter = new List<FilePickerFileType>
-			{
-				new FilePickerFileType("JSON Files")
-				{
-					Patterns = new List<string> { "*.json" }
-				},
-				new FilePickerFileType("All files")
-				{
-					Patterns = new List<string> { "*.*" }
-				}
-			}
-		});
-
-		if (files.Count > 0 && DataContext is CombineViewModel vm)
-		{
-			vm.RecordingJsonPath = files[0].Path.LocalPath;
-		}
-	}
-
-	private async void BrowseBoxScoreButton_OnClick(object sender, RoutedEventArgs e)
-	{
-		var topLevel = TopLevel.GetTopLevel(this);
-		var files = await topLevel!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-		{
-			Title = "Select Box Score Image",
-			AllowMultiple = false,
-			FileTypeFilter = new List<FilePickerFileType>
-			{
-				new FilePickerFileType("Images")
-				{
-					Patterns = new List<string> { "*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif" }
-				},
-				new FilePickerFileType("All files")
-				{
-					Patterns = new List<string> { "*.*" }
-				}
-			}
-		});
-
-		if (files.Count > 0 && DataContext is CombineViewModel vm)
-		{
-			vm.BoxScoreImagePath = files[0].Path.LocalPath;
-		}
-	}
-
 	private async void EventInfoDefaultsButton_OnClick(object sender, RoutedEventArgs e)
 	{
 		if (DataContext is not CombineViewModel vm)

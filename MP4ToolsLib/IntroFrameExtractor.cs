@@ -10,24 +10,6 @@ namespace MP4ToolsLib;
 public static class IntroFrameExtractor
 {
 	/// <summary>
-	/// Extracts a single JPEG frame from near the middle of the intro region
-	/// (<paramref name="introDurationSeconds"/>) for OCR / vision reading.
-	/// </summary>
-	public static Task<string> ExtractIntroFrameAsync(
-		string videoPath,
-		int introDurationSeconds,
-		CancellationToken ct = default,
-		Action<string> log = null)
-	{
-		if (string.IsNullOrWhiteSpace(videoPath) || !File.Exists(videoPath))
-			throw new FileNotFoundException("Video not found.", videoPath);
-
-		var duration = Math.Max(1, introDurationSeconds);
-		var sampleSeconds = Math.Clamp(duration / 2.0, 0.5, Math.Max(0.5, duration - 0.25));
-		return ExtractFrameAtAsync(videoPath, sampleSeconds, maxWidth: 0, ct, log);
-	}
-
-	/// <summary>
 	/// Extracts a single JPEG frame at <paramref name="seconds"/>.
 	/// When <paramref name="maxWidth"/> is greater than 0, scales to that width (height auto).
 	/// </summary>

@@ -169,24 +169,11 @@ public partial class RewriteIntroViewModel : MP4ViewModelBase
 		}
 	}
 
-	private bool _canReadIntro;
-	public bool CanReadIntro
-	{
-		get => _canReadIntro;
-		private set
-		{
-			if (SetProperty(ref _canReadIntro, value))
-				ReadIntroCommand?.NotifyCanExecuteChanged();
-		}
-	}
-
 	public AsyncRelayCommand RewriteCommand { get; }
-	public AsyncRelayCommand ReadIntroCommand { get; }
 
 	public RewriteIntroViewModel()
 	{
 		RewriteCommand = new AsyncRelayCommand(RewriteAsync, () => CanRewrite);
-		ReadIntroCommand = new AsyncRelayCommand(ReadIntroAsync, () => CanReadIntro);
 		PropertyChanged += (_, e) =>
 		{
 			if (e.PropertyName is nameof(OutputPath) or nameof(IntroDurationSeconds)
@@ -221,11 +208,6 @@ public partial class RewriteIntroViewModel : MP4ViewModelBase
 			&& !FileUtils.PathsEqual(InputPath, OutputPath)
 			&& IntroDurationSeconds >= 1
 			&& HasIntroContent;
-		CanReadIntro = !string.IsNullOrWhiteSpace(InputPath)
-			&& File.Exists(InputPath)
-			&& IntroDurationSeconds >= 1
-			&& !string.IsNullOrWhiteSpace(OpenRouterSettingsRuntime.ApiKey)
-			&& !CanStop;
 		CanClear = !string.IsNullOrWhiteSpace(InputPath)
 			|| !string.IsNullOrWhiteSpace(OutputPath)
 			|| HasIntroContent
@@ -362,96 +344,6 @@ public partial class RewriteIntroViewModel : MP4ViewModelBase
 		HomeName = string.Empty;
 		HomeScore = null;
 		return base.Clear();
-	}
-
-	/// <summary>Runs intro OCR after a drop confirmation or the Read Intro button.</summary>
-	public Task ReadIntroFromVideoAsync() => ReadIntroAsync();
-
-	private async Task ReadIntroAsync()
-	{
-		if (string.IsNullOrWhiteSpace(InputPath) || !File.Exists(InputPath))
-		{
-			ReportStep("Select a combined video first.");
-			return;
-		}
-		if (string.IsNullOrWhiteSpace(OpenRouterSettingsRuntime.ApiKey))
-		{
-			ReportStep("Set an OpenRouter API key in Options first.");
-			return;
-		}
-
-		var ct = BeginFfmpegOperation();
-		string framePath = null;
-		try
-		{
-			RefreshCanRewrite();
-			ReportStep("Extracting intro frame…");
-			framePath = await IntroFrameExtractor.ExtractIntroFrameAsync(
-				InputPath,
-				IntroDurationSeconds,
-				ct,
-				Logger.Log).ConfigureAwait(true);
-
-			ReportStep("Reading intro text via OpenRouter…");
-			var result = await OpenRouterIntroReader.ReadIntroFromImageAsync(
-				framePath,
-				OpenRouterSettingsRuntime.ApiKey,
-				OpenRouterSettingsRuntime.Model,
-				ct,
-				Logger.Log).ConfigureAwait(true);
-
-			ApplyReadResult(result);
-			ReportStep("Intro fields filled from video — edit any typos, then Rewrite Intro.");
-			Logger.Log(
-				$"Read intro: title='{IntroTitle}', subtitle='{IntroSubtitle}', details='{IntroDetails}'");
-		}
-		catch (OperationCanceledException)
-		{
-			ReportStep("Cancelled.");
-			Logger.Log("Read intro cancelled.");
-		}
-		catch (Exception ex)
-		{
-			ReportStep($"Failed to read intro: {ex.Message}");
-			Logger.Log($"Read intro error: {ex.Message}");
-			Debug.WriteLine(ex);
-		}
-		finally
-		{
-			TempPathHelper.DeleteTemporaryFileUnlessRetained(framePath);
-			EndFfmpegOperation();
-			RefreshCanRewrite();
-		}
-	}
-
-	/// <summary>
-	/// Apply game fields first (auto-fill helpers), then overwrite title/subtitle/details
-	/// with the OCR text so typos are preserved for correction.
-	/// </summary>
-	private void ApplyReadResult(IntroScreenReadResult result)
-	{
-		if (result == null)
-			return;
-
-		if (result.EventDate.HasValue)
-			EventDate = result.EventDate;
-		if (!string.IsNullOrWhiteSpace(result.EventInfo))
-			EventInfo = result.EventInfo;
-		if (!string.IsNullOrWhiteSpace(result.VisitorName))
-			VisitorName = result.VisitorName;
-		if (!string.IsNullOrWhiteSpace(result.HomeName))
-			HomeName = result.HomeName;
-		if (result.VisitorScore.HasValue)
-			VisitorScore = result.VisitorScore;
-		if (result.HomeScore.HasValue)
-			HomeScore = result.HomeScore;
-
-		if (!string.IsNullOrWhiteSpace(result.Title))
-			IntroTitle = result.Title;
-		if (!string.IsNullOrWhiteSpace(result.Subtitle))
-			IntroSubtitle = result.Subtitle;
-		if (!string.IsNullOrWhiteSpace(result.Details))
-			IntroDetails = result.Details;
 	}
 
 	private async Task RewriteAsync()

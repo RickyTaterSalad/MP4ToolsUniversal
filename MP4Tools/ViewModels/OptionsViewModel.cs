@@ -40,19 +40,6 @@ public partial class OptionsViewModel : ViewModelBase
 			WarnOnInsufficientDiskSpace = loaded.WarnOnInsufficientDiskSpace;
 			DeleteTrimSegmentsAfterTrimAndCombine = loaded.DeleteTrimSegmentsAfterTrimAndCombine ?? true;
 			UseResolveSafeEncoding = loaded.UseResolveSafeEncoding;
-			BaseballLoggerServerUrl = BaseballLoggerSettingsRuntime.IsEnabled
-				? loaded.BaseballLoggerServerUrl ?? ""
-				: "";
-			BaseballLoggerApiKey = BaseballLoggerSettingsRuntime.IsEnabled
-				? loaded.BaseballLoggerApiKey ?? ""
-				: "";
-			OpenRouterApiKey = loaded.OpenRouterApiKey ?? "";
-			OpenRouterModel = loaded.OpenRouterModel ?? "";
-			var lrfInterval = loaded.LrfInningSampleIntervalSeconds;
-			if (double.IsNaN(lrfInterval) || double.IsInfinity(lrfInterval) || lrfInterval <= 0)
-				lrfInterval = 3;
-			LrfInningSampleIntervalSeconds = Math.Clamp(lrfInterval, 0.5, 30);
-			SaveInningDetectionArtifacts = loaded.SaveInningDetectionArtifacts ?? false;
 			var ytPath = loaded.YouTubeClientSecretsPath?.Trim() ?? "";
 			YouTubeClientSecretsPath = string.IsNullOrWhiteSpace(ytPath)
 				? YouTubeSettingsRuntime.DefaultClientSecretsPath
@@ -108,24 +95,6 @@ public partial class OptionsViewModel : ViewModelBase
 	private bool _useResolveSafeEncoding = true;
 
 	[ObservableProperty]
-	private string _baseballLoggerServerUrl = "";
-
-	[ObservableProperty]
-	private string _baseballLoggerApiKey = "";
-
-	[ObservableProperty]
-	private string _openRouterApiKey = "";
-
-	[ObservableProperty]
-	private string _openRouterModel = "";
-
-	[ObservableProperty]
-	private double _lrfInningSampleIntervalSeconds = 3;
-
-	[ObservableProperty]
-	private bool _saveInningDetectionArtifacts = true;
-
-	[ObservableProperty]
 	private string _youTubeClientSecretsPath = YouTubeSettingsRuntime.DefaultClientSecretsPath;
 
 	public ObservableCollection<YouTubeAccountSettings> YouTubeAccounts { get; } = new();
@@ -139,19 +108,6 @@ public partial class OptionsViewModel : ViewModelBase
 	[ObservableProperty]
 	private bool _isYouTubeBusy;
 
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(ApiKeyPasswordChar))]
-	private bool _isApiKeyVisible;
-
-	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(OpenRouterApiKeyPasswordChar))]
-	private bool _isOpenRouterApiKeyVisible;
-
-	/// <summary>Mask character when hidden; null char clears password masking.</summary>
-	public char ApiKeyPasswordChar => IsApiKeyVisible ? '\0' : '*';
-
-	public char OpenRouterApiKeyPasswordChar => IsOpenRouterApiKeyVisible ? '\0' : '*';
-
 	public string SettingsFilePathDisplay => AppSettingsStore.SettingsFilePath;
 
 	partial void OnTempDirectoryChanged(string value) => SchedulePersist();
@@ -161,12 +117,6 @@ public partial class OptionsViewModel : ViewModelBase
 	partial void OnWarnOnInsufficientDiskSpaceChanged(bool value) => PersistNow();
 	partial void OnDeleteTrimSegmentsAfterTrimAndCombineChanged(bool value) => PersistNow();
 	partial void OnUseResolveSafeEncodingChanged(bool value) => PersistNow();
-	partial void OnBaseballLoggerServerUrlChanged(string value) => SchedulePersist();
-	partial void OnBaseballLoggerApiKeyChanged(string value) => SchedulePersist();
-	partial void OnOpenRouterApiKeyChanged(string value) => SchedulePersist();
-	partial void OnOpenRouterModelChanged(string value) => SchedulePersist();
-	partial void OnLrfInningSampleIntervalSecondsChanged(double value) => PersistNow();
-	partial void OnSaveInningDetectionArtifactsChanged(bool value) => PersistNow();
 	partial void OnYouTubeClientSecretsPathChanged(string value) => SchedulePersist();
 
 	public void FlushPendingSettings()
@@ -225,11 +175,6 @@ public partial class OptionsViewModel : ViewModelBase
 			if (!string.IsNullOrEmpty(outTrimmed) && Path.IsPathRooted(outTrimmed))
 				Directory.CreateDirectory(outTrimmed);
 
-			var lrfInterval = LrfInningSampleIntervalSeconds;
-			if (double.IsNaN(lrfInterval) || double.IsInfinity(lrfInterval) || lrfInterval <= 0)
-				lrfInterval = 3;
-			lrfInterval = Math.Clamp(lrfInterval, 0.5, 30);
-
 			var ytPath = YouTubeClientSecretsPath?.Trim() ?? "";
 			if (string.IsNullOrWhiteSpace(ytPath))
 				ytPath = YouTubeSettingsRuntime.DefaultClientSecretsPath;
@@ -243,16 +188,6 @@ public partial class OptionsViewModel : ViewModelBase
 				WarnOnInsufficientDiskSpace = WarnOnInsufficientDiskSpace,
 				DeleteTrimSegmentsAfterTrimAndCombine = DeleteTrimSegmentsAfterTrimAndCombine,
 				UseResolveSafeEncoding = UseResolveSafeEncoding,
-				BaseballLoggerServerUrl = BaseballLoggerSettingsRuntime.IsEnabled
-					? BaseballLoggerServerUrl?.Trim() ?? ""
-					: AppSettingsStore.Current?.BaseballLoggerServerUrl ?? "",
-				BaseballLoggerApiKey = BaseballLoggerSettingsRuntime.IsEnabled
-					? BaseballLoggerApiKey?.Trim() ?? ""
-					: AppSettingsStore.Current?.BaseballLoggerApiKey ?? "",
-				OpenRouterApiKey = OpenRouterApiKey?.Trim() ?? "",
-				OpenRouterModel = OpenRouterModel?.Trim() ?? "",
-				LrfInningSampleIntervalSeconds = lrfInterval,
-				SaveInningDetectionArtifacts = SaveInningDetectionArtifacts,
 				YouTubeClientSecretsPath = ytPath,
 				YouTubeAccounts = YouTubeAccounts
 					.Where(a => a != null && !string.IsNullOrWhiteSpace(a.Id))
@@ -272,20 +207,6 @@ public partial class OptionsViewModel : ViewModelBase
 			MP4Tools.Logger.Log($"Warn on insufficient disk space: {UiBehaviorSettingsRuntime.WarnOnInsufficientDiskSpace}");
 			MP4Tools.Logger.Log($"Delete trim segments after Trim And Combine: {UiBehaviorSettingsRuntime.DeleteTrimSegmentsAfterTrimAndCombine}");
 			MP4Tools.Logger.Log($"Resolve-safe encoding: {EncodingSettingsRuntime.Current.UseResolveSafeEncoding}");
-			MP4Tools.Logger.Log(
-				$"LRF inning sample interval: {UiBehaviorSettingsRuntime.LrfInningSampleIntervalSeconds:0.###}s");
-			MP4Tools.Logger.Log(
-				$"Save inning-detection artifacts: {UiBehaviorSettingsRuntime.SaveInningDetectionArtifacts}");
-			if (BaseballLoggerSettingsRuntime.IsEnabled)
-			{
-				MP4Tools.Logger.Log(
-					$"Baseball Logger server: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ServerUrl) ? "(not set)" : BaseballLoggerSettingsRuntime.ServerUrl)}");
-				MP4Tools.Logger.Log(
-					$"Baseball Logger API key: {(string.IsNullOrWhiteSpace(BaseballLoggerSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
-			}
-			MP4Tools.Logger.Log(
-				$"OpenRouter API key: {(string.IsNullOrWhiteSpace(OpenRouterSettingsRuntime.ApiKey) ? "(not set)" : "(saved)")}");
-			MP4Tools.Logger.Log($"OpenRouter model: {OpenRouterSettingsRuntime.Model}");
 			MP4Tools.Logger.Log($"YouTube client secrets: {YouTubeSettingsRuntime.ClientSecretsPath}");
 			MP4Tools.Logger.Log($"YouTube accounts: {YouTubeSettingsRuntime.Accounts.Count}");
 		}
@@ -351,18 +272,6 @@ public partial class OptionsViewModel : ViewModelBase
 				break;
 			}
 		}
-	}
-
-	[RelayCommand]
-	private void ToggleApiKeyVisibility()
-	{
-		IsApiKeyVisible = !IsApiKeyVisible;
-	}
-
-	[RelayCommand]
-	private void ToggleOpenRouterApiKeyVisibility()
-	{
-		IsOpenRouterApiKeyVisible = !IsOpenRouterApiKeyVisible;
 	}
 
 	[RelayCommand]

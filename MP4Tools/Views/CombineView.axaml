@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:MP4Tools.ViewModels"
-    xmlns:services="using:MP4Tools.Services"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	  xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
@@ -40,40 +39,6 @@
 					<Button.Content>
 						<StackPanel Orientation="Horizontal">
 							<materialIcons:MaterialIcon Kind="Folder"/>
-							<TextBlock Text="Browse" Margin="5,0,5,0" />
-						</StackPanel>
-					</Button.Content>
-				</Button>
-			</Grid>
-			<Grid ColumnDefinitions="*,Auto"
-				  IsVisible="{x:Static services:BaseballLoggerSettingsRuntime.IsEnabled}">
-				<TextBox Grid.Column="0"
-						 Margin="0,0,10,0"
-						 HorizontalAlignment="Stretch"
-						 PlaceholderText="Recording JSON (file, /share/…, or /recordings/… URL)"
-						 Text="{Binding RecordingJsonPath, UpdateSourceTrigger=PropertyChanged}"
-						 ToolTip.Tip="Local .json file, public /share/{token} link, or recording page /recordings/{id} (API key required for page/API URLs)."/>
-				<Button Grid.Column="1" Click="BrowseJsonButton_OnClick" Padding="4">
-					<Button.Content>
-						<StackPanel Orientation="Horizontal">
-							<materialIcons:MaterialIcon Kind="FileCode"/>
-							<TextBlock Text="Browse" Margin="5,0,5,0" />
-						</StackPanel>
-					</Button.Content>
-				</Button>
-			</Grid>
-			<Grid ColumnDefinitions="*,Auto"
-				  IsVisible="{x:Static services:BaseballLoggerSettingsRuntime.IsEnabled}">
-				<TextBox Grid.Column="0"
-						 Margin="0,0,10,0"
-						 HorizontalAlignment="Stretch"
-						 PlaceholderText="Box score image (JPEG, PNG, WebP, or GIF)"
-						 Text="{Binding BoxScoreImagePath, UpdateSourceTrigger=PropertyChanged}"
-						 ToolTip.Tip="When set, uploaded to Baseball Logger with the modified recording JSON after Combine (requires API key in Options)"/>
-				<Button Grid.Column="1" Click="BrowseBoxScoreButton_OnClick" Padding="4">
-					<Button.Content>
-						<StackPanel Orientation="Horizontal">
-							<materialIcons:MaterialIcon Kind="Image"/>
 							<TextBlock Text="Browse" Margin="5,0,5,0" />
 						</StackPanel>
 					</Button.Content>
@@ -307,13 +272,6 @@
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
-			</StackPanel>
-			<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-						ToolTip.Tip="After combine, run half-inning detection. Uses DJI .LRF proxies beside the source clips when every clip has a matching .LRF; otherwise detects on the combined MP4. Writes recording JSON + YouTube bookmark .txt next to the output.">
-				<ToggleSwitch IsChecked="{Binding RunInningDetectorAfterCombine}" OffContent="" OnContent="" VerticalAlignment="Center" />
-				<TextBlock Text="Run inning detector after combine"
-						   VerticalAlignment="Center"
-						   Opacity="0.85"/>
 			</StackPanel>
 			<ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="8"
 						 IsVisible="{Binding ShowProgress}"/>

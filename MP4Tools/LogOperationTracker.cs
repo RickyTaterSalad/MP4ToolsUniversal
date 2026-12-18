@@ -10,8 +10,6 @@ public enum LogOperationSource
 	RewriteIntro,
 	GenerateIntro,
 	ReplaceSegment,
-	InningDetector,
-	LrfInningDetector,
 	AudioEncode,
 }
 
@@ -40,8 +38,6 @@ public static class LogOperationTracker
 		LogOperationSource.RewriteIntro => "Rewrite Intro",
 		LogOperationSource.GenerateIntro => "Generate Intro",
 		LogOperationSource.ReplaceSegment => "Replace Segment",
-		LogOperationSource.InningDetector => "Inning Detector",
-		LogOperationSource.LrfInningDetector => "LRF Inning Detect",
 		LogOperationSource.AudioEncode => "Audio Encode",
 		_ => string.Empty,
 	};

@@ -22,4 +22,3 @@ dotnet test -c Release
 - Rewrite Intro keeps the source until the rewritten output exists.
 - YouTube uploads default to private. Change privacy on the Combine confirm step.
 - Settings and YouTube tokens are written with owner-only permissions on Unix.
-- OpenRouter, Baseball Logger, and recording JSON fetches require HTTPS.

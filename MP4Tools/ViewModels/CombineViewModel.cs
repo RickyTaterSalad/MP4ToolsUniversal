@@ -81,28 +81,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 	[ObservableProperty]
 	private bool _includeIntro;
 
-	/// <summary>
-	/// When true, run local inning detection after a successful Combine. Prefers DJI .LRF
-	/// proxies beside the source clips when every clip has a match; otherwise runs on the
-	/// combined MP4.
-	/// </summary>
-	[ObservableProperty]
-	private bool _runInningDetectorAfterCombine;
-
 	[ObservableProperty]
 	private string _outputPath;
-
-	/// <summary>Local path or http(s) URL to a recording JSON whose elapsed times should be aligned with Start Video Skip.</summary>
-	[ObservableProperty]
-	private string _recordingJsonPath;
-
-	/// <summary>
-	/// Local path to a box-score image (JPEG/PNG/WebP/GIF).
-	/// With a share JSON: attached to the source recording after revision upload.
-	/// Without a share JSON: sent with <c>POST /api/boxscore-sessions</c> when creating a session.
-	/// </summary>
-	[ObservableProperty]
-	private string _boxScoreImagePath;
 
 	/// <summary>High-level combine progress shown above the action buttons.</summary>
 	private string _operationStatus = string.Empty;
@@ -120,8 +100,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 	/// <summary>
 	/// Duration-weighted combine progress (0–1). Media work (trim/intro/remux/concat/write)
-	/// fills up to <see cref="_progressMediaCap"/>; optional post-combine inning detection
-	/// uses mediaCap..youTubeStart; optional YouTube upload uses youTubeStart..1.
+	/// fills up to <see cref="_progressMediaCap"/>; optional YouTube upload uses youTubeStart..1.
 	/// </summary>
 	private double _progressMediaCap = 1;
 	private double _progressYouTubeStart = 1;
@@ -351,20 +330,10 @@ public partial class CombineViewModel : MP4ViewModelBase
 			Dispatcher.UIThread.Post(() => Progress = value);
 	}
 
-	private void BeginCombineProgress(bool reserveInningDetector, bool reserveYouTubeUpload)
+	private void BeginCombineProgress(bool reserveYouTubeUpload)
 	{
-		var postSlots = (reserveInningDetector ? 1 : 0) + (reserveYouTubeUpload ? 1 : 0);
-		_progressMediaCap = postSlots switch
-		{
-			0 => 1.0,
-			1 => 0.85,
-			_ => 0.75,
-		};
-		_progressYouTubeStart = reserveYouTubeUpload
-			? (reserveInningDetector
-				? _progressMediaCap + (1.0 - _progressMediaCap) * 0.5
-				: _progressMediaCap)
-			: 1.0;
+		_progressMediaCap = reserveYouTubeUpload ? 0.85 : 1.0;
+		_progressYouTubeStart = reserveYouTubeUpload ? _progressMediaCap : 1.0;
 		_progressWorkTotal = 1;
 		_progressWorkDone = 0;
 		_progressStageUnits = 1;
@@ -421,13 +390,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 	{
 		var mediaFrac = Math.Clamp(unitsDone / _progressWorkTotal, 0, 1);
 		SetCombineProgress(mediaFrac * _progressMediaCap);
-	}
-
-	private void ReportCombineInningDetectorProgress(double progress01)
-	{
-		var p = Math.Clamp(progress01, 0, 1);
-		var end = _progressYouTubeStart;
-		SetCombineProgress(_progressMediaCap + (end - _progressMediaCap) * p);
 	}
 
 	private void ReportYouTubeUploadProgress(double progress01)
@@ -1244,8 +1206,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 		Progress = 0;
 		ShowProgress = false;
 		OutputPath = string.Empty;
-		RecordingJsonPath = string.Empty;
-		BoxScoreImagePath = string.Empty;
 		EventInfo = string.Empty;
 		TrimFirstVideo = TrimLastVideo = false;
 		StartRange.Minutes = 0;
@@ -1308,7 +1268,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 		var ct = BeginFfmpegOperation();
 		CanCombine = false;
 		var uploadYouTube = !string.IsNullOrWhiteSpace(SelectedYouTubeUploadTarget?.Id);
-		BeginCombineProgress(RunInningDetectorAfterCombine, uploadYouTube);
+		BeginCombineProgress(uploadYouTube);
 		ReportCombineStep("Starting combine…");
 		try
 		{
@@ -1405,8 +1365,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 			Logger.Log("Preparing input files...");
 			var writeFiles = new List<CombineFile>();
 			writeFiles.AddRange(InputFiles);
-			// Preserve original source paths before intro rewrite mutates writeFiles[0].
-			var originalSourcePaths = InputFiles.Select(f => f.Path).ToList();
 			Logger.Log($"Prepared {writeFiles.Count} files.");
 			var combineSucceeded = true;
 
@@ -1830,19 +1788,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 			{
 				// Media merge/write complete — park at media cap before optional post steps.
 				SetCombineProgress(_progressMediaCap);
-				var introChapterOffsetSeconds = introApplied ? IntroDurationSeconds : 0;
-				await WriteCombineEditMapIfNeededAsync(
-					combineOutputFile,
-					originalSourcePaths,
-					videoDurations,
-					introApplied,
-					ct).ConfigureAwait(false);
-				await WriteOffsetRecordingJsonIfNeededAsync(combineOutputFile, introChapterOffsetSeconds, ct)
-					.ConfigureAwait(false);
-				await CreateBoxScoreSessionIfNeededAsync(ct).ConfigureAwait(false);
-				await RunInningDetectorIfNeededAsync(combineOutputFile, ct).ConfigureAwait(false);
-				await UploadToYouTubeIfNeededAsync(combineOutputFile, introChapterOffsetSeconds, ct)
-					.ConfigureAwait(false);
+				await UploadToYouTubeIfNeededAsync(combineOutputFile, ct).ConfigureAwait(false);
 				FinishCombineProgress();
 				ReportCombineStep("Finished successfully.");
 				if (UiBehaviorSettingsRuntime.OpenOutputFolderOnComplete)
@@ -1863,7 +1809,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 	private async Task UploadToYouTubeIfNeededAsync(
 		string combineOutputFile,
-		double introChapterOffsetSeconds,
 		CancellationToken ct)
 	{
 		var accountId = SelectedYouTubeUploadTarget?.Id?.Trim() ?? "";
@@ -1885,15 +1830,13 @@ public partial class CombineViewModel : MP4ViewModelBase
 			}
 			else
 			{
-				description = RecordingJsonElapsedOffset.BuildYoutubeDescription(
-					null,
+				description = YoutubeDescriptionBuilder.Build(
 					EventDate,
 					EventInfo,
 					VisitorName,
 					VisitorScore,
 					HomeName,
-					HomeScore,
-					introChapterOffsetSeconds);
+					HomeScore);
 			}
 
 			var title = BuildYouTubeTitle();
@@ -1971,434 +1914,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 			title = $"{EventDate.Value:yyyy-MM-dd} {title}";
 
 		return title;
-	}
-
-	private async Task WriteOffsetRecordingJsonIfNeededAsync(
-		string combineOutputFile,
-		double introChapterOffsetSeconds,
-		CancellationToken ct)
-	{
-		if (!BaseballLoggerSettingsRuntime.IsEnabled)
-			return;
-
-		var jsonSource = RecordingJsonPath?.Trim();
-		if (string.IsNullOrWhiteSpace(jsonSource))
-			return;
-
-		try
-		{
-			ReportCombineStep("Writing offset recording JSON…");
-			var offsetSeconds = TrimFirstVideo ? StartRange.TotalSeconds : 0;
-			var jsonDestPath = Path.ChangeExtension(combineOutputFile, ".json");
-			var txtDestPath = Path.ChangeExtension(combineOutputFile, ".txt");
-			var offsetRoot = await RecordingJsonElapsedOffset.WriteOffsetCopyAsync(
-				jsonSource,
-				jsonDestPath,
-				offsetSeconds,
-				ct,
-				Logger.Log,
-				introChapterOffsetSeconds).ConfigureAwait(false);
-
-			RecordingJsonElapsedOffset.ApplyCombineMetadata(
-				offsetRoot,
-				IntroTitle,
-				IntroSubtitle,
-				IntroDetails,
-				IncludeIntro && HasIntroContent ? IntroDurationSeconds : 0,
-				EventDate,
-				EventInfo,
-				VisitorName,
-				VisitorScore,
-				HomeName,
-				HomeScore);
-			await RecordingJsonElapsedOffset.WriteJsonNodeAsync(offsetRoot, jsonDestPath, ct, Logger.Log)
-				.ConfigureAwait(false);
-
-			ReportCombineStep("Writing YouTube description…");
-			// Intro is already baked into offsetRoot elapsed times; do not add it again.
-			await RecordingJsonElapsedOffset.WriteYoutubeDescriptionAsync(
-				offsetRoot,
-				txtDestPath,
-				EventDate,
-				EventInfo,
-				VisitorName,
-				VisitorScore,
-				HomeName,
-				HomeScore,
-				ct,
-				Logger.Log).ConfigureAwait(false);
-
-			await UploadModifiedRecordingIfNeededAsync(jsonSource, offsetRoot, ct).ConfigureAwait(false);
-
-			// MP4 chapter embedding is disabled for now; YouTube chapters come from the .txt description.
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Failed to write recording JSON / YouTube description: {ex.Message}");
-		}
-	}
-
-	private async Task UploadModifiedRecordingIfNeededAsync(
-		string jsonSource,
-		System.Text.Json.Nodes.JsonNode offsetRoot,
-		CancellationToken ct)
-	{
-		if (!BaseballLoggerSettingsRuntime.IsEnabled)
-			return;
-
-		if (offsetRoot is null)
-			return;
-
-		var configuredServer = BaseballLoggerSettingsRuntime.ServerUrl;
-		if (!ModifiedRecordingUploader.CanUploadFromSource(jsonSource, configuredServer))
-		{
-			Logger.Log(
-				"Skipping modified recording upload: recording JSON is not a share URL on the configured Baseball Logger server.");
-			return;
-		}
-
-		try
-		{
-			ReportCombineStep("Uploading modified recording JSON…");
-			var serverBase = ModifiedRecordingUploader.ResolveServerBaseUrl(configuredServer);
-			var jsonBody = offsetRoot.ToJsonString();
-			var result = await ModifiedRecordingUploader.UploadModifiedAsync(
-				serverBase,
-				jsonSource,
-				jsonBody,
-				BaseballLoggerSettingsRuntime.ApiKey,
-				ct,
-				Logger.Log).ConfigureAwait(false);
-
-			if (!string.IsNullOrWhiteSpace(result.SourceViewUrl))
-				Logger.Log($"Modified recording available at: {result.SourceViewUrl}");
-
-			await UploadBoxScoreIfNeededAsync(
-				jsonSource,
-				serverBase,
-				result.SourceRecordingId,
-				ct).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Failed to upload modified recording JSON: {ex.Message}");
-		}
-	}
-
-	private async Task UploadBoxScoreIfNeededAsync(
-		string jsonSource,
-		string serverBase,
-		string sourceRecordingId,
-		CancellationToken ct)
-	{
-		if (!BaseballLoggerSettingsRuntime.IsEnabled)
-			return;
-
-		if (!BoxScoreUploader.CanUpload(
-			    jsonSource,
-			    BoxScoreImagePath,
-			    BaseballLoggerSettingsRuntime.ServerUrl,
-			    BaseballLoggerSettingsRuntime.ApiKey))
-		{
-			if (!string.IsNullOrWhiteSpace(BoxScoreImagePath))
-			{
-				Logger.Log(
-					"Skipping box score upload: image path, Recording JSON, server URL, and API key are all required.");
-			}
-			return;
-		}
-
-		try
-		{
-			ReportCombineStep("Uploading box score image…");
-			UploadBoxScoreResult result;
-			if (!string.IsNullOrWhiteSpace(sourceRecordingId))
-			{
-				result = await BoxScoreUploader.UploadToRecordingAsync(
-					serverBase,
-					sourceRecordingId,
-					BoxScoreImagePath,
-					BaseballLoggerSettingsRuntime.ApiKey,
-					ct,
-					Logger.Log).ConfigureAwait(false);
-			}
-			else
-			{
-				result = await BoxScoreUploader.UploadAsync(
-					serverBase,
-					jsonSource,
-					BoxScoreImagePath,
-					BaseballLoggerSettingsRuntime.ApiKey,
-					ct,
-					Logger.Log).ConfigureAwait(false);
-			}
-
-			var status = result.Parsed
-				? "Box score uploaded and parsed."
-				: result.ParseSkipped
-					? "Box score uploaded (parse skipped)."
-					: !string.IsNullOrWhiteSpace(result.ParseError)
-						? $"Box score uploaded (parse failed: {result.ParseError})."
-						: "Box score uploaded.";
-			Logger.Log(status);
-			if (!string.IsNullOrWhiteSpace(result.ImageUrl))
-				Logger.Log($"Box score image URL: {result.ImageUrl}");
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Failed to upload box score: {ex.Message}");
-		}
-	}
-
-	private async Task WriteCombineEditMapIfNeededAsync(
-		string combineOutputFile,
-		IReadOnlyList<string> originalSourcePaths,
-		IReadOnlyDictionary<string, double> videoDurations,
-		bool introApplied,
-		CancellationToken ct)
-	{
-		if (string.IsNullOrWhiteSpace(combineOutputFile) || !File.Exists(combineOutputFile))
-			return;
-		if (originalSourcePaths == null || originalSourcePaths.Count == 0)
-			return;
-
-		try
-		{
-			ReportCombineStep("Writing combine edit map…");
-			var clips = new List<(string Path, double DurationSeconds)>(originalSourcePaths.Count);
-			foreach (var path in originalSourcePaths)
-			{
-				var duration = 0.0;
-				if (videoDurations == null || !videoDurations.TryGetValue(path, out duration) || duration <= 0)
-					throw new InvalidOperationException($"Combine map is missing a duration for '{path}'.");
-				clips.Add((path, duration));
-			}
-
-			var map = CombineEditMapIO.Build(
-				combineOutputFile,
-				clips,
-				introApplied,
-				IntroDurationSeconds,
-				TrimFirstVideo,
-				StartRange.TotalSeconds,
-				TrimLastVideo,
-				EndRange.TotalSeconds);
-
-			await CombineEditMapIO.WriteAsync(map, ct, Logger.Log).ConfigureAwait(false);
-			await CombineEditMapEmbedder.TryEmbedAsync(map, ct, Logger.Log).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Failed to write combine edit map: {ex.Message}");
-		}
-	}
-
-	private async Task RunInningDetectorIfNeededAsync(string combineOutputFile, CancellationToken ct)
-	{
-		if (!RunInningDetectorAfterCombine)
-			return;
-		if (string.IsNullOrWhiteSpace(combineOutputFile) || !File.Exists(combineOutputFile))
-			return;
-
-		try
-		{
-			var outputJsonPath = InningDetectionRecordingWriter.BuildUniqueOutputPath(combineOutputFile);
-			InningDetectionResult result;
-
-			// Prefer LRF proxies sitting next to the combine source clips when the edit map
-			// is available and every clip has a matching .LRF sibling.
-			if (CombineEditMapIO.TryFindMapPath(combineOutputFile, out _)
-				&& await TryRunLrfInningDetectorAfterCombineAsync(combineOutputFile, outputJsonPath, ct)
-					.ConfigureAwait(false) is { } lrfResult)
-			{
-				result = lrfResult;
-			}
-			else
-			{
-				ReportCombineStep("Running inning detector on combined MP4…");
-				result = await HalfInningDetector.DetectAsync(
-					combineOutputFile,
-					ct,
-					log: Logger.Log,
-					progress01: ReportCombineInningDetectorProgress,
-					options: new HalfInningDetector.Options
-					{
-						SkipIntroTitleCards = true,
-					},
-					outputJsonPath: outputJsonPath,
-					status: ReportCombineStep).ConfigureAwait(false);
-			}
-
-			Logger.Log($"Inning detector JSON: {result.OutputJsonPath}");
-			if (!string.IsNullOrWhiteSpace(result.OutputYoutubeDescriptionPath))
-				Logger.Log($"Inning detector YouTube bookmarks: {result.OutputYoutubeDescriptionPath}");
-			if (!string.IsNullOrWhiteSpace(result.ArtifactHandoffPath))
-				Logger.Log($"Inning-detect Cursor handoff: {result.ArtifactHandoffPath}");
-			ReportCombineStep(
-				string.IsNullOrWhiteSpace(result.ArtifactHandoffPath)
-					? $"Inning detector finished ({result.Events?.Count ?? 0} events)."
-					: $"Inning detector finished ({result.Events?.Count ?? 0} events). Cursor handoff: {result.ArtifactHandoffPath}");
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Inning detector failed: {ex.Message}");
-			ReportCombineStep($"Inning detector failed: {ex.Message}");
-		}
-	}
-
-	private async Task<InningDetectionResult> TryRunLrfInningDetectorAfterCombineAsync(
-		string combineOutputFile,
-		string outputJsonPath,
-		CancellationToken ct)
-	{
-		try
-		{
-			var map = await CombineEditMapIO.LoadAsync(combineOutputFile, ct).ConfigureAwait(false);
-			if (!LrfInningDetector.TryResolveLrfPathsAlongsideSources(map, out var lrfPaths, Logger.Log))
-			{
-				ReportCombineStep("LRF proxies not found beside all source clips — using combined MP4.");
-				return null;
-			}
-
-			var sampleInterval = UiBehaviorSettingsRuntime.LrfInningSampleIntervalSeconds;
-			ReportCombineStep(
-				$"Running inning detector on {lrfPaths.Count} LRF proxy file(s) (sample every {sampleInterval:0.###}s)…");
-			return await LrfInningDetector.DetectWithResolvedLrfAsync(
-					combineOutputFile,
-					map,
-					lrfPaths,
-					ct,
-					log: Logger.Log,
-					progress01: ReportCombineInningDetectorProgress,
-					options: new LrfInningDetector.Options
-					{
-						DetectorOptions = LrfInningDetector.Options.CreateDefaultDetectorOptions(sampleInterval),
-					},
-					outputJsonPath: outputJsonPath,
-					status: ReportCombineStep)
-				.ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"LRF inning detector unavailable after combine ({ex.Message}); falling back to combined MP4.");
-			ReportCombineStep($"LRF inning detector failed ({ex.Message}); falling back to combined MP4.");
-			return null;
-		}
-	}
-
-	/// <summary>
-	/// When there is no share-linked session JSON, create a score-only (or image) session
-	/// from Combine game info via <c>POST /api/boxscore-sessions</c>.
-	/// </summary>
-	private async Task CreateBoxScoreSessionIfNeededAsync(CancellationToken ct)
-	{
-		if (!BaseballLoggerSettingsRuntime.IsEnabled)
-			return;
-
-		var configuredServer = BaseballLoggerSettingsRuntime.ServerUrl;
-		var apiKey = BaseballLoggerSettingsRuntime.ApiKey;
-		var jsonSource = RecordingJsonPath?.Trim();
-
-		// Share-linked path already handled revision + optional image upload.
-		if (ModifiedRecordingUploader.CanUploadFromSource(jsonSource, configuredServer))
-			return;
-
-		if (!BoxScoreSessionCreator.CanCreate(VisitorName, HomeName, configuredServer, apiKey))
-		{
-			if (!string.IsNullOrWhiteSpace(BoxScoreImagePath)
-				&& (string.IsNullOrWhiteSpace(VisitorName) || string.IsNullOrWhiteSpace(HomeName)))
-			{
-				Logger.Log(
-					"Skipping box-score session create: visitor and home team names are required when there is no recording JSON.");
-			}
-			return;
-		}
-
-		try
-		{
-			ReportCombineStep("Creating box-score session…");
-			var serverBase = ModifiedRecordingUploader.ResolveServerBaseUrl(configuredServer);
-			var sessionId = BuildGameInfoOutputFileName();
-			var request = new CreateBoxScoreSessionRequest(
-				VisitorName,
-				HomeName,
-				VisitorScore ?? 0,
-				HomeScore ?? 0,
-				EventDate?.ToString("yyyy-MM-dd"),
-				null,
-				string.IsNullOrWhiteSpace(sessionId) ? null : sessionId,
-				EventInfo,
-				IntroTitle,
-				IntroSubtitle,
-				IntroDetails,
-				IncludeIntro && HasIntroContent ? IntroDurationSeconds : 0,
-				string.IsNullOrWhiteSpace(BoxScoreImagePath) ? null : BoxScoreImagePath);
-
-			var result = await BoxScoreSessionCreator.CreateAsync(
-				serverBase,
-				apiKey,
-				request,
-				ct,
-				Logger.Log).ConfigureAwait(false);
-
-			if (!string.IsNullOrWhiteSpace(result.ViewUrl))
-			{
-				var absoluteView = result.ViewUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-					? result.ViewUrl
-					: $"{serverBase.TrimEnd('/')}{result.ViewUrl}";
-				Logger.Log($"Box-score session available at: {absoluteView}");
-			}
-
-			if (result.ManualOnly)
-			{
-				Logger.Log("Box-score session created without image; stats can be entered on the web detail page.");
-			}
-			else if (result.HasBoxScore)
-			{
-				var status = result.Parsed == true
-					? "Box score uploaded and parsed."
-					: result.ParseSkipped
-						? "Box score uploaded (parse skipped)."
-						: !string.IsNullOrWhiteSpace(result.ParseError)
-							? $"Box score uploaded (parse failed: {result.ParseError})."
-							: "Box score uploaded.";
-				Logger.Log(status);
-				if (!string.IsNullOrWhiteSpace(result.ImageUrl))
-					Logger.Log($"Box score image URL: {result.ImageUrl}");
-			}
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			Logger.Log($"Failed to create box-score session: {ex.Message}");
-		}
 	}
 
 	private void UpdateIntroTitleFromGameInfo()

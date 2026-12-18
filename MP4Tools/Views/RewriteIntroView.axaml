@@ -155,17 +155,6 @@
 				</Button>
 			</StackPanel>
 			<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-				<Button Command="{Binding ReadIntroCommand}"
-						Padding="4"
-						IsEnabled="{Binding CanReadIntro}"
-						ToolTip.Tip="Extract a frame from the existing intro and fill fields via OpenRouter vision (set API key in Options).">
-					<Button.Content>
-						<StackPanel Orientation="Horizontal">
-							<materialIcons:MaterialIcon Kind="TextRecognition"/>
-							<TextBlock Text="Read Intro" Margin="5,0,5,0"/>
-						</StackPanel>
-					</Button.Content>
-				</Button>
 				<Button Command="{Binding RewriteCommand}"
 						Padding="4"
 						IsEnabled="{Binding CanRewrite}">

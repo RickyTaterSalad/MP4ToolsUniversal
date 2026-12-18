@@ -109,37 +109,6 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="Baseball Logger"
-							 IsVisible="{x:Static services:BaseballLoggerSettingsRuntime.IsEnabled}">
-				<ScrollViewer>
-					<StackPanel Margin="8,8,16,16" Spacing="14">
-						<TextBlock Text="Baseball Logger Server" FontWeight="SemiBold" FontSize="16"/>
-						<TextBlock TextWrapping="Wrap"
-											 Text="Combine uploads a modified recording JSON only when the Recording JSON field is a /share/… URL on this server. If a box-score image path is set, it is uploaded to the same source recording after the JSON upload (API key required). Set the server base URL below. Revision uploads use the share token; API key is optional for that route but required for box scores."/>
-
-						<TextBox PlaceholderText="https://logger.example.com"
-										 Text="{Binding BaseballLoggerServerUrl, UpdateSourceTrigger=PropertyChanged}"/>
-
-						<Grid ColumnDefinitions="*,Auto">
-							<TextBox Grid.Column="0"
-											 PlaceholderText="API key (required for box-score upload)"
-											 PasswordChar="{Binding ApiKeyPasswordChar}"
-											 Text="{Binding BaseballLoggerApiKey, UpdateSourceTrigger=PropertyChanged}"
-											 Margin="0,0,8,0"/>
-							<Button Grid.Column="1"
-											Command="{Binding ToggleApiKeyVisibilityCommand}"
-											Padding="8,6"
-											ToolTip.Tip="Show or hide API key">
-								<Panel>
-									<materialIcons:MaterialIcon Kind="Eye" IsVisible="{Binding !IsApiKeyVisible}"/>
-									<materialIcons:MaterialIcon Kind="EyeOff" IsVisible="{Binding IsApiKeyVisible}"/>
-								</Panel>
-							</Button>
-						</Grid>
-					</StackPanel>
-				</ScrollViewer>
-			</TabItem>
-
 			<TabItem Header="YouTube">
 				<ScrollViewer>
 					<StackPanel Margin="8,8,16,16" Spacing="14">
@@ -210,58 +179,6 @@
 						<TextBlock Text="{Binding YouTubeAccountStatus}"
 											 TextWrapping="Wrap"
 											Opacity="0.85"/>
-					</StackPanel>
-				</ScrollViewer>
-			</TabItem>
-
-			<TabItem Header="AI">
-				<ScrollViewer>
-					<StackPanel Margin="8,8,16,16" Spacing="14">
-						<TextBlock Text="Inning detector (LRF)" FontWeight="SemiBold" FontSize="16"/>
-						<TextBlock TextWrapping="Wrap"
-											 Text="When detecting half-innings on DJI .LRF proxies (AI → LRF Inning Detector, or Combine after-encode when .LRF siblings exist), frames are sampled at this interval. Lower values are more accurate and slower."/>
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<TextBlock Text="Sample every" VerticalAlignment="Center"/>
-							<NumericUpDown Minimum="0.5"
-														 Maximum="30"
-														 Increment="0.5"
-														 FormatString="0.#"
-														 Value="{Binding LrfInningSampleIntervalSeconds}"
-														 Width="110"
-														 ToolTip.Tip="Default 3 seconds. Combined-MP4 inning detection still uses its own 5s default."/>
-							<TextBlock Text="seconds" VerticalAlignment="Center"/>
-						</StackPanel>
-
-						<CheckBox Content="Save inning-detection debug package (for Cursor refine)"
-											IsChecked="{Binding SaveInningDetectionArtifacts}"
-											ToolTip.Tip="Keeps frames, combine map, detector options, events, and CURSOR_REFINE.md under Temp/inning_detect/{videoStem}_{timestamp}/. On by default."/>
-						<TextBlock TextWrapping="Wrap" Opacity="0.85"
-											 Text="When enabled, each detect run writes a video-named folder with CURSOR_REFINE.md — point Cursor at that file to refine half-inning modeling. Uses the Temporary files folder from General."/>
-
-						<TextBlock Text="OpenRouter" FontWeight="SemiBold" FontSize="16"/>
-						<TextBlock TextWrapping="Wrap"
-											 Text="Used by Rewrite Intro → Read Intro to OCR an existing title card via a vision model. Get a key at openrouter.ai."/>
-
-						<Grid ColumnDefinitions="*,Auto">
-							<TextBox Grid.Column="0"
-											 PlaceholderText="OpenRouter API key"
-											 PasswordChar="{Binding OpenRouterApiKeyPasswordChar}"
-											 Text="{Binding OpenRouterApiKey, UpdateSourceTrigger=PropertyChanged}"
-											 Margin="0,0,8,0"/>
-							<Button Grid.Column="1"
-											Command="{Binding ToggleOpenRouterApiKeyVisibilityCommand}"
-											Padding="8,6"
-											ToolTip.Tip="Show or hide OpenRouter API key">
-								<Panel>
-									<materialIcons:MaterialIcon Kind="Eye" IsVisible="{Binding !IsOpenRouterApiKeyVisible}"/>
-									<materialIcons:MaterialIcon Kind="EyeOff" IsVisible="{Binding IsOpenRouterApiKeyVisible}"/>
-								</Panel>
-							</Button>
-						</Grid>
-
-						<TextBox PlaceholderText="Model (optional, default google/gemini-2.5-flash)"
-										 Text="{Binding OpenRouterModel, UpdateSourceTrigger=PropertyChanged}"
-										 ToolTip.Tip="OpenRouter model id for intro vision OCR."/>
 					</StackPanel>
 				</ScrollViewer>
 			</TabItem>

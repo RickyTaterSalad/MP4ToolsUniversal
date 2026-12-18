@@ -11,7 +11,6 @@ public partial class MainWindowViewModel : ViewModelBase
 	public TrimViewModel TrimViewModel { get; }
 	public OptionsViewModel OptionsViewModel { get; }
 	public EditViewModel EditViewModel { get; }
-	public AiViewModel AiViewModel { get; }
 	public LogViewModel LogViewModel { get; }
 
 	[ObservableProperty]
@@ -25,7 +24,6 @@ public partial class MainWindowViewModel : ViewModelBase
 		TrimViewModel = TrimWizardViewModel.Trim;
 		OptionsViewModel = new OptionsViewModel(settings);
 		EditViewModel = new EditViewModel(CombineViewModel);
-		AiViewModel = new AiViewModel();
 		LogViewModel = new LogViewModel(NavigateToLogSource);
 	}
 
@@ -52,13 +50,6 @@ public partial class MainWindowViewModel : ViewModelBase
 			case LogOperationSource.ReplaceSegment:
 				SelectedTabIndex = 2;
 				EditViewModel.SelectedTabIndex = 2;
-				break;
-			case LogOperationSource.InningDetector:
-				// AI tab is hidden; keep sub-tab selection for when it returns.
-				AiViewModel.SelectedTabIndex = 0;
-				break;
-			case LogOperationSource.LrfInningDetector:
-				AiViewModel.SelectedTabIndex = 1;
 				break;
 		}
 	}
