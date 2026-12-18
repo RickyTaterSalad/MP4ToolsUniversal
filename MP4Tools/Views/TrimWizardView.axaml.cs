@@ -8,6 +8,8 @@ using Avalonia.Media.Imaging;
 using MP4Tools.ViewModels;
 using MP4ToolsLib;
 
+using MP4Tools;
+
 namespace MP4Tools.Views;
 
 public partial class TrimWizardView : UserControl
@@ -47,6 +49,8 @@ public partial class TrimWizardView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || GetWizard() is not { } wizard)
 			return;
 
@@ -61,6 +65,11 @@ public partial class TrimWizardView : UserControl
 				e.Handled = true;
 				break;
 			}
+		}
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
 		}
 	}
 

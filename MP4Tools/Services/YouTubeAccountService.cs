@@ -46,10 +46,30 @@ public static class YouTubeAccountService
 		log?.Invoke("Opening browser to authorize a YouTube channel…");
 		log?.Invoke("If this Google login has multiple channels, pick the channel you want for this slot.");
 
-		var credential = await AuthorizeAsync(accountId, ct).ConfigureAwait(false);
+		UserCredential credential;
+		try
+		{
+			credential = await AuthorizeAsync(accountId, ct).ConfigureAwait(false);
+			TightenTokenStorePermissions();
+		}
+		catch
+		{
+			await RemoveAccountAsync(accountId, ct).ConfigureAwait(false);
+			throw;
+		}
+
 		using var youtube = CreateService(credential);
 
-		var channel = await FetchMineChannelAsync(youtube, ct).ConfigureAwait(false);
+		Google.Apis.YouTube.v3.Data.Channel channel;
+		try
+		{
+			channel = await FetchMineChannelAsync(youtube, ct).ConfigureAwait(false);
+		}
+		catch
+		{
+			await RemoveAccountAsync(accountId, ct).ConfigureAwait(false);
+			throw;
+		}
 		var channelTitle = channel?.Snippet?.Title?.Trim() ?? "";
 		var channelId = channel?.Id?.Trim() ?? "";
 		var displayName = string.IsNullOrWhiteSpace(displayNameHint)
@@ -96,10 +116,11 @@ public static class YouTubeAccountService
 		string videoPath,
 		string title,
 		string description,
-		string privacyStatus = "public",
+		string privacyStatus = "private",
 		CancellationToken ct = default,
 		Action<string> log = null,
-		Action<long, long> progress = null)
+		Action<long, long> progress = null,
+		bool madeForKids = false)
 	{
 		if (string.IsNullOrWhiteSpace(accountId))
 			return new YouTubeUploadResult { Success = false, ErrorMessage = "No YouTube account selected." };
@@ -121,8 +142,8 @@ public static class YouTubeAccountService
 				},
 				Status = new VideoStatus
 				{
-					PrivacyStatus = string.IsNullOrWhiteSpace(privacyStatus) ? "public" : privacyStatus.Trim(),
-					SelfDeclaredMadeForKids = false,
+					PrivacyStatus = string.IsNullOrWhiteSpace(privacyStatus) ? "private" : privacyStatus.Trim(),
+					SelfDeclaredMadeForKids = madeForKids,
 				},
 			};
 
@@ -222,6 +243,9 @@ public static class YouTubeAccountService
 				secretsPath);
 
 		Directory.CreateDirectory(YouTubeSettingsRuntime.TokenStoreDirectory);
+		AppSettingsStore.RestrictOwnerOnly(YouTubeSettingsRuntime.TokenStoreDirectory, directory: true);
+		if (File.Exists(secretsPath))
+			AppSettingsStore.RestrictOwnerOnly(secretsPath);
 		await using var stream = File.OpenRead(secretsPath);
 		var secrets = await GoogleClientSecrets.FromStreamAsync(stream, ct).ConfigureAwait(false);
 		return await GoogleWebAuthorizationBroker.AuthorizeAsync(
@@ -230,6 +254,23 @@ public static class YouTubeAccountService
 			accountId,
 			ct,
 			new FileDataStore(YouTubeSettingsRuntime.TokenStoreDirectory, fullPath: true)).ConfigureAwait(false);
+	}
+
+	private static void TightenTokenStorePermissions()
+	{
+		try
+		{
+			var dir = YouTubeSettingsRuntime.TokenStoreDirectory;
+			if (!Directory.Exists(dir))
+				return;
+			AppSettingsStore.RestrictOwnerOnly(dir, directory: true);
+			foreach (var file in Directory.GetFiles(dir))
+				AppSettingsStore.RestrictOwnerOnly(file);
+		}
+		catch
+		{
+			// ignored
+		}
 	}
 
 	private static YouTubeService CreateService(UserCredential credential) =>

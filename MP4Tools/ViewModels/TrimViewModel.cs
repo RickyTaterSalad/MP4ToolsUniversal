@@ -178,7 +178,16 @@ public partial class TrimViewModel : MP4ViewModelBase
 	public bool CanTrim
 	{
 		get => _canTrim;
-		set => SetProperty(ref _canTrim, value);
+		set
+		{
+			if (!Dispatcher.UIThread.CheckAccess())
+			{
+				Dispatcher.UIThread.Post(() => CanTrim = value);
+				return;
+			}
+
+			SetProperty(ref _canTrim, value);
+		}
 	}
 
 	private string _outputFolder = string.Empty;
@@ -738,7 +747,19 @@ public partial class TrimViewModel : MP4ViewModelBase
 	{
 		if (range == null)
 			return;
-		_ = GetOrLoadRangeHoverPreviewsAsync(range, CancellationToken.None);
+		_ = PrefetchRangeHoverPreviewCoreAsync(range);
+	}
+
+	private async Task PrefetchRangeHoverPreviewCoreAsync(StartStopRange range)
+	{
+		try
+		{
+			await GetOrLoadRangeHoverPreviewsAsync(range, CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception ex)
+		{
+			Logger.Log($"Hover preview failed: {ex.Message}");
+		}
 	}
 
 	private void ResolveRangePreviewTimes(
@@ -793,17 +814,25 @@ public partial class TrimViewModel : MP4ViewModelBase
 
 	private async Task TrimAndCombineAsync(bool combine = true)
 	{
+		if (!CanTrim || CanStop)
+			return;
+
+		CanTrim = false;
 
 		if (!Directory.Exists(OutputFolder))
 		{
 			Directory.CreateDirectory(OutputFolder);
 		}
 		var logOutputPath = Path.Combine(OutputFolder, "log.txt");
-		var logged_ffmpeg_output = new List<string>();
+		var logged_ffmpeg_output = new System.Collections.Concurrent.ConcurrentQueue<string>();
 		EventHandler<string> handler = (s, msg) =>
 		{
-			if (!string.IsNullOrWhiteSpace(msg))
-				logged_ffmpeg_output.Add(msg);
+			if (string.IsNullOrWhiteSpace(msg))
+				return;
+			logged_ffmpeg_output.Enqueue(msg);
+			while (logged_ffmpeg_output.Count > 4000 && logged_ffmpeg_output.TryDequeue(out _))
+			{
+			}
 		};
 		Logger.LogMessageReceived += handler;
 		var ct = BeginFfmpegOperation();
@@ -827,11 +856,11 @@ public partial class TrimViewModel : MP4ViewModelBase
 		{
 			try
 			{
-				if (logged_ffmpeg_output.Count > 0 && !string.IsNullOrWhiteSpace(logOutputPath) && Path.GetDirectoryName(logOutputPath) != null && Directory.Exists(Path.GetDirectoryName(logOutputPath)))
+				if (!logged_ffmpeg_output.IsEmpty && !string.IsNullOrWhiteSpace(logOutputPath) && Path.GetDirectoryName(logOutputPath) != null && Directory.Exists(Path.GetDirectoryName(logOutputPath)))
 				{
 					try
 					{
-						File.WriteAllLines(logOutputPath, logged_ffmpeg_output);
+						File.WriteAllLines(logOutputPath, logged_ffmpeg_output.ToArray());
 					}
 					catch (Exception ex)
 					{
@@ -905,7 +934,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 				{
 					if (File.Exists(outputPaths[0]))
 					{
-						File.Copy(outputPaths[0], finalCombinedPath, overwrite: true);
+						if (File.Exists(finalCombinedPath))
+							throw new IOException($"Trim output already exists: {finalCombinedPath}");
+						File.Copy(outputPaths[0], finalCombinedPath, overwrite: false);
 						Logger.Log("Final Output:");
 						Logger.Log(finalCombinedPath);
 					}
@@ -928,10 +959,7 @@ public partial class TrimViewModel : MP4ViewModelBase
 					var fileList = TempPathHelper.GetTempFileName();
 					try
 					{
-						static string EscapeConcatDemuxerPath(string p) =>
-							(p ?? string.Empty).Replace("'", "'\\''");
-
-						File.WriteAllLines(fileList, outputPaths.Select(x => $"file '{EscapeConcatDemuxerPath(x)}'"));
+						File.WriteAllLines(fileList, outputPaths.Select(x => $"file '{ConcatPath.EscapeDemuxerPath(x)}'"));
 						var concatOpts = new List<FfmpegOption?>
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
@@ -1002,11 +1030,11 @@ public partial class TrimViewModel : MP4ViewModelBase
 					if (tempTsFiles.Count > 1)
 					{
 						ReportTrimStep("Concatenating MPEG-TS segments…");
-						var concatInput = string.Join("|", tempTsFiles);
+						var concatInput = ConcatPath.JoinConcatProtocol(tempTsFiles.ToArray());
 						await RunAndLogFFMpegAsync(FfmpegCommandLine.Build(
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 							FfmpegCommandLine.DefaultInputThreadQueue(),
-							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"concat:{concatInput}")),
+							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(concatInput)),
 							FfmpegOption.Pair(FfmpegArguments.SelectCodec, FfmpegArguments.StreamCopy),
 							FfmpegOption.Positional(FfmpegCommandLine.Quoted(finalCombinedPath))), ct).ConfigureAwait(false);
 					}
@@ -1154,6 +1182,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 				return string.Empty;
 			}
 
+			if (File.Exists(trimOutputPath))
+				FileUtils.TryDeleteFile(trimOutputPath);
+
 			if (!File.Exists(trimOutputPath))
 			{
 				string endString = null;
@@ -1260,19 +1291,22 @@ public partial class TrimViewModel : MP4ViewModelBase
 					return string.Empty;
 				}
 			}
-			else if (File.Exists(trimOutputPath))
+			if (!File.Exists(trimOutputPath) || new FileInfo(trimOutputPath).Length <= 0)
 			{
-				Logger.Log($"Output Already Exists: {trimOutputPath}");
-				Logger.Log("Stopping....");
+				Logger.Log($"Trim failed: expected output was not created: {trimOutputPath}");
+				return string.Empty;
 			}
 		}
 		catch (OperationCanceledException)
 		{
+			FileUtils.TryDeleteFile(trimOutputPath);
 			throw;
 		}
 		catch (Exception e)
 		{
 			Logger.Log($"Error trimming range {range.StartRange} - {range.EndRange}: {e.Message}");
+			FileUtils.TryDeleteFile(trimOutputPath);
+			return string.Empty;
 		}
 
 		return trimOutputPath;
@@ -1301,9 +1335,17 @@ public partial class TrimViewModel : MP4ViewModelBase
 	private void RefreshTrimAvailability()
 	{
 		var hasProcessable = TrimRanges.Any(IsProcessableTrimRange);
-		CanTrim = hasProcessable;
-		CanClear = hasProcessable
-			|| (!string.IsNullOrWhiteSpace(InputPath) && File.Exists(InputPath));
+		void Apply()
+		{
+			CanTrim = hasProcessable;
+			CanClear = hasProcessable
+				|| (!string.IsNullOrWhiteSpace(InputPath) && File.Exists(InputPath));
+		}
+
+		if (Dispatcher.UIThread.CheckAccess())
+			Apply();
+		else
+			Dispatcher.UIThread.Post(Apply);
 	}
 
 	private static string ResolveRangeInputPath(StartStopRange range)
@@ -1328,7 +1370,10 @@ public partial class TrimViewModel : MP4ViewModelBase
 			var endLabel = startStopRange.HasEndBound
 				? startStopRange.EndRange?.ToString() ?? "end"
 				: "end";
-			var outFileName = $"{fileName}_{startStopRange.StartRange}-{endLabel}{ext}".Replace(":", "_");
+			var labelPart = string.IsNullOrWhiteSpace(startStopRange.Label)
+				? ""
+				: "_" + FileUtils.SanitizeFileStem(startStopRange.Label);
+			var outFileName = $"{fileName}_{startStopRange.StartRange}-{endLabel}{labelPart}{ext}".Replace(":", "_");
 			return Path.Combine(outputFolder, outFileName);
 		}
 		catch
@@ -1438,10 +1483,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 				.ConfigureAwait(false);
 
 			// FFprobe -sexagesimal matches Combine (TimeRange.FromString); TimeSpan.TryParse fails on H:MM:SS.xxx.
-			var tr = string.IsNullOrWhiteSpace(durationStr) ? null : TimeRange.FromString(durationStr.Trim());
-			if (tr == null || tr.TotalSeconds <= 0)
+			if (!TimeRange.TryParseMediaSeconds(durationStr, out var durationSeconds))
 				return;
-			var parsedSeconds = Math.Max(0d, tr.TotalSeconds - 1); // same 1s margin as before
+			var parsedSeconds = Math.Max(0d, durationSeconds - 1); // same 1s margin as before
 			var parsedDuration = TimeSpan.FromSeconds(Math.Floor(parsedSeconds));
 
 			await Dispatcher.UIThread.InvokeAsync(() =>

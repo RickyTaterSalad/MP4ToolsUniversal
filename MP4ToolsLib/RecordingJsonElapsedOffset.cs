@@ -257,20 +257,12 @@ public static class RecordingJsonElapsedOffset
 	private static async Task<string> ReadSourceAsync(string sourcePathOrUrl, CancellationToken ct, Action<string> log)
 	{
 		if (Uri.TryCreate(sourcePathOrUrl, UriKind.Absolute, out var uri)
-			&& (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+			&& uri.Scheme == Uri.UriSchemeHttps)
 		{
-			log?.Invoke($"Fetching recording JSON from URL: {uri}");
+			log?.Invoke($"Fetching recording JSON from {uri.Host}");
 			try
 			{
-				using var client = new HttpClient();
-				using var response = await client.GetAsync(uri, ct).ConfigureAwait(false);
-				if (!response.IsSuccessStatusCode)
-				{
-					throw new HttpRequestException(
-						$"HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
-				}
-
-				var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+				var body = await SharedHttp.ReadHttpsTextAsync(uri, ct).ConfigureAwait(false);
 				log?.Invoke($"Fetched recording JSON ({body.Length} chars).");
 				return body;
 			}

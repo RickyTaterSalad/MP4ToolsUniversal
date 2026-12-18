@@ -36,7 +36,7 @@ public static class ModifiedRecordingUploader
 			return false;
 
 		if (Uri.TryCreate(value, UriKind.Absolute, out var uri)
-			&& (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+			&& (uri.Scheme == Uri.UriSchemeHttps))
 		{
 			var segments = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
 			// Prefer share/{token}; otherwise last segment (matches server doc helper).
@@ -93,7 +93,7 @@ public static class ModifiedRecordingUploader
 		var baseUri = NormalizeBaseUri(serverBaseUrl);
 		log?.Invoke($"Uploading modified recording JSON to {baseUri}api/revisions …");
 
-		using var http = new HttpClient { BaseAddress = baseUri };
+		using var http = new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromMinutes(2) };
 		using var request = new HttpRequestMessage(HttpMethod.Post, "api/revisions");
 		request.Headers.TryAddWithoutValidation("X-Share-Token", token);
 		request.Headers.Accept.ParseAdd("application/json");
@@ -134,7 +134,7 @@ public static class ModifiedRecordingUploader
 			return false;
 
 		if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
-			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+			|| (uri.Scheme != Uri.UriSchemeHttps))
 		{
 			return false;
 		}
@@ -167,7 +167,7 @@ public static class ModifiedRecordingUploader
 			return false;
 
 		if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
-			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+			|| (uri.Scheme != Uri.UriSchemeHttps))
 		{
 			return false;
 		}
@@ -190,7 +190,7 @@ public static class ModifiedRecordingUploader
 	{
 		var trimmed = serverBaseUrl.Trim().TrimEnd('/');
 		if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
-			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+			|| (uri.Scheme != Uri.UriSchemeHttps))
 		{
 			throw new ArgumentException($"Invalid server base URL: {serverBaseUrl}", nameof(serverBaseUrl));
 		}

@@ -52,7 +52,7 @@ public partial class OptionsViewModel : ViewModelBase
 			if (double.IsNaN(lrfInterval) || double.IsInfinity(lrfInterval) || lrfInterval <= 0)
 				lrfInterval = 3;
 			LrfInningSampleIntervalSeconds = Math.Clamp(lrfInterval, 0.5, 30);
-			SaveInningDetectionArtifacts = loaded.SaveInningDetectionArtifacts ?? true;
+			SaveInningDetectionArtifacts = loaded.SaveInningDetectionArtifacts ?? false;
 			var ytPath = loaded.YouTubeClientSecretsPath?.Trim() ?? "";
 			YouTubeClientSecretsPath = string.IsNullOrWhiteSpace(ytPath)
 				? YouTubeSettingsRuntime.DefaultClientSecretsPath
@@ -169,10 +169,14 @@ public partial class OptionsViewModel : ViewModelBase
 	partial void OnSaveInningDetectionArtifactsChanged(bool value) => PersistNow();
 	partial void OnYouTubeClientSecretsPathChanged(string value) => SchedulePersist();
 
+	public void FlushPendingSettings()
+	{
+		PersistNow();
+	}
+
 	private void PersistNow()
 	{
 		_persistCts?.Cancel();
-		_persistCts?.Dispose();
 		_persistCts = null;
 		PersistSettings();
 	}
@@ -183,7 +187,6 @@ public partial class OptionsViewModel : ViewModelBase
 			return;
 
 		_persistCts?.Cancel();
-		_persistCts?.Dispose();
 		var cts = new CancellationTokenSource();
 		_persistCts = cts;
 		try
@@ -195,6 +198,16 @@ public partial class OptionsViewModel : ViewModelBase
 		{
 			// superseded by a newer change
 		}
+		catch (Exception ex)
+		{
+			MP4Tools.Logger.Log($"Settings save failed: {ex.Message}");
+		}
+		finally
+		{
+			if (ReferenceEquals(_persistCts, cts))
+				_persistCts = null;
+			cts.Dispose();
+		}
 	}
 
 	private void PersistSettings()
@@ -205,11 +218,11 @@ public partial class OptionsViewModel : ViewModelBase
 		try
 		{
 			var trimmed = TempDirectory?.Trim() ?? "";
-			if (!string.IsNullOrEmpty(trimmed))
+			if (!string.IsNullOrEmpty(trimmed) && Path.IsPathRooted(trimmed))
 				Directory.CreateDirectory(trimmed);
 
 			var outTrimmed = DefaultOutputDirectory?.Trim() ?? "";
-			if (!string.IsNullOrEmpty(outTrimmed))
+			if (!string.IsNullOrEmpty(outTrimmed) && Path.IsPathRooted(outTrimmed))
 				Directory.CreateDirectory(outTrimmed);
 
 			var lrfInterval = LrfInningSampleIntervalSeconds;

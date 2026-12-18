@@ -117,7 +117,7 @@ public static class BoxScoreUploader
 		var relativePath = $"api/recordings/{Uri.EscapeDataString(id)}/boxscore";
 		log?.Invoke($"Uploading box score to {baseUri}{relativePath} …");
 
-		using var http = new HttpClient { BaseAddress = baseUri };
+		using var http = new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromMinutes(2) };
 		var result = await PostBoxScoreAsync(http, relativePath, image, apiKey, ct).ConfigureAwait(false);
 		if (result != null)
 		{
@@ -223,18 +223,10 @@ public static class BoxScoreUploader
 		Action<string> log)
 	{
 		if (Uri.TryCreate(sourcePathOrUrl, UriKind.Absolute, out var uri)
-			&& (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+			&& uri.Scheme == Uri.UriSchemeHttps)
 		{
-			log?.Invoke($"Fetching recording JSON from URL: {uri}");
-			using var client = new HttpClient();
-			using var response = await client.GetAsync(uri, ct).ConfigureAwait(false);
-			if (!response.IsSuccessStatusCode)
-			{
-				throw new HttpRequestException(
-					$"HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
-			}
-
-			return await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+			log?.Invoke($"Fetching recording JSON from {uri.Host}");
+			return await SharedHttp.ReadHttpsTextAsync(uri, ct).ConfigureAwait(false);
 		}
 
 		if (!File.Exists(sourcePathOrUrl))
@@ -247,7 +239,7 @@ public static class BoxScoreUploader
 	{
 		var trimmed = serverBaseUrl.Trim().TrimEnd('/');
 		if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
-			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+			|| uri.Scheme != Uri.UriSchemeHttps)
 		{
 			throw new ArgumentException($"Invalid server base URL: {serverBaseUrl}", nameof(serverBaseUrl));
 		}

@@ -7,7 +7,11 @@ namespace MP4Tools.Services;
 
 public static class YouTubeSettingsRuntime
 {
-	public const string DefaultClientSecretsPath = "/home/server/client_secrets/MP4Tools.json";
+	public static string DefaultClientSecretsPath =>
+		Path.Combine(
+			Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+			"MP4Tools",
+			"youtube-client-secrets.json");
 
 	public static string ClientSecretsPath { get; private set; } = DefaultClientSecretsPath;
 

@@ -1,9 +1,12 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using MP4Tools.ViewModels;
 using System.Collections.Generic;
+
+using MP4Tools;
 
 namespace MP4Tools.Views;
 
@@ -29,6 +32,8 @@ public partial class AudioEncodeView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || DataContext is not AudioEncodeViewModel vm)
 			return;
 
@@ -40,6 +45,11 @@ public partial class AudioEncodeView : UserControl
 				e.Handled = true;
 				return;
 			}
+		}
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
 		}
 	}
 

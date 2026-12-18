@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -125,6 +126,8 @@ namespace MP4ToolsLib
                 throw new FileNotFoundException("Reference video not found.", referenceVideoPath);
             if (string.IsNullOrWhiteSpace(outputPath))
                 throw new ArgumentException("Output path is required.", nameof(outputPath));
+            if (FileUtils.PathsEqual(referenceVideoPath, outputPath))
+                throw new InvalidOperationException("Output path must be different from the reference video.");
             if (durationSeconds < 1)
                 throw new ArgumentOutOfRangeException(nameof(durationSeconds));
 
@@ -324,20 +327,24 @@ namespace MP4ToolsLib
             return vf;
         }
 
-        private static string NormalizeLavfiColor(string color)
+        private static string NormalizeLavfiColor(string color) =>
+            NormalizeColor(color, "0x1E1E1E");
+
+        private static string NormalizeDrawtextColor(string color) =>
+            NormalizeColor(color, "white");
+
+        private static string NormalizeColor(string color, string fallback)
         {
-            var c = (color ?? "0x1E1E1E").Trim();
+            var c = (color ?? fallback).Trim();
             if (c.StartsWith("#", StringComparison.Ordinal))
                 c = "0x" + c[1..];
-            return c;
-        }
-
-        private static string NormalizeDrawtextColor(string color)
-        {
-            var c = (color ?? "white").Trim();
-            if (c.StartsWith("#", StringComparison.Ordinal))
-                return "0x" + c[1..];
-            return c;
+            if (c.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                && c.Length is 8 or 10
+                && c[2..].All(Uri.IsHexDigit))
+                return c;
+            if (c.Length is > 0 and <= 32 && c.All(char.IsLetter))
+                return c;
+            return fallback;
         }
 
         public static async Task PrependIntroAsync(
@@ -365,6 +372,8 @@ namespace MP4ToolsLib
             void Step(string message) => operationStep?.Invoke(message);
             if (!File.Exists(inputPath))
                 throw new FileNotFoundException(inputPath);
+            if (FileUtils.PathsEqual(inputPath, outputPath))
+                throw new InvalidOperationException("Output path must be different from the source video.");
 
             string introTs = Path.Combine(TempPathHelper.GetTempPath(), $"intro_{Guid.NewGuid():N}.ts");
             string inputTs = Path.Combine(TempPathHelper.GetTempPath(), $"input_{Guid.NewGuid():N}.ts");
@@ -556,9 +565,6 @@ namespace MP4ToolsLib
                         ct)
                     .ConfigureAwait(false);
 
-                if (deleteSourceAfterRemux)
-                    TryDeleteSourceAfterTempsReady(inputPath, outputPath, introTs, inputTs, log, Step);
-
                 log("Concatenating...");
                 Step("Joining intro and main clip…");
                 var introAudioInTs = useTrimSegmentAudioCodec && MpegTsConcatAudio.ShouldTranscodeAudioMp4ToTs(introAudioEnc)
@@ -577,7 +583,7 @@ namespace MP4ToolsLib
                     FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                     FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
                     FfmpegCommandLine.DefaultInputThreadQueue(),
-                    FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"concat:{introTs}|{inputTs}")),
+                    FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(ConcatPath.JoinConcatProtocol(introTs, inputTs))),
                     FfmpegOption.Pair(FfmpegArguments.SelectCodec, FfmpegArguments.StreamCopy),
                     aacBsfOpt,
                 };
@@ -597,6 +603,12 @@ namespace MP4ToolsLib
                         concatDurationSeconds,
                         ct)
                     .ConfigureAwait(false);
+
+                if (!File.Exists(outputPath) || new FileInfo(outputPath).Length == 0)
+                    throw new InvalidOperationException("Intro rewrite output was not created.");
+
+                if (deleteSourceAfterRemux)
+                    TryDeleteSourceAfterTempsReady(inputPath, outputPath, introTs, inputTs, log, Step);
 
                 log("Done.");
             }
@@ -709,8 +721,7 @@ namespace MP4ToolsLib
             text = text.Trim();
             if (text.Contains(':'))
             {
-                var range = TimeRange.FromString(text);
-                return range?.TotalSeconds ?? 0;
+                return TimeRange.TryParseMediaSeconds(text, out var parsed) ? parsed : 0;
             }
 
             return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
@@ -725,8 +736,7 @@ namespace MP4ToolsLib
             var cleaned = timestamp.Trim().Trim('"');
             if (cleaned.Contains(':'))
             {
-                var range = TimeRange.FromString(cleaned);
-                return range?.TotalSeconds ?? 0;
+                return TimeRange.TryParseMediaSeconds(cleaned, out var parsed) ? parsed : 0;
             }
 
             return double.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
@@ -786,8 +796,7 @@ namespace MP4ToolsLib
                 log("Source deleted.");
         }
 
-        private static string EscapeDrawtext(string s) =>
-            (s ?? string.Empty).Replace("\\", "\\\\").Replace(":", "\\:").Replace("'", "\\'");
+        private static string EscapeDrawtext(string s) => DrawTextUtils.EscapeDrawTextValue(s);
 
         private static void SafeDelete(string path)
         {

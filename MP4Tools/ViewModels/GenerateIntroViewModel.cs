@@ -263,6 +263,7 @@ public partial class GenerateIntroViewModel : MP4ViewModelBase
 			&& !string.IsNullOrWhiteSpace(InputPath)
 			&& File.Exists(InputPath)
 			&& !string.IsNullOrWhiteSpace(OutputPath)
+			&& !FileUtils.PathsEqual(InputPath, OutputPath)
 			&& IntroDurationSeconds >= 1
 			&& HasIntroContent
 			&& !CanStop;
@@ -336,15 +337,24 @@ public partial class GenerateIntroViewModel : MP4ViewModelBase
 				log: _ => { },
 				ct: ct).ConfigureAwait(false);
 
+			ct.ThrowIfCancellationRequested();
 			var bitmap = new Bitmap(path);
+			await Dispatcher.UIThread.InvokeAsync(() =>
+			{
+				if (ct.IsCancellationRequested)
+				{
+					bitmap.Dispose();
+					return;
+				}
 
-			var previous = PreviewImage;
-			PreviewImage = bitmap;
-			HasPreviewImage = true;
-			PreviewStatus = string.IsNullOrWhiteSpace(InputPath) || !File.Exists(InputPath)
-				? "Preview (default 1920×1080 — set a reference for exact sizing)"
-				: "Preview";
-			previous?.Dispose();
+				var previous = PreviewImage;
+				PreviewImage = bitmap;
+				HasPreviewImage = true;
+				PreviewStatus = string.IsNullOrWhiteSpace(InputPath) || !File.Exists(InputPath)
+					? "Preview (default 1920×1080 — set a reference for exact sizing)"
+					: "Preview";
+				previous?.Dispose();
+			});
 		}
 		finally
 		{

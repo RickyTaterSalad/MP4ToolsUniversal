@@ -10,6 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using MP4Tools;
+
 namespace MP4Tools.Views;
 
 public partial class WizardView : UserControl
@@ -469,6 +471,8 @@ public partial class WizardView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || DataContext is not WizardViewModel wizard)
 			return;
 
@@ -480,6 +484,11 @@ public partial class WizardView : UserControl
 				e.Handled = true;
 				break;
 			}
+		}
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
 		}
 	}
 

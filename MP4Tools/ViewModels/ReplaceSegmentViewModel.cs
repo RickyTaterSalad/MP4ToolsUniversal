@@ -139,6 +139,7 @@ public partial class ReplaceSegmentViewModel : MP4ViewModelBase
 		CanApply = !string.IsNullOrWhiteSpace(InputPath)
 			&& File.Exists(InputPath)
 			&& !string.IsNullOrWhiteSpace(OutputPath)
+			&& !FileUtils.PathsEqual(InputPath, OutputPath)
 			&& Segments.Count > 0
 			&& Segments.All(s => s.IsValid)
 			&& Segments.Where(s => s.ReplaceWithText).All(s => s.HasReplacement)
@@ -201,11 +202,10 @@ public partial class ReplaceSegmentViewModel : MP4ViewModelBase
 
 		var durationStr = await FFMpegUtils.Instance.GetFileDurationAsync(InputPath, default, Logger.Log)
 			.ConfigureAwait(false);
-		var tr = string.IsNullOrWhiteSpace(durationStr) ? null : TimeRange.FromString(durationStr.Trim());
-		if (tr == null || tr.TotalSeconds <= 0)
+		if (!TimeRange.TryParseMediaSeconds(durationStr, out var durationSeconds))
 			return;
 
-		var parsedSeconds = Math.Max(0d, tr.TotalSeconds - 1);
+		var parsedSeconds = Math.Max(0d, durationSeconds - 1);
 		_inputDuration = TimeSpan.FromSeconds(Math.Floor(parsedSeconds));
 		DurationDisplay = $"{(int)_inputDuration.TotalHours:00}:{_inputDuration.Minutes:00}:{_inputDuration.Seconds:00}";
 

@@ -97,6 +97,8 @@ public static class YoloModelStore
 	/// Returns a usable COCO person model path. Checks explicit path, app base Models/, then local cache;
 	/// downloads into the local cache when missing.
 	/// </summary>
+	private static readonly SemaphoreSlim DownloadLock = new(1, 1);
+
 	public static async Task<string> EnsureModelAsync(
 		string preferredPath = null,
 		CancellationToken ct = default,
@@ -116,30 +118,86 @@ public static class YoloModelStore
 		if (!string.IsNullOrWhiteSpace(destDir) && !Directory.Exists(destDir))
 			Directory.CreateDirectory(destDir);
 
-		log?.Invoke($"Downloading YOLO model ({PersonModelFileName})…");
-		using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-		using var response = await http.GetAsync(DefaultDownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct)
-			.ConfigureAwait(false);
-		response.EnsureSuccessStatusCode();
-
-		var tmp = dest + ".partial";
-		await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+		await DownloadLock.WaitAsync(ct).ConfigureAwait(false);
+		try
 		{
-			await response.Content.CopyToAsync(fs, ct).ConfigureAwait(false);
+			if (IsUsableModel(dest))
+				return dest;
+
+			log?.Invoke($"Downloading YOLO model ({PersonModelFileName})…");
+			using var response = await SharedHttp.Client.GetAsync(DefaultDownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+				.ConfigureAwait(false);
+			response.EnsureSuccessStatusCode();
+
+			var tmp = dest + "." + Guid.NewGuid().ToString("N") + ".partial";
+			await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+			{
+				await response.Content.CopyToAsync(fs, ct).ConfigureAwait(false);
+			}
+
+			if (!LooksLikeOnnx(tmp))
+			{
+				FileUtils.TryDeleteFile(tmp);
+				throw new InvalidOperationException("Downloaded YOLO model is not a usable ONNX file.");
+			}
+
+			var hash = ComputeSha256(tmp);
+			File.Move(tmp, dest, overwrite: true);
+			File.WriteAllText(dest + ".sha256", hash);
+			log?.Invoke($"YOLO model ready: {dest}");
+			return dest;
 		}
-
-		if (File.Exists(dest))
-			File.Delete(dest);
-		File.Move(tmp, dest);
-
-		log?.Invoke($"YOLO model ready: {dest}");
-		return dest;
+		finally
+		{
+			DownloadLock.Release();
+		}
 	}
 
-	private static bool IsUsableModel(string path) =>
-		!string.IsNullOrWhiteSpace(path)
-		&& File.Exists(path)
-		&& new FileInfo(path).Length > 1_000_000;
+	private static bool IsUsableModel(string path)
+	{
+		if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || new FileInfo(path).Length <= 1_000_000)
+			return false;
+		if (!LooksLikeOnnx(path))
+			return false;
+
+		var sidecar = path + ".sha256";
+		if (!File.Exists(sidecar))
+			return true;
+
+		try
+		{
+			var expected = File.ReadAllText(sidecar).Trim();
+			return string.Equals(expected, ComputeSha256(path), StringComparison.OrdinalIgnoreCase);
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static bool LooksLikeOnnx(string path)
+	{
+		try
+		{
+			using var fs = File.OpenRead(path);
+			if (fs.Length < 16)
+				return false;
+			var first = fs.ReadByte();
+			// ONNX is protobuf. Reject HTML/error pages and empty downloads.
+			return first is >= 0 and not ((byte)'<') and not ((byte)'{');
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private static string ComputeSha256(string path)
+	{
+		using var fs = File.OpenRead(path);
+		var hash = System.Security.Cryptography.SHA256.HashData(fs);
+		return Convert.ToHexString(hash);
+	}
 
 	private static IEnumerable<string> EnumerateCandidates(string preferredPath, string fileName)
 	{

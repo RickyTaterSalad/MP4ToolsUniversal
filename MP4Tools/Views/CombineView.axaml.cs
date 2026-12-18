@@ -12,6 +12,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using MP4Tools;
+
 namespace MP4Tools.Views;
 
 public partial class CombineView : UserControl
@@ -473,6 +475,8 @@ public partial class CombineView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || DataContext is not CombineViewModel vm)
 			return;
 
@@ -484,6 +488,11 @@ public partial class CombineView : UserControl
 				e.Handled = true;
 				break;
 			}
+		}
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
 		}
 	}
 

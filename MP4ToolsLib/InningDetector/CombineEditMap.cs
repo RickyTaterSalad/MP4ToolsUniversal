@@ -189,6 +189,8 @@ public static class CombineEditMapIO
 			?? throw new InvalidOperationException("Combine edit map was empty or invalid.");
 		if (string.IsNullOrWhiteSpace(map.CombineMapPath))
 			map.CombineMapPath = path;
+		if (map.Clips == null || map.Clips.Count == 0 || map.Clips.Any(c => c == null || c.SourceDurationSeconds <= 0))
+			throw new InvalidOperationException("Combine edit map is missing a positive duration for every clip.");
 		return map;
 	}
 

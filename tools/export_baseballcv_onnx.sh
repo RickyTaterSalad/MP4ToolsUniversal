@@ -17,7 +17,7 @@ if [[ ! -f "$DEST_DIR/$ONNX_NAME" ]]; then
   python3 -m venv .venv
   # shellcheck disable=SC1091
   source .venv/bin/activate
-  pip install -q ultralytics onnx onnxslim
+  pip install -q "ultralytics==8.3.203" "onnx==1.17.0" "onnxslim==0.1.48"
   python - <<'PY'
 from ultralytics import YOLO
 m = YOLO("pitcher_hitter_catcher.pt")

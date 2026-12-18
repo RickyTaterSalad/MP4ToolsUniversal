@@ -79,7 +79,7 @@ public sealed class AppUserSettings
 	/// <summary>
 	/// When true (default), inning detection keeps a named debug package (frames, maps, options,
 	/// events, and <c>CURSOR_REFINE.md</c>) under the temp folder for Cursor/model refinement.
-	/// Null in older settings files means enabled.
+	/// Null in older settings files means disabled.
 	/// </summary>
 	public bool? SaveInningDetectionArtifacts { get; set; }
 
@@ -93,6 +93,12 @@ public sealed class AppUserSettings
 	/// Authorized YouTube channel slots (one OAuth consent / token set per entry — Option A).
 	/// </summary>
 	public List<YouTubeAccountSettings> YouTubeAccounts { get; set; } = new();
+
+	/// <summary>YouTube privacy for Combine uploads: private, unlisted, or public. Default private.</summary>
+	public string YouTubePrivacyStatus { get; set; } = "private";
+
+	/// <summary>YouTube self-declared made-for-kids flag. Default false.</summary>
+	public bool YouTubeMadeForKids { get; set; }
 }
 
 public static class AppSettingsStore
@@ -119,9 +125,24 @@ public static class AppSettingsStore
 					return loaded;
 			}
 		}
-		catch
+		catch (Exception ex)
 		{
-			// ignored — fall back to defaults
+			try
+			{
+				var path = SettingsFilePath;
+				if (File.Exists(path))
+				{
+					var corrupt = path + ".corrupt";
+					File.Copy(path, corrupt, overwrite: true);
+					RestrictOwnerOnly(corrupt);
+				}
+			}
+			catch
+			{
+				// ignored
+			}
+
+			System.Diagnostics.Debug.WriteLine($"Settings load failed: {ex.Message}");
 		}
 
 		return new AppUserSettings();
@@ -131,7 +152,28 @@ public static class AppSettingsStore
 	{
 		var settings = LoadFromDisk();
 		Apply(settings);
+		TightenExistingConfigPermissions();
 		return settings;
+	}
+
+	private static void TightenExistingConfigPermissions()
+	{
+		try
+		{
+			if (File.Exists(SettingsFilePath))
+				RestrictOwnerOnly(SettingsFilePath);
+			var tokenDir = YouTubeSettingsRuntime.TokenStoreDirectory;
+			if (Directory.Exists(tokenDir))
+			{
+				RestrictOwnerOnly(tokenDir, directory: true);
+				foreach (var file in Directory.GetFiles(tokenDir))
+					RestrictOwnerOnly(file);
+			}
+		}
+		catch
+		{
+			// ignored
+		}
 	}
 
 	public static void Apply(AppUserSettings settings)
@@ -147,8 +189,34 @@ public static class AppSettingsStore
 	{
 		var dir = Path.GetDirectoryName(SettingsFilePath);
 		if (!string.IsNullOrEmpty(dir))
+		{
 			Directory.CreateDirectory(dir);
-		File.WriteAllText(SettingsFilePath, JsonSerializer.Serialize(settings ?? new AppUserSettings(), JsonOptions));
+			RestrictOwnerOnly(dir, directory: true);
+		}
+
+		var json = JsonSerializer.Serialize(settings ?? new AppUserSettings(), JsonOptions);
+		var tmp = SettingsFilePath + ".tmp";
+		File.WriteAllText(tmp, json);
+		RestrictOwnerOnly(tmp);
+		File.Move(tmp, SettingsFilePath, overwrite: true);
+		RestrictOwnerOnly(SettingsFilePath);
+	}
+
+	internal static void RestrictOwnerOnly(string path, bool directory = false)
+	{
+		if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
+			return;
+		try
+		{
+			var mode = directory
+				? UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+				: UnixFileMode.UserRead | UnixFileMode.UserWrite;
+			File.SetUnixFileMode(path, mode);
+		}
+		catch
+		{
+			// Best effort on filesystems that do not support Unix modes.
+		}
 	}
 
 	public static void SaveAndApply(AppUserSettings settings)

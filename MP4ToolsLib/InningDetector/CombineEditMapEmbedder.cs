@@ -82,19 +82,48 @@ public static class CombineEditMapEmbedder
 			var backup = map.OutputVideoPath + ".mp4tools_premeta.bak";
 			FileUtils.TryDeleteFile(backup);
 			File.Move(map.OutputVideoPath, backup);
-			File.Move(tmp, map.OutputVideoPath);
+			try
+			{
+				File.Move(tmp, map.OutputVideoPath);
+			}
+			catch
+			{
+				if (!File.Exists(map.OutputVideoPath) && File.Exists(backup))
+					File.Move(backup, map.OutputVideoPath);
+				throw;
+			}
+
 			FileUtils.TryDeleteFile(backup);
 			log?.Invoke("Embedded combine edit-map metadata into MP4.");
 		}
 		catch (OperationCanceledException)
 		{
 			FileUtils.TryDeleteFile(tmp);
+			RestoreEmbedBackup(map.OutputVideoPath);
 			throw;
 		}
 		catch (Exception ex)
 		{
 			FileUtils.TryDeleteFile(tmp);
+			RestoreEmbedBackup(map.OutputVideoPath);
 			log?.Invoke($"MP4 metadata embed skipped ({ex.Message}); sidecar remains authoritative.");
+		}
+	}
+
+	private static void RestoreEmbedBackup(string outputPath)
+	{
+		if (string.IsNullOrWhiteSpace(outputPath) || File.Exists(outputPath))
+			return;
+		var backup = outputPath + ".mp4tools_premeta.bak";
+		if (!File.Exists(backup))
+			return;
+		try
+		{
+			File.Move(backup, outputPath);
+		}
+		catch
+		{
+			// Leave the backup in place if restore fails.
 		}
 	}
 }

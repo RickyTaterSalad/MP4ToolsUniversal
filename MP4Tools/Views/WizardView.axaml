@@ -426,7 +426,13 @@
 							</DataTemplate>
 						</ComboBox.ItemTemplate>
 					</ComboBox>
-					<TextBlock Text="Add channels in Settings → YouTube. Each slot is one authorized channel."
+					<ComboBox ItemsSource="{Binding Combine.YouTubePrivacyOptions}"
+							  SelectedItem="{Binding Combine.YouTubePrivacyStatus}"
+							  HorizontalAlignment="Stretch"
+							  MinHeight="36"/>
+					<CheckBox Content="Made for kids"
+							  IsChecked="{Binding Combine.YouTubeMadeForKids}"/>
+					<TextBlock Text="Add channels in Settings → YouTube. Each slot is one authorized channel. Uploads default to private."
 							   Opacity="0.55"
 							   FontSize="11"
 							   TextWrapping="Wrap"/>

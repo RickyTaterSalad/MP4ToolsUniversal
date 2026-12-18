@@ -94,14 +94,15 @@ public static class OpenRouterIntroReader
 
 		log?.Invoke($"OpenRouter: reading intro with model {resolvedModel}…");
 
-		using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
 		using var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl);
 		request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
 		request.Headers.TryAddWithoutValidation("HTTP-Referer", "https://github.com/MP4Tools");
 		request.Headers.TryAddWithoutValidation("X-Title", "MP4Tools Rewrite Intro");
 		request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
-		using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
+		using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+		timeoutCts.CancelAfter(TimeSpan.FromMinutes(2));
+		using var response = await SharedHttp.Client.SendAsync(request, timeoutCts.Token).ConfigureAwait(false);
 		var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 		if (!response.IsSuccessStatusCode)
 		{

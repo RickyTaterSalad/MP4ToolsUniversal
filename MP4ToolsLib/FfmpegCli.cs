@@ -141,5 +141,44 @@ public static class FfmpegCommandLine
 	public static FfmpegOption DefaultInputThreadQueue() =>
 		FfmpegOption.Pair(string.Empty, string.Empty);
 
-	public static string Quoted(string value) => $"\"{value}\"";
+	public static string Quoted(string value)
+	{
+		if (value == null)
+			return "\"\"";
+
+		// ProcessStartInfo.Arguments: a quote is escaped as \", and backslashes
+		// immediately before a quote (including the closing quote) must be doubled.
+		var sb = new System.Text.StringBuilder(value.Length + 2);
+		sb.Append('"');
+		var backslashes = 0;
+		foreach (var ch in value)
+		{
+			if (ch == '\\')
+			{
+				backslashes++;
+				continue;
+			}
+
+			if (ch == '"')
+			{
+				sb.Append('\\', backslashes * 2 + 1);
+				sb.Append('"');
+				backslashes = 0;
+				continue;
+			}
+
+			if (backslashes > 0)
+			{
+				sb.Append('\\', backslashes);
+				backslashes = 0;
+			}
+
+			sb.Append(ch);
+		}
+
+		if (backslashes > 0)
+			sb.Append('\\', backslashes * 2);
+		sb.Append('"');
+		return sb.ToString();
+	}
 }

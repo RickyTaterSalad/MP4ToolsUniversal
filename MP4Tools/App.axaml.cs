@@ -41,6 +41,16 @@ public partial class App : Application
             {
                 try
                 {
+                    if (desktop.MainWindow.DataContext is MainWindowViewModel vm)
+                        vm.OptionsViewModel.FlushPendingSettings();
+                }
+                catch
+                {
+                    // ignored
+                }
+
+                try
+                {
                     FFMpegUtils.Instance.KillAllTrackedMediaProcesses();
                 }
                 catch

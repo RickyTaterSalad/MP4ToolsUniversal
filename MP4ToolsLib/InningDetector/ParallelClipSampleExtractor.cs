@@ -121,22 +121,30 @@ public static class ParallelClipSampleExtractor
 		progress01?.Invoke(1);
 
 		var samples = new List<HalfInningDetector.TimedSampleFrame>(sampleTimes.Count);
-		var localCursor = new int[segments.Count];
-		var clipFrameLists = new string[segments.Count][];
+		var clipFramesByIndex = new Dictionary<int, string>[segments.Count];
+		var clipSampleOrdinal = new int[segments.Count];
 		for (var i = 0; i < segments.Count; i++)
 		{
 			var clipDir = Path.Combine(outputFrameDir, $"clip_{segments[i].ClipIndex:00}");
-			clipFrameLists[i] = Directory.Exists(clipDir)
-				? Directory.GetFiles(clipDir, "*.jpg").OrderBy(f => f, StringComparer.Ordinal).ToArray()
-				: Array.Empty<string>();
+			var map = new Dictionary<int, string>();
+			if (Directory.Exists(clipDir))
+			{
+				foreach (var frame in Directory.GetFiles(clipDir, "*.jpg"))
+				{
+					var name = Path.GetFileNameWithoutExtension(frame);
+					if (int.TryParse(name, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var number) && number > 0)
+						map[number - 1] = frame;
+				}
+			}
+
+			clipFramesByIndex[i] = map;
 		}
 
 		foreach (var t in sampleTimes)
 		{
 			var segIndex = FindSegmentIndex(segments, t);
-			var localIndex = localCursor[segIndex]++;
-			var frames = clipFrameLists[segIndex];
-			if (localIndex >= frames.Length)
+			var localIndex = clipSampleOrdinal[segIndex]++;
+			if (!clipFramesByIndex[segIndex].TryGetValue(localIndex, out var framePath))
 			{
 				log?.Invoke(
 					$"Missing sample frame for game t={t:0.###}s " +
@@ -144,7 +152,7 @@ public static class ParallelClipSampleExtractor
 				continue;
 			}
 
-			samples.Add(new HalfInningDetector.TimedSampleFrame(frames[localIndex], t));
+			samples.Add(new HalfInningDetector.TimedSampleFrame(framePath, t));
 		}
 
 		if (samples.Count == 0)

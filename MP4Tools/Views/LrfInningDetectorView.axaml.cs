@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -7,6 +8,8 @@ using MP4ToolsLib;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+
+using MP4Tools;
 
 namespace MP4Tools.Views;
 
@@ -78,6 +81,8 @@ public partial class LrfInningDetectorView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (DataContext is not LrfInningDetectorViewModel vm)
 			return;
 
@@ -116,5 +121,10 @@ public partial class LrfInningDetectorView : UserControl
 		}
 
 		e.Handled = true;
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
+		}
 	}
 }

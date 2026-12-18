@@ -89,30 +89,35 @@ namespace MP4Tools.ViewModels
             GoToSourceLabel = CanGoToSource ? $"Back to {name}" : "Back to source";
         }
 
+        private readonly object _progressSkipLock = new();
+
         private bool ShouldSkipFfmpegProgress(string message)
         {
-            if (message.Contains("frame=") && message.Contains("fps="))
+            lock (_progressSkipLock)
             {
-                if (message == _lastFfmpegProgressLine)
+                if (message.Contains("frame=") && message.Contains("fps="))
                 {
-                    _ffmpegProgressSkipCount++;
-                    if (_ffmpegProgressSkipCount >= _ffmpegProgressSkipEvery)
+                    if (message == _lastFfmpegProgressLine)
                     {
-                        _ffmpegProgressSkipCount = 0;
+                        _ffmpegProgressSkipCount++;
+                        if (_ffmpegProgressSkipCount >= _ffmpegProgressSkipEvery)
+                        {
+                            _ffmpegProgressSkipCount = 0;
+                            return false;
+                        }
+
                         return true;
                     }
 
-                    return true;
+                    _lastFfmpegProgressLine = message;
+                    _ffmpegProgressSkipCount = 0;
+                    return false;
                 }
 
-                _lastFfmpegProgressLine = message;
+                _lastFfmpegProgressLine = "";
                 _ffmpegProgressSkipCount = 0;
                 return false;
             }
-
-            _lastFfmpegProgressLine = "";
-            _ffmpegProgressSkipCount = 0;
-            return false;
         }
 
         private void OnLogMessageReceived(object sender, string message)

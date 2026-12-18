@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -5,6 +6,8 @@ using Avalonia.Platform.Storage;
 using MP4Tools.ViewModels;
 using MP4ToolsLib;
 using System.Collections.Generic;
+
+using MP4Tools;
 
 namespace MP4Tools.Views;
 
@@ -119,6 +122,8 @@ public partial class TrimView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (!FileDropHelper.HasFilePayload(e.DataTransfer) || DataContext is not TrimViewModel vm)
 			return;
 
@@ -133,6 +138,11 @@ public partial class TrimView : UserControl
 				e.Handled = true;
 				break;
 			}
+		}
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
 		}
 	}
 

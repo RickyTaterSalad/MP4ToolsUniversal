@@ -337,7 +337,10 @@ public static class HalfInningDetector
 			var interval = Math.Max(0.25, options.SampleIntervalSeconds);
 			var samples = new List<TimedSampleFrame>(frames.Length);
 			for (var i = 0; i < frames.Length; i++)
-				samples.Add(new TimedSampleFrame(frames[i], i * interval));
+			{
+				var frameIndex = ParseFrameIndex(frames[i], i);
+				samples.Add(new TimedSampleFrame(frames[i], frameIndex * interval));
+			}
 
 			return await DetectFromSamplesAsync(
 					videoPath,
@@ -502,7 +505,13 @@ public static class HalfInningDetector
 		var interval = Math.Max(0.25, sampleIntervalSeconds);
 		var samples = new List<TimedSampleFrame>(frames.Length);
 		for (var i = 0; i < frames.Length; i++)
-			samples.Add(new TimedSampleFrame(frames[i], i * interval));
+		{
+			var name = Path.GetFileNameWithoutExtension(frames[i]);
+			var frameIndex = int.TryParse(name, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0
+				? parsed - 1
+				: i;
+			samples.Add(new TimedSampleFrame(frames[i], frameIndex * interval));
+		}
 		return samples;
 	}
 
@@ -1896,17 +1905,6 @@ public static class HalfInningDetector
 			$"Refine window {FormatElapsed(windowStart)}–{FormatElapsed(Math.Min(windowStart + windowDuration, windowEnd + refineInterval))} " +
 			$"(coarse hit {FormatElapsed(coarseHitSeconds)})");
 
-		if (!TryResolveRefineExtract(
-			    refineMedia,
-			    fallbackVideoPath,
-			    windowStart,
-			    out var extractPath,
-			    out var extractLocalStart))
-		{
-			status?.Invoke("Refine skipped — could not resolve media for refine window.");
-			return coarseHitSeconds;
-		}
-
 		var keepRefine = artifactSession != null;
 		var refineDir = keepRefine
 			? artifactSession.CreateRefineWindowDirectory(halfIndex, coarseHitSeconds)
@@ -1915,36 +1913,72 @@ public static class HalfInningDetector
 			Directory.CreateDirectory(refineDir);
 		try
 		{
-			await ExtractRangeSampleFramesAsync(
-					extractPath,
-					refineDir,
-					extractLocalStart,
-					windowDuration,
-					refineInterval,
-					options.AnalysisWidth,
-					ct,
-					log: null,
-					status)
-				.ConfigureAwait(false);
+			var timedFrames = new List<(string Path, double Time)>();
+			if (refineMedia is GameContentRefineMediaSource gameMedia)
+			{
+				await ExtractRefineWindowAcrossClipsAsync(
+						gameMedia.Segments,
+						windowStart,
+						windowEnd,
+						windowDuration,
+						refineInterval,
+						options.AnalysisWidth,
+						refineDir,
+						timedFrames,
+						ct,
+						status)
+					.ConfigureAwait(false);
+			}
+			else
+			{
+				if (!TryResolveRefineExtract(
+					    refineMedia,
+					    fallbackVideoPath,
+					    windowStart,
+					    out var extractPath,
+					    out var extractLocalStart))
+				{
+					status?.Invoke("Refine skipped — could not resolve media for refine window.");
+					return coarseHitSeconds;
+				}
 
-			var frames = Directory.GetFiles(refineDir, "*.jpg").OrderBy(f => f, StringComparer.Ordinal).ToArray();
-			if (frames.Length == 0)
+				await ExtractRangeSampleFramesAsync(
+						extractPath,
+						refineDir,
+						extractLocalStart,
+						windowDuration,
+						refineInterval,
+						options.AnalysisWidth,
+						ct,
+						log: null,
+						status)
+					.ConfigureAwait(false);
+
+				var frames = Directory.GetFiles(refineDir, "*.jpg").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+				var localToGame = windowStart - extractLocalStart;
+				for (var i = 0; i < frames.Length; i++)
+				{
+					var frameIndex = ParseFrameIndex(frames[i], i);
+					timedFrames.Add((frames[i], extractLocalStart + frameIndex * refineInterval + localToGame));
+				}
+			}
+
+			if (timedFrames.Count == 0)
 				return coarseHitSeconds;
 
 			// Collect batter-present samples, then bookmark the start of the contiguous run that
 			// contains (or immediately precedes) the coarse hit. Taking the earliest after-empty
 			// flicker in the lookback window was snapping to false mid-warmup hitters ~45s early.
 			var batterSamples = new List<(double Time, float Confidence, bool InBox)>();
-			var localToGame = windowStart - extractLocalStart;
 
-			for (var i = 0; i < frames.Length; i++)
+			for (var i = 0; i < timedFrames.Count; i++)
 			{
 				ct.ThrowIfCancellationRequested();
-				var t = extractLocalStart + i * refineInterval + localToGame;
+				var t = timedFrames[i].Time;
 				if (t > coarseHitSeconds + lookahead + 0.001)
 					break;
 
-				using var mat = Cv2.ImRead(frames[i], ImreadModes.Color);
+				using var mat = Cv2.ImRead(timedFrames[i].Path, ImreadModes.Color);
 				if (mat.Empty())
 					continue;
 
@@ -2176,6 +2210,67 @@ public static class HalfInningDetector
 			log,
 			status);
 
+	private static int ParseFrameIndex(string path, int fallback)
+	{
+		var name = Path.GetFileNameWithoutExtension(path);
+		return int.TryParse(name, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) && index > 0
+			? index - 1
+			: fallback;
+	}
+
+	private static async Task ExtractRefineWindowAcrossClipsAsync(
+		IReadOnlyList<GameContentSegment> segments,
+		double windowStart,
+		double windowEnd,
+		double windowDuration,
+		double refineInterval,
+		int analysisWidth,
+		string refineDir,
+		List<(string Path, double Time)> timedFrames,
+		CancellationToken ct,
+		Action<string> status)
+	{
+		var windowLimit = Math.Min(windowEnd, windowStart + windowDuration);
+		var clipIndex = 0;
+		foreach (var seg in segments)
+		{
+			if (seg.GameEndSeconds <= windowStart + 0.001 || seg.GameStartSeconds >= windowLimit - 0.001)
+				continue;
+
+			var sliceStart = Math.Max(windowStart, seg.GameStartSeconds);
+			var sliceEnd = Math.Min(windowLimit, seg.GameEndSeconds);
+			var localStart = seg.ToLocalSeconds(sliceStart);
+			var sliceDuration = Math.Max(refineInterval, sliceEnd - sliceStart);
+			var clipDir = Path.Combine(refineDir, $"clip_{clipIndex:00}");
+			Directory.CreateDirectory(clipDir);
+			clipIndex++;
+
+			await ExtractRangeSampleFramesAsync(
+					seg.MediaPath,
+					clipDir,
+					localStart,
+					sliceDuration,
+					refineInterval,
+					analysisWidth,
+					ct,
+					log: null,
+					status)
+				.ConfigureAwait(false);
+
+			var frames = Directory.GetFiles(clipDir, "*.jpg").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+			for (var i = 0; i < frames.Length; i++)
+			{
+				var frameIndex = ParseFrameIndex(frames[i], i);
+				var gameTime = sliceStart + frameIndex * refineInterval;
+				if (gameTime > sliceEnd + refineInterval)
+					continue;
+				timedFrames.Add((frames[i], gameTime));
+			}
+		}
+
+		timedFrames.Sort((a, b) => a.Time.CompareTo(b.Time));
+	}
+
 	private static bool TryResolveRefineExtract(
 		IRefineMediaSource refineMedia,
 		string fallbackVideoPath,
@@ -2217,13 +2312,16 @@ public static class HalfInningDetector
 
 		try
 		{
-			var hwArgs =
-				$"-hide_banner -nostdin -y -hwaccel vaapi -hwaccel_device /dev/dri/renderD128 " +
-				$"-ss {ss} -i {Quote(videoPath)} -t {dur} -vf {Quote(vf)} -q:v 3 {Quote(pattern)}";
-			status?.Invoke("Extracting refine frames (VAAPI)…");
-			await FFMpegUtils.Instance.RunCaptureFFMpegAsync(hwArgs, ct, log).ConfigureAwait(false);
-			if (Directory.EnumerateFiles(frameDir, "*.jpg").Any())
-				return;
+			if (File.Exists("/dev/dri/renderD128"))
+			{
+				var hwArgs =
+					$"-hide_banner -nostdin -y -hwaccel vaapi -hwaccel_device /dev/dri/renderD128 " +
+					$"-ss {ss} -i {Quote(videoPath)} -t {dur} -vf {Quote(vf)} -q:v 3 {Quote(pattern)}";
+				status?.Invoke("Extracting refine frames (VAAPI)…");
+				await FFMpegUtils.Instance.RunCaptureFFMpegAsync(hwArgs, ct, log).ConfigureAwait(false);
+				if (Directory.EnumerateFiles(frameDir, "*.jpg").Any())
+					return;
+			}
 		}
 		catch (OperationCanceledException)
 		{
@@ -2284,6 +2382,9 @@ public static class HalfInningDetector
 
 		try
 		{
+			if (!File.Exists("/dev/dri/renderD128"))
+				throw new InvalidOperationException("VAAPI render device is not available.");
+
 			var hwArgs =
 				$"-hide_banner -nostdin -y -hwaccel vaapi -hwaccel_device /dev/dri/renderD128 -i {Quote(videoPath)} " +
 				$"-vf {Quote(vf)} -q:v 3 {Quote(pattern)}";
@@ -2496,8 +2597,7 @@ public static class HalfInningDetector
 			return seconds;
 		}
 
-		var range = TimeRange.FromString(text.Split('.')[0]);
-		return range?.TotalSeconds ?? 0;
+		return TimeRange.TryParseMediaSeconds(text, out var parsedSeconds) ? parsedSeconds : 0;
 	}
 
 	private static string FormatElapsed(double totalSeconds)
@@ -2508,8 +2608,6 @@ public static class HalfInningDetector
 
 	private static string Quote(string value)
 	{
-		if (value == null)
-			return "\"\"";
-		return "\"" + value.Replace("\"", "\\\"") + "\"";
+		return FfmpegCommandLine.Quoted(value);
 	}
 }

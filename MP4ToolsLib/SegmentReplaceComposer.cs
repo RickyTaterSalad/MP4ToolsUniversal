@@ -30,6 +30,8 @@ public static class SegmentReplaceComposer
 			throw new FileNotFoundException("Input video not found.", inputPath);
 		if (string.IsNullOrWhiteSpace(outputPath))
 			throw new ArgumentException("Output path is required.", nameof(outputPath));
+		if (FileUtils.PathsEqual(inputPath, outputPath))
+			throw new InvalidOperationException("Output path must be different from the source video.");
 		if (removals == null || removals.Count == 0)
 			throw new ArgumentException("At least one removal range is required.", nameof(removals));
 
@@ -46,8 +48,7 @@ public static class SegmentReplaceComposer
 		}
 
 		var durationStr = await FFMpegUtils.Instance.GetFileDurationAsync(inputPath, ct, log).ConfigureAwait(false);
-		var durationTr = string.IsNullOrWhiteSpace(durationStr) ? null : TimeRange.FromString(durationStr.Trim());
-		var totalSeconds = durationTr?.TotalSeconds ?? 0;
+		var totalSeconds = TimeRange.TryParseMediaSeconds(durationStr, out var parsedDuration) ? parsedDuration : 0;
 		if (totalSeconds <= 0)
 			throw new InvalidOperationException("Could not read input duration.");
 
@@ -144,9 +145,7 @@ public static class SegmentReplaceComposer
 				? "Writing output…"
 				: $"Combining {tempTsFiles.Count} pieces…");
 
-			var tsInput = tempTsFiles.Count == 1
-				? tempTsFiles[0]
-				: $"concat:{string.Join("|", tempTsFiles)}";
+			var tsInput = ConcatPath.JoinConcatProtocol(tempTsFiles.ToArray());
 
 			var finalizeParts = new List<FfmpegOption?>
 			{

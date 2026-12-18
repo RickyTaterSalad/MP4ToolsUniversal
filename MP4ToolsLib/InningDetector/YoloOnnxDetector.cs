@@ -65,8 +65,20 @@ public sealed class YoloOnnxDetector : IDisposable
 			IntraOpNumThreads = Math.Clamp(Environment.ProcessorCount / 2, 2, 8),
 			InterOpNumThreads = 1,
 		};
-		_session = new InferenceSession(modelPath, options);
-		_inputName = _session.InputMetadata.Keys.First();
+		try
+		{
+			_session = new InferenceSession(modelPath, options);
+			_inputName = _session.InputMetadata.Keys.First();
+		}
+		catch
+		{
+			_session?.Dispose();
+			throw;
+		}
+		finally
+		{
+			options.Dispose();
+		}
 	}
 
 	public IReadOnlyList<DetectedObject> Detect(Mat bgrFrame)
@@ -143,6 +155,10 @@ public sealed class YoloOnnxDetector : IDisposable
 		var boxes = new List<Rect>();
 		var scores = new List<float>();
 		var classIds = new List<int>();
+
+		var required = channels * anchors;
+		if (output == null || output.Length < required)
+			return new List<DetectedObject>();
 
 		for (var i = 0; i < anchors; i++)
 		{

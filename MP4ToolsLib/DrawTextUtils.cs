@@ -22,12 +22,14 @@ namespace MP4ToolsLib
 		public static IReadOnlyList<DrawTextPosition> DrawTextPositions { get; } = Enum.GetValues<DrawTextPosition>();
 		public static string EscapeDrawTextValue(string value)
 		{
+			// text='...' : a literal apostrophe must close the quote, emit an escaped quote, and reopen.
 			return (value ?? string.Empty)
+				.Replace("\r", " ")
+				.Replace("\n", " ")
 				.Replace("\\", "\\\\")
-				.Replace("\"", "\\\"")  // <-- Add this line
+				.Replace("%", "\\%")
 				.Replace(":", "\\:")
-				.Replace("'", "\\'")
-				.Replace("%", "\\%");
+				.Replace("'", "'\\''");
 		}
 
 		public static string CreateVideoOverlayText(string value, DrawTextPosition position)

@@ -138,6 +138,8 @@ public sealed class GameContentRefineMediaSource : HalfInningDetector.IRefineMed
 {
 	private readonly IReadOnlyList<GameContentSegment> _segments;
 
+	public IReadOnlyList<GameContentSegment> Segments => _segments;
+
 	public GameContentRefineMediaSource(IReadOnlyList<GameContentSegment> segments)
 	{
 		_segments = segments ?? throw new ArgumentNullException(nameof(segments));

@@ -24,7 +24,11 @@ namespace MP4ToolsLib
             return Name ?? string.Empty;
         }
 
-        private static readonly string[] VideoExtensions = { ".mp4", ".mov" };
+        private static readonly string[] VideoExtensions =
+        {
+            ".mp4", ".mkv", ".mov", ".webm", ".m4v", ".ts", ".mts", ".m2ts",
+            ".avi", ".wmv", ".flv", ".mpg", ".mpeg",
+        };
 
         public static bool IsSupportedVideoFile(string path)
         {
@@ -90,9 +94,7 @@ namespace MP4ToolsLib
                 }
                 catch (Exception ex)
                 {
-                    // Log or handle the exception appropriately
-                    // For now, we'll just return empty list
-                    Debug.WriteLine($"Error processing folder {folder}: {ex.Message}");
+                    throw new IOException($"Could not list videos in '{folder}': {ex.Message}", ex);
                 }
             }
             

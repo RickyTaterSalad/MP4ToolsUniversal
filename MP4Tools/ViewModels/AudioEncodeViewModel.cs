@@ -326,6 +326,12 @@ public partial class AudioEncodeViewModel : MP4ViewModelBase
 					: OutputPath;
 				var output = FFMpegUtils.Instance.CleanupPath(
 					DaVinciAudioRemux.ResolveOutputFilePath(input, outputFolder, SelectedAudioTarget));
+				if (File.Exists(output))
+				{
+					failed++;
+					Logger.Log($"Skip {label}: output already exists: {output}");
+					continue;
+				}
 
 				BeginProgressStage(stageSeconds);
 				ReportStatus($"[{i + 1}/{inputs.Count}] Remuxing {label} → {Path.GetFileName(output)}…");

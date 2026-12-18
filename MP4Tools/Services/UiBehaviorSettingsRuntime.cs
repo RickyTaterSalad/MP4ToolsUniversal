@@ -14,7 +14,7 @@ public static class UiBehaviorSettingsRuntime
 	public static double LrfInningSampleIntervalSeconds { get; private set; } = 3;
 
 	/// <summary>Keep named inning-detect debug packages (default on).</summary>
-	public static bool SaveInningDetectionArtifacts { get; private set; } = true;
+	public static bool SaveInningDetectionArtifacts { get; private set; }
 
 	public static void Apply(AppUserSettings settings)
 	{
@@ -25,7 +25,7 @@ public static class UiBehaviorSettingsRuntime
 		if (double.IsNaN(interval) || double.IsInfinity(interval))
 			interval = 3;
 		LrfInningSampleIntervalSeconds = Math.Clamp(interval, 0.5, 30);
-		SaveInningDetectionArtifacts = settings?.SaveInningDetectionArtifacts ?? true;
+		SaveInningDetectionArtifacts = settings?.SaveInningDetectionArtifacts ?? false;
 	}
 }
 

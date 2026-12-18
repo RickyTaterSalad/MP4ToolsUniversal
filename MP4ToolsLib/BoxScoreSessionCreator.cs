@@ -102,7 +102,7 @@ public static class BoxScoreSessionCreator
 		var baseUri = NormalizeBaseUri(serverBaseUrl);
 		log?.Invoke($"Creating box-score session at {baseUri}api/boxscore-sessions …");
 
-		using var http = new HttpClient { BaseAddress = baseUri };
+		using var http = new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromMinutes(2) };
 		using var form = new MultipartFormDataContent();
 
 		void Add(string name, string value)
@@ -211,7 +211,7 @@ public static class BoxScoreSessionCreator
 	{
 		var trimmed = serverBaseUrl.Trim().TrimEnd('/');
 		if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
-			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+			|| uri.Scheme != Uri.UriSchemeHttps)
 		{
 			throw new ArgumentException($"Invalid server base URL: {serverBaseUrl}", nameof(serverBaseUrl));
 		}

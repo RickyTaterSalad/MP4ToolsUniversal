@@ -434,14 +434,24 @@ public partial class WizardViewModel : ViewModelBase
 				log: _ => { },
 				ct: ct).ConfigureAwait(false);
 
+			ct.ThrowIfCancellationRequested();
 			var bitmap = new Bitmap(path);
-			var previous = PreviewImage;
-			PreviewImage = bitmap;
-			HasPreviewImage = true;
-			PreviewStatus = string.IsNullOrWhiteSpace(referencePath)
-				? "Preview (default 1920×1080 — drop clips for exact sizing)"
-				: "Intro preview";
-			previous?.Dispose();
+			await Dispatcher.UIThread.InvokeAsync(() =>
+			{
+				if (ct.IsCancellationRequested)
+				{
+					bitmap.Dispose();
+					return;
+				}
+
+				var previous = PreviewImage;
+				PreviewImage = bitmap;
+				HasPreviewImage = true;
+				PreviewStatus = string.IsNullOrWhiteSpace(referencePath)
+					? "Preview (default 1920×1080 — drop clips for exact sizing)"
+					: "Intro preview";
+				previous?.Dispose();
+			});
 		}
 		finally
 		{

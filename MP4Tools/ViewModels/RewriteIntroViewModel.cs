@@ -218,6 +218,7 @@ public partial class RewriteIntroViewModel : MP4ViewModelBase
 		CanRewrite = !string.IsNullOrWhiteSpace(InputPath)
 			&& File.Exists(InputPath)
 			&& !string.IsNullOrWhiteSpace(OutputPath)
+			&& !FileUtils.PathsEqual(InputPath, OutputPath)
 			&& IntroDurationSeconds >= 1
 			&& HasIntroContent;
 		CanReadIntro = !string.IsNullOrWhiteSpace(InputPath)
@@ -496,7 +497,7 @@ public partial class RewriteIntroViewModel : MP4ViewModelBase
 				ct: ct,
 				operationStep: ReportStep,
 				hwAccelForIntro: encPrefs.HardwareAcceleration,
-				resolveSafeEncoding: false).ConfigureAwait(false);
+				resolveSafeEncoding: encPrefs.UseResolveSafeEncoding).ConfigureAwait(false);
 
 			// ReplaceIntro may delete the source after MPEG-TS temps are ready (never on SD/removable).
 			if (!string.IsNullOrWhiteSpace(sourcePath) && !File.Exists(sourcePath)

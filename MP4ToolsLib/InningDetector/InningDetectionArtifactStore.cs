@@ -14,11 +14,11 @@ namespace MP4ToolsLib;
 /// <summary>Runtime toggle for keeping inning-detection debug packages on disk.</summary>
 public static class InningDetectionArtifactRuntime
 {
-	/// <summary>When true (default), detection writes a named session folder + Cursor handoff file.</summary>
-	public static bool Enabled { get; private set; } = true;
+	/// <summary>When true, detection writes a named session folder + Cursor handoff file.</summary>
+	public static bool Enabled { get; private set; }
 
 	public static void Apply(bool? enabled) =>
-		Enabled = enabled ?? true;
+		Enabled = enabled ?? false;
 }
 
 /// <summary>

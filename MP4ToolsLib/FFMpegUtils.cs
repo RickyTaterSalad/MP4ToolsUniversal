@@ -33,14 +33,14 @@ namespace MP4ToolsLib
 		private static string _ffprobe_exe = string.Empty;
 
 		private static readonly object TrackedProcessesLock = new object();
-		private static readonly HashSet<int> TrackedMediaProcessIds = [];
+		private static readonly Dictionary<int, Process> TrackedMediaProcesses = [];
 
 		private static void RegisterTrackedMediaProcess(Process process)
 		{
 			if (process?.HasExited == false)
 			{
 				lock (TrackedProcessesLock)
-					TrackedMediaProcessIds.Add(process.Id);
+					TrackedMediaProcesses[process.Id] = process;
 			}
 		}
 
@@ -49,25 +49,24 @@ namespace MP4ToolsLib
 			if (process == null)
 				return;
 			lock (TrackedProcessesLock)
-				TrackedMediaProcessIds.Remove(process.Id);
+				TrackedMediaProcesses.Remove(process.Id);
 		}
 
 		public void KillAllTrackedMediaProcesses()
 		{
-			int[] snapshot;
+			Process[] snapshot;
 			lock (TrackedProcessesLock)
 			{
-				snapshot = TrackedMediaProcessIds.ToArray();
-				TrackedMediaProcessIds.Clear();
+				snapshot = TrackedMediaProcesses.Values.ToArray();
+				TrackedMediaProcesses.Clear();
 			}
 
-			foreach (var id in snapshot)
+			foreach (var process in snapshot)
 			{
 				try
 				{
-					using var p = Process.GetProcessById(id);
-					if (!p.HasExited)
-						p.Kill(entireProcessTree: true);
+					if (!process.HasExited)
+						process.Kill(entireProcessTree: true);
 				}
 				catch
 				{
@@ -92,24 +91,19 @@ namespace MP4ToolsLib
 							if (!File.Exists(candidate))
 								return candidate;
 						}
+
+						return Path.Combine(dir, $"{filenameNoExt}_{Guid.NewGuid():N}{ext}");
 					}
 				}
 			}
 			catch
 			{
-				//
+				// Fall through and keep the original path only when it does not already exist.
 			}
 			return path;
 		}
 
-		private static string QuoteArgument(string value)
-		{
-			if (value == null) return "\"\"";
-			// Minimal, cross-platform escaping for ProcessStartInfo string-args.
-			// FFmpeg/ffprobe accept \" inside a quoted argument on both Windows and *nix shells.
-			var escaped = value.Replace("\"", "\\\"");
-			return $"\"{escaped}\"";
-		}
+		private static string QuoteArgument(string value) => FfmpegCommandLine.Quoted(value);
 
 
 		public string FFPROBE_EXE
@@ -311,12 +305,12 @@ namespace MP4ToolsLib
 				using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 				linkedCts.CancelAfter(DefaultFfprobeCaptureTimeout);
 
-				log($"{psi.FileName}: {psi.Arguments}");
+				log($"{psi.FileName}: started");
 
 				var stdoutTask = process.StandardOutput.ReadToEndAsync();
 				try
 				{
-					using (cancellationToken.Register(() => TryKillProcess(process)))
+					using (linkedCts.Token.Register(() => TryKillProcess(process)))
 					{
 						await process.WaitForExitAsync(linkedCts.Token).ConfigureAwait(false);
 					}
@@ -327,6 +321,13 @@ namespace MP4ToolsLib
 					await WaitForExitQuietAsync(process).ConfigureAwait(false);
 					await DrainStdoutQuietAsync(stdoutTask).ConfigureAwait(false);
 					throw;
+				}
+				catch (OperationCanceledException)
+				{
+					TryKillProcess(process);
+					await WaitForExitQuietAsync(process).ConfigureAwait(false);
+					await DrainStdoutQuietAsync(stdoutTask).ConfigureAwait(false);
+					throw new TimeoutException("ffmpeg resolution probe timed out.");
 				}
 
 				await DrainStdoutQuietAsync(stdoutTask).ConfigureAwait(false);
@@ -442,7 +443,8 @@ namespace MP4ToolsLib
 				Debug.WriteLine($"[RunCaptureAsync] FileName: {psi.FileName}");
 				Debug.WriteLine($"[RunCaptureAsync] Arguments: {psi.Arguments}");
 
-				Log($"{psi.FileName}: {psi.Arguments}");
+				Log($"{psi.FileName}: started");
+				Debug.WriteLine($"[media] {psi.FileName}: {psi.Arguments}");
 
 				// Don't cancel ReadToEndAsync with the op token — disposing the process while a
 				// cancelled read is in flight can fault an unobserved task / crash Avalonia hosts.
@@ -579,7 +581,7 @@ namespace MP4ToolsLib
 			log ??= (s => Debug.WriteLine(s));
 			args = ApplyForcedFfmpegArgs(args);
 
-			log($"Prepared ffmpeg args: {args}");
+			Debug.WriteLine($"Prepared ffmpeg args: {args}");
 
 			var psi = new ProcessStartInfo
 			{
@@ -606,7 +608,8 @@ namespace MP4ToolsLib
 
 			try
 			{
-				log($"{psi.FileName} ({psi.WorkingDirectory}): {psi.Arguments}");
+				log($"{psi.FileName}: started");
+				Debug.WriteLine($"{psi.FileName} ({psi.WorkingDirectory}): {psi.Arguments}");
 
 				if (!process.Start())
 					throw new InvalidOperationException($"Failed to start: {FFPMEG_EXE}");
@@ -633,6 +636,9 @@ namespace MP4ToolsLib
 				{
 					await process.WaitForExitAsync(linkedCts.Token).ConfigureAwait(false);
 				}
+
+				if (cancellationToken.IsCancellationRequested)
+					cancellationToken.ThrowIfCancellationRequested();
 
 				if (process.ExitCode == 0)
 					log("** Complete **");

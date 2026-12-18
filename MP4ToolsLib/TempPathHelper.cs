@@ -97,6 +97,8 @@ namespace MP4ToolsLib
 		{
 			if (_retainTemporaryFiles || string.IsNullOrWhiteSpace(path))
 				return;
+			if (!IsUnderTempRoot(path))
+				return;
 			if (VolumePathHelper.IsLikelyRemovableOrSdMedia(path) && !IsUnderTempRoot(path))
 				return;
 			FileUtils.TryDeleteFile(path);
@@ -106,7 +108,7 @@ namespace MP4ToolsLib
 		{
 			if (_retainTemporaryFiles || string.IsNullOrWhiteSpace(directoryPath))
 				return;
-			if (VolumePathHelper.IsLikelyRemovableOrSdMedia(directoryPath) && !IsUnderTempRoot(directoryPath))
+			if (!IsUnderTempRoot(directoryPath))
 				return;
 			try
 			{

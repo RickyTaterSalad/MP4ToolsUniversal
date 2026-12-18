@@ -1,6 +1,7 @@
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace MP4Tools.Views;
@@ -36,10 +37,12 @@ internal static class FileDropHelper
 				continue;
 
 			var local = item.TryGetLocalPath();
-			if (string.IsNullOrWhiteSpace(local))
-				local = item.Path?.LocalPath;
+			if (string.IsNullOrWhiteSpace(local)
+				&& item.Path != null
+				&& item.Path.IsFile)
+				local = item.Path.LocalPath;
 
-			if (!string.IsNullOrWhiteSpace(local))
+			if (!string.IsNullOrWhiteSpace(local) && (File.Exists(local) || Directory.Exists(local)))
 				paths.Add(local);
 		}
 

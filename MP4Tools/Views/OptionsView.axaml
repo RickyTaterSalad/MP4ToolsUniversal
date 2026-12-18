@@ -57,11 +57,11 @@
 
 						<TextBlock Text="Default output folder" FontWeight="SemiBold" FontSize="16"/>
 						<TextBlock TextWrapping="Wrap"
-											 Text="Combine builds output paths here; Trim writes each session under this folder. Leave empty to use the built-in default (/opt/Encodes)."/>
+											 Text="Combine builds output paths here; Trim writes each session under this folder. Leave empty to use Videos/MP4Tools."/>
 
 						<Grid ColumnDefinitions="*,Auto,Auto">
 							<TextBox Grid.Column="0"
-											 PlaceholderText="/opt/Encodes"
+											 PlaceholderText="Videos/MP4Tools"
 											 Text="{Binding DefaultOutputDirectory, UpdateSourceTrigger=PropertyChanged}"
 											 Margin="0,0,8,0"/>
 							<Button Grid.Column="1"
@@ -150,7 +150,7 @@
 						<TextBlock Text="Client secrets path" Opacity="0.85"/>
 						<Grid ColumnDefinitions="*,Auto,Auto">
 							<TextBox Grid.Column="0"
-											 PlaceholderText="/home/server/client_secrets/MP4Tools.json"
+											 PlaceholderText="youtube-client-secrets.json"
 											 Text="{Binding YouTubeClientSecretsPath, UpdateSourceTrigger=PropertyChanged}"
 											 Margin="0,0,8,0"/>
 							<Button Grid.Column="1"
@@ -214,7 +214,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<!-- <TabItem Header="AI">
+			<TabItem Header="AI">
 				<ScrollViewer>
 					<StackPanel Margin="8,8,16,16" Spacing="14">
 						<TextBlock Text="Inning detector (LRF)" FontWeight="SemiBold" FontSize="16"/>
@@ -264,7 +264,7 @@
 										 ToolTip.Tip="OpenRouter model id for intro vision OCR."/>
 					</StackPanel>
 				</ScrollViewer>
-			</TabItem> -->
+			</TabItem>
 		</TabControl>
 	</DockPanel>
 </UserControl>

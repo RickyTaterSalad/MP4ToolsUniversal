@@ -53,6 +53,14 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 	public ObservableCollection<YouTubeAccountOption> YouTubeUploadTargets { get; } = new();
 
+	public IReadOnlyList<string> YouTubePrivacyOptions { get; } = new[] { "private", "unlisted", "public" };
+
+	[ObservableProperty]
+	private string _youTubePrivacyStatus = "private";
+
+	[ObservableProperty]
+	private bool _youTubeMadeForKids;
+
 	[ObservableProperty]
 	private YouTubeAccountOption _selectedYouTubeUploadTarget = YouTubeAccountOption.None;
 
@@ -455,17 +463,16 @@ public partial class CombineViewModel : MP4ViewModelBase
 	}
 
 	private static double GetClipDurationSeconds(
-		IReadOnlyDictionary<string, TimeRange> videoDurations,
+		IReadOnlyDictionary<string, double> videoDurations,
 		string path,
 		double fallback = 1)
 	{
 		if (!string.IsNullOrWhiteSpace(path)
 			&& videoDurations != null
-			&& videoDurations.TryGetValue(path, out var range)
-			&& range != null
-			&& range.TotalSeconds > 0)
+			&& videoDurations.TryGetValue(path, out var seconds)
+			&& seconds > 0)
 		{
-			return range.TotalSeconds;
+			return seconds;
 		}
 
 		return fallback;
@@ -670,12 +677,11 @@ public partial class CombineViewModel : MP4ViewModelBase
 		try
 		{
 			var durStr = await FFMpegUtils.Instance.GetFileDurationAsync(path, ct, Logger.Log).ConfigureAwait(false);
-			var tr = TimeRange.FromString(durStr ?? string.Empty);
-			if (tr == null)
+			if (!TimeRange.TryParseMediaSeconds(durStr, out var seconds))
 				return null;
 
-			_clipDurationCache[path] = tr.TotalSeconds;
-			return tr.TotalSeconds;
+			_clipDurationCache[path] = seconds;
+			return seconds;
 		}
 		catch (OperationCanceledException)
 		{
@@ -1122,7 +1128,17 @@ public partial class CombineViewModel : MP4ViewModelBase
 	{
 		IReadOnlyList<CombineFile> fileListResult;
 		if (Directory.Exists(InputPath))
-			fileListResult = CombineFile.FromFolder(InputPath, CurrentInputFileSortMode);
+		{
+			try
+			{
+				fileListResult = CombineFile.FromFolder(InputPath, CurrentInputFileSortMode);
+			}
+			catch (Exception ex)
+			{
+				Logger.Log(ex.Message);
+				fileListResult = Array.Empty<CombineFile>();
+			}
+		}
 		else if (CombineFile.IsSupportedVideoFile(InputPath))
 			fileListResult = CombineFile.FromVideoFile(InputPath);
 		else
@@ -1395,7 +1411,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 			var combineSucceeded = true;
 
 			double dblTotalDuration = 0;
-			var videoDurations = new Dictionary<string, TimeRange>();
+			var videoDurations = new Dictionary<string, double>();
 			ReportCombineStep("Reading clip durations…");
 			Logger.Log("Reading input durations...");
 			var durationResults = await Task.WhenAll(writeFiles.Select(async file =>
@@ -1406,7 +1422,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 					var vidDurationString = await FFMpegUtils.Instance
 						.GetFileDurationAsync(file.Path, ct, Logger.Log)
 						.ConfigureAwait(false);
-					return (Path: file.Path, Range: TimeRange.FromString(vidDurationString ?? ""), Error: (string)null);
+					var parsed = TimeRange.TryParseMediaSeconds(vidDurationString, out var seconds) ? seconds : 0;
+					return (Path: file.Path, Seconds: parsed, Error: parsed > 0 ? (string)null : "Could not parse duration.");
 				}
 				catch (OperationCanceledException)
 				{
@@ -1414,23 +1431,27 @@ public partial class CombineViewModel : MP4ViewModelBase
 				}
 				catch (Exception ex)
 				{
-					return (Path: file.Path, Range: (TimeRange)null, Error: ex.Message);
+					return (Path: file.Path, Seconds: 0d, Error: ex.Message);
 				}
 			})).ConfigureAwait(false);
 
 			foreach (var result in durationResults)
 			{
-				if (!string.IsNullOrWhiteSpace(result.Error))
+				if (!string.IsNullOrWhiteSpace(result.Error) || result.Seconds <= 0)
 				{
-					Logger.Log($"Failed to read duration for '{result.Path}': {result.Error}");
+					Logger.Log($"Failed to read duration for '{result.Path}': {result.Error ?? "duration was empty"}");
+					combineSucceeded = false;
 					continue;
 				}
 
-				if (result.Range != null)
-				{
-					videoDurations[result.Path] = result.Range;
-					dblTotalDuration += result.Range.TotalSeconds;
-				}
+				videoDurations[result.Path] = result.Seconds;
+				dblTotalDuration += result.Seconds;
+			}
+
+			if (!combineSucceeded)
+			{
+				ReportCombineStep("Failed: could not read every clip duration.");
+				Logger.Log("Combine stopped because a clip duration could not be read.");
 			}
 
 			var combineOutputFile = cleanedOutputPath;
@@ -1476,7 +1497,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 
 			var introFirstFile = "";
 			var introApplied = false;
-			if (shouldAddIntro && writeFiles.Count > 0)
+			if (combineSucceeded && shouldAddIntro && writeFiles.Count > 0)
 			{
 				ReportCombineStep("Building intro…");
 				Logger.Log("Building intro clip...");
@@ -1519,7 +1540,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 						operationStep: ReportCombineStep,
 						seekBeforeMainInput: seekBeforeMain,
 						hwAccelForIntro: encPrefs.HardwareAcceleration,
-						resolveSafeEncoding: false).ConfigureAwait(false);
+						resolveSafeEncoding: encPrefs.UseResolveSafeEncoding).ConfigureAwait(false);
 				}
 				finally
 				{
@@ -1543,11 +1564,11 @@ public partial class CombineViewModel : MP4ViewModelBase
 			var trimEndOpt = default(FfmpegOption);
 			if (combineSucceeded && TrimLastVideo
 				&& !string.IsNullOrWhiteSpace(lastSourcePath)
-				&& videoDurations.TryGetValue(lastSourcePath, out var lastVideoTimeSpan))
+				&& videoDurations.TryGetValue(lastSourcePath, out var lastVideoSeconds))
 			{
 				ReportCombineStep("Calculating end trim…");
 				Logger.Log("Applying end-duration trim...");
-				var finalVideoDuration = TimeSpan.FromSeconds(lastVideoTimeSpan.TotalSeconds);
+				var finalVideoDuration = TimeSpan.FromSeconds(lastVideoSeconds);
 				var keepFromEnd = TimeSpan.FromSeconds(EndRange.TotalSeconds);
 
 				// EndRange represents "keep last X" (bounded by UI). If X exceeds the clip, don't trim.
@@ -1562,7 +1583,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 				if (limit < TimeSpan.Zero)
 					limit = TimeSpan.Zero;
 
-				var endString = $"{(int)limit.TotalHours:00}:{limit.Minutes:00}:{limit.Seconds:00}";
+				var endString = limit.TotalSeconds.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 				trimEndOpt = FfmpegOption.Pair(FfmpegArguments.LimitOutputDuration, endString);
 			}
 
@@ -1573,10 +1594,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 				var fileList = TempPathHelper.GetTempFileName();
 				try
 				{
-					static string EscapeConcatDemuxerPath(string p) =>
-						(p ?? string.Empty).Replace("'", "'\\''");
-
-					File.WriteAllLines(fileList, writeFiles.Select(x => $"file '{EscapeConcatDemuxerPath(x.Path)}'"));
+					File.WriteAllLines(fileList, writeFiles.Select(x => $"file '{ConcatPath.EscapeDemuxerPath(x.Path)}'"));
 					var concatOpts = new List<FfmpegOption?>
 					{
 						scanOpt,
@@ -1625,7 +1643,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 						Logger.Log("Intro + single clip already complete; promoting to output...");
 						if (File.Exists(combineOutputFile))
 							File.Delete(combineOutputFile);
-						File.Move(introMergedPath, combineOutputFile);
+						FileUtils.MoveFileAcrossVolumes(introMergedPath, combineOutputFile);
 						tempFilesToDelete.Remove(introMergedPath);
 						BeginCombineProgressStage(estimatedOutputSeconds);
 						CompleteCombineProgressStage();
@@ -1749,9 +1767,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 								? "Finalizing MPEG-TS into MP4 (stream copy)..."
 								: $"Concatenating {partTsFiles.Count} MPEG-TS parts into MP4 (stream copy)...");
 
-						var tsInput = partTsFiles.Count == 1
-							? partTsFiles[0]
-							: $"concat:{string.Join("|", partTsFiles)}";
+						var tsInput = ConcatPath.JoinConcatProtocol(partTsFiles.ToArray());
 						var finalizeParts = new List<FfmpegOption?>
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
@@ -1809,7 +1825,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 			}
 
 			await Dispatcher.UIThread.InvokeAsync(() => { OutputPath = FFMpegUtils.Instance.CleanupPath(combineOutputFile); });
-			Logger.Log("Combine complete.");
+			Logger.Log(combineSucceeded ? "Combine complete." : "Combine failed.");
 			if (combineSucceeded)
 			{
 				// Media merge/write complete — park at media cap before optional post steps.
@@ -1886,7 +1902,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 				combineOutputFile,
 				title,
 				description,
-				privacyStatus: "public",
+				privacyStatus: string.IsNullOrWhiteSpace(YouTubePrivacyStatus) ? "private" : YouTubePrivacyStatus.Trim(),
 				ct,
 				Logger.Log,
 				progress: (sent, total) =>
@@ -1905,7 +1921,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 						$"Uploading to YouTube ({accountLabel}): " +
 						$"{YouTubeAccountService.FormatByteSize(sent)} / {YouTubeAccountService.FormatByteSize(total)} " +
 						$"({YouTubeAccountService.FormatPercent(sent, total)})");
-				}).ConfigureAwait(false);
+				},
+				madeForKids: YouTubeMadeForKids).ConfigureAwait(false);
 
 			if (!result.Success)
 			{
@@ -2148,7 +2165,7 @@ public partial class CombineViewModel : MP4ViewModelBase
 	private async Task WriteCombineEditMapIfNeededAsync(
 		string combineOutputFile,
 		IReadOnlyList<string> originalSourcePaths,
-		IReadOnlyDictionary<string, TimeRange> videoDurations,
+		IReadOnlyDictionary<string, double> videoDurations,
 		bool introApplied,
 		CancellationToken ct)
 	{
@@ -2164,8 +2181,8 @@ public partial class CombineViewModel : MP4ViewModelBase
 			foreach (var path in originalSourcePaths)
 			{
 				var duration = 0.0;
-				if (videoDurations != null && videoDurations.TryGetValue(path, out var range) && range != null)
-					duration = range.TotalSeconds;
+				if (videoDurations == null || !videoDurations.TryGetValue(path, out duration) || duration <= 0)
+					throw new InvalidOperationException($"Combine map is missing a duration for '{path}'.");
 				clips.Add((path, duration));
 			}
 

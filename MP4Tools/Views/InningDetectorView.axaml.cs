@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -6,6 +7,8 @@ using MP4Tools.ViewModels;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+
+using MP4Tools;
 
 namespace MP4Tools.Views;
 
@@ -68,6 +71,8 @@ public partial class InningDetectorView : UserControl
 
 	private async void OnDrop(object sender, DragEventArgs e)
 	{
+		try
+		{
 		if (DataContext is not InningDetectorViewModel vm)
 			return;
 
@@ -85,5 +90,10 @@ public partial class InningDetectorView : UserControl
 			vm.ExistingFramesFolderPath = folder;
 
 		e.Handled = true;
+			}
+		catch (Exception ex)
+		{
+			Logger.Log($"Drop failed: {ex.Message}");
+		}
 	}
 }
