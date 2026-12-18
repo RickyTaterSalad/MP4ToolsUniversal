@@ -1,25 +1,9 @@
 using System;
-using System.Collections.Generic;
 
 namespace MP4ToolsLib
 {
-	public class DrawTextPositionOption
-	{
-		public DrawTextPosition Value { get; set; }
-		public string DisplayName { get; set; } = string.Empty;
-	}
-
 	public static class DrawTextUtils
 	{
-		public static IReadOnlyList<DrawTextPositionOption> DrawTextPositionOptions { get; } = new List<DrawTextPositionOption>
-		{
-			new DrawTextPositionOption { Value = DrawTextPosition.TopLeft, DisplayName = "Top Left" },
-			new DrawTextPositionOption { Value = DrawTextPosition.TopRight, DisplayName = "Top Right" },
-			new DrawTextPositionOption { Value = DrawTextPosition.BottomLeft, DisplayName = "Bottom Left" },
-			new DrawTextPositionOption { Value = DrawTextPosition.BottomRight, DisplayName = "Bottom Right" },
-		};
-
-		public static IReadOnlyList<DrawTextPosition> DrawTextPositions { get; } = Enum.GetValues<DrawTextPosition>();
 		public static string EscapeDrawTextValue(string value)
 		{
 			// text='...' : a literal apostrophe must close the quote, emit an escaped quote, and reopen.

@@ -43,7 +43,6 @@ public static class LegacyFastEncoding
 			trimParts.Add(FfmpegOption.Pair(FfmpegArguments.HardwareAcceleration, accelerationApi));
 
 		trimParts.Add(FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, seekTimestamp));
-		trimParts.Add(FfmpegCommandLine.DefaultInputThreadQueue());
 		trimParts.Add(FfmpegOption.Pair(FfmpegArguments.Input, quotedInput));
 		// Omit -t when duration is empty so ffmpeg keeps through EOF (end-trim disabled).
 		if (!string.IsNullOrWhiteSpace(duration))

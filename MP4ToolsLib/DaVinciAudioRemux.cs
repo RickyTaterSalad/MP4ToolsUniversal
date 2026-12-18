@@ -99,13 +99,6 @@ public static class DaVinciAudioRemux
 		return Path.Combine(baseDir, OutputSubfolderName);
 	}
 
-	public static string SuggestOutputPath(string inputPath, DaVinciAudioTarget target, string preferredDirectory = null)
-	{
-		_ = inputPath;
-		_ = target;
-		return GetAudioRemuxDirectory(preferredDirectory);
-	}
-
 	public static string ResolveOutputFilePath(string inputFile, string outputPathOrFolder, DaVinciAudioTarget target)
 	{
 		var ext = OutputExtension(target);
@@ -132,7 +125,6 @@ public static class DaVinciAudioRemux
 		{
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputFile)),
 			FfmpegOption.Pair(FfmpegArguments.MapStreams, "0:v:0?"),
 			FfmpegOption.Pair(FfmpegArguments.MapStreams, "0:a:0?"),

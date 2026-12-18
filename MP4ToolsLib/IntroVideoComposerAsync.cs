@@ -182,10 +182,8 @@ namespace MP4ToolsLib
                 FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                 FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
                 FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatLavfi),
-                FfmpegCommandLine.DefaultInputThreadQueue(),
                 FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"color=c={bg}:s={w}x{h}:r={fps}:d={durationSeconds}")),
                 FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatLavfi),
-                FfmpegCommandLine.DefaultInputThreadQueue(),
                 FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"anullsrc=r={ar}:cl={acl}:d={durationSeconds}")),
                 FfmpegOption.Pair(FfmpegArguments.VideoFilter, $"\"{vf}\""),
                 FfmpegOption.Pair(FfmpegArguments.SelectVideoCodec, videoEncoder),
@@ -289,7 +287,6 @@ namespace MP4ToolsLib
                 FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                 FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
                 FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatLavfi),
-                FfmpegCommandLine.DefaultInputThreadQueue(),
                 FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"color=c={bg}:s={w}x{h}:r=1:d=1")),
                 FfmpegOption.Pair(FfmpegArguments.VideoFilter, $"\"{vf}\""),
                 FfmpegOption.Pair(FfmpegArguments.OutputVideoFrameCount, "1"),
@@ -468,10 +465,8 @@ namespace MP4ToolsLib
                     FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                     FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
                     FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatLavfi),
-                    FfmpegCommandLine.DefaultInputThreadQueue(),
                     FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"color=c=0x1E1E1E:s={w}x{h}:r={fps}:d={durationSeconds}")),
                     FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatLavfi),
-                    FfmpegCommandLine.DefaultInputThreadQueue(),
                     FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted($"anullsrc=r={ar}:cl={acl}:d={durationSeconds}")),
                     FfmpegOption.Pair(FfmpegArguments.VideoFilter, $"\"{vf}\"")
                 );
@@ -515,7 +510,6 @@ namespace MP4ToolsLib
                     FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                     FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
                     seekBeforeMainInput,
-                    FfmpegCommandLine.DefaultInputThreadQueue(),
                     FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputPath)),
                 };
                 if (resolveSafeEncoding)
@@ -582,7 +576,6 @@ namespace MP4ToolsLib
                 {
                     FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
                     FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-                    FfmpegCommandLine.DefaultInputThreadQueue(),
                     FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(ConcatPath.JoinConcatProtocol(introTs, inputTs))),
                     FfmpegOption.Pair(FfmpegArguments.SelectCodec, FfmpegArguments.StreamCopy),
                     aacBsfOpt,

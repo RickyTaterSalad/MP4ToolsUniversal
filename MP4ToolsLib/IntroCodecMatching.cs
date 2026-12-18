@@ -38,15 +38,4 @@ public static class IntroCodecMatching
 			_ => "aac",
 		};
 	}
-
-	public static string NormalizeProbedVideoCodecTag(string probedCodecName)
-	{
-		var c = (probedCodecName ?? "").Trim().ToLowerInvariant();
-		return c switch
-		{
-			"hevc" or "h265" or "hev1" or "hvc1" => "hevc",
-			"h264" or "avc" or "avc1" => "h264",
-			_ => c,
-		};
-	}
 }

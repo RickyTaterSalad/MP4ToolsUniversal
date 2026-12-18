@@ -15,7 +15,6 @@ public static class FfmpegArguments
 	public const string FilterHardwareDevice = "-filter_hw_device";
 
 	public const string HardwareAcceleration = "-hwaccel";
-	public const string HardwareAccelerationOutputFormat = "-hwaccel_output_format";
 
 	public const string SeekInputTimestamp = "-ss";
 	public const string LimitOutputDuration = "-t";
@@ -30,15 +29,6 @@ public static class FfmpegArguments
 	/// <summary>Concat demuxer path-safety; pair with <see cref="ConcatDemuxerAllowAnyPath"/>.</summary>
 	public const string ConcatDemuxerSafeFlag = "-safe";
 	public const string ConcatDemuxerAllowAnyPath = "0";
-
-	/// <summary>
-	/// Muxer packet queue size (output option). FFmpeg 9+ rejects this as an input option;
-	/// input-side demuxer queuing was removed with the threaded scheduler redesign.
-	/// Prefer <see cref="FfmpegCommandLine.DefaultInputThreadQueue"/> which is a no-op so
-	/// existing call sites stay valid across FFmpeg 7–9.
-	/// </summary>
-	public const string ThreadQueueSize = "-thread_queue_size";
-	public const string DefaultThreadQueueSize = "512";
 
 	public const string SelectCodec = "-c";
 	public const string SelectVideoCodec = "-c:v";
@@ -67,9 +57,6 @@ public static class FfmpegArguments
 	public const string EncoderPreset = "-preset";
 	public const string X265Params = "-x265-params";
 	public const string RateControlMode = "-rc_mode";
-	public const string QuantizationParameter = "-qp";
-
-	public const string GlobalQuality = "-global_quality";
 
 	public const string VideoProfile = "-profile:v";
 	public const string AsyncDepth = "-async_depth";
@@ -80,8 +67,6 @@ public static class FfmpegArguments
 	public const string MuxerFlags = "-movflags";
 
 	public const string MapStreams = "-map";
-	public const string MapMetadata = "-map_metadata";
-	public const string MapChapters = "-map_chapters";
 }
 
 /// <summary>
@@ -132,14 +117,6 @@ public static class FfmpegCommandLine
 		}
 		return string.Join(" ", parts);
 	}
-
-	/// <summary>
-	/// Formerly emitted <c>-thread_queue_size</c> before each <c>-i</c>. FFmpeg 9 treats that
-	/// flag as output-only and errors if it appears as an input option, so this returns a
-	/// skipped token. Call sites may keep invoking it for readability / future hooks.
-	/// </summary>
-	public static FfmpegOption DefaultInputThreadQueue() =>
-		FfmpegOption.Pair(string.Empty, string.Empty);
 
 	public static string Quoted(string value)
 	{

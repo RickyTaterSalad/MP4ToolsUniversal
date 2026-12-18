@@ -151,7 +151,6 @@ public static class SegmentReplaceComposer
 			{
 				FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 				FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-				FfmpegCommandLine.DefaultInputThreadQueue(),
 				FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(tsInput)),
 			};
 			LegacyFastEncoding.AppendStreamCopyTail(finalizeParts);
@@ -196,7 +195,6 @@ public static class SegmentReplaceComposer
 		{
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputMp4)),
 			FfmpegOption.Pair(FfmpegArguments.SelectVideoCodec, FfmpegArguments.StreamCopy),
 			MpegTsVideoBitstream.GetMp4ToAnnexBOption(vProbe),
@@ -247,7 +245,6 @@ public static class SegmentReplaceComposer
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 			FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, seek),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputPath)),
 			FfmpegOption.Pair(FfmpegArguments.LimitOutputDuration, dur),
 		};

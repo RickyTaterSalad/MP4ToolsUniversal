@@ -6,8 +6,7 @@ namespace MP4ToolsLib;
 /// <summary>
 /// Builds ffmpeg options for HEVC MP4 output that DaVinci Resolve can import reliably.
 /// Stream-copy trims of 10-bit HEVC often lack ctts/colr and carry bad edit lists.
-/// Software encode matches HandBrake preset "4K Re-encode High Quality"
-/// (<c>MP4Tools/handbrake/4K_Reencode_High_Quality.json</c>).
+/// Software encode matches HandBrake preset "4K Re-encode High Quality".
 /// </summary>
 public static class DaVinciOutputEncoding
 {
@@ -24,7 +23,6 @@ public static class DaVinciOutputEncoding
 	public const string SoftwareX265Params =
 		"strong-intra-smoothing=0:rect=1:aq-mode=3:rd=4:psy-rd=0.85:psy-rdoq=3.0:rdoq-level=1:rskip=2:qcomp=0.65";
 
-	public const string PixelFormat8Bit = "yuv420p";
 	public const string PixelFormat10Bit = "yuv420p10le";
 	public const string VaapiUploadFormat8Bit = "nv12";
 	public const string VaapiUploadFormat10Bit = "p010le";
@@ -32,10 +30,6 @@ public static class DaVinciOutputEncoding
 	public const string VaapiFilterDeviceName = "va";
 
 	public const string VaapiRateControlMode = "VBR";
-	public const int VaapiQp = 28;
-
-	public const int VaapiGlobalQuality = 20;
-
 	public const int VaapiAsyncDepth = 16;
 
 	public const string VaapiVideoBitrate = "40M";
@@ -135,7 +129,6 @@ public static class DaVinciOutputEncoding
 		else if (encoder == "hevc_vaapi")
 		{
 			parts.Add(FfmpegOption.Pair(FfmpegArguments.RateControlMode, VaapiRateControlMode));
-			//parts.Add(FfmpegOption.Pair(FfmpegArguments.GlobalQuality, VaapiGlobalQuality.ToString()));
 			parts.Add(FfmpegOption.Pair(FfmpegArguments.VideoBitrate, VaapiVideoBitrate));
 			parts.Add(FfmpegOption.Pair(FfmpegArguments.AsyncDepth, VaapiAsyncDepth.ToString()));
 			if (encodeTenBit)

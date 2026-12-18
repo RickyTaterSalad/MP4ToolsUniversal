@@ -37,7 +37,6 @@ public static class IntroFrameExtractor
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 			FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, seekTs),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(videoPath)),
 		};
 

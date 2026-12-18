@@ -1558,7 +1558,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 						scanOpt,
 						FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatConcatDemuxer),
 						FfmpegOption.Pair(FfmpegArguments.ConcatDemuxerSafeFlag, FfmpegArguments.ConcatDemuxerAllowAnyPath),
-						FfmpegCommandLine.DefaultInputThreadQueue(),
 						FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(fileList)),
 						trimEndOpt,
 					};
@@ -1612,7 +1611,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 						var promoteOpts = new List<FfmpegOption?>
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(introMergedPath)),
 							trimEndOpt,
 						};
@@ -1684,7 +1682,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 							i == 0 ? scanOpt : default,
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(input)),
 							FfmpegOption.Pair(FfmpegArguments.SelectVideoCodec, FfmpegArguments.StreamCopy),
 							MpegTsVideoBitstream.GetMp4ToAnnexBOption(vProbe),
@@ -1729,7 +1726,6 @@ public partial class CombineViewModel : MP4ViewModelBase
 						var finalizeParts = new List<FfmpegOption?>
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(tsInput)),
 							trimEndOpt,
 						};

@@ -35,7 +35,6 @@ public static class DaVinciMpegTsRoundtrip
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 			FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, seekTimestamp),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputPath)),
 		};
 		if (!string.IsNullOrWhiteSpace(durationLimit))
@@ -74,7 +73,6 @@ public static class DaVinciMpegTsRoundtrip
 		{
 			FfmpegOption.Unary(FfmpegArguments.DisableInteractiveStdin),
 			FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-			FfmpegCommandLine.DefaultInputThreadQueue(),
 			FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(inputTsPath)),
 			FfmpegOption.Pair(FfmpegArguments.MapStreams, "0:v:0"),
 			FfmpegOption.Pair(FfmpegArguments.MapStreams, "0:a:0"),

@@ -139,25 +139,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 		}
 	}
 
-	private List<int> _videMinuteRange;
-
-	public IReadOnlyList<int> VideoMinuteRange
-	{
-		get
-		{
-			if (_videMinuteRange == null)
-			{
-				_videMinuteRange = new List<int>(TimeRange.Range);
-			}
-			return _videMinuteRange;
-		}
-		set
-		{
-			var list = value == null ? new List<int>(TimeRange.Range) : new List<int>(value);
-			SetProperty(ref _videMinuteRange, list);
-		}
-	}
-
 	private List<int> _startVideoMinuteRange = new(TimeRange.Range);
 	private List<int> _startVideoSecondRange = new(TimeRange.Range);
 	private List<int> _endVideoMinuteRange = new(TimeRange.Range);
@@ -291,7 +272,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 		TrimRanges.CollectionChanged += (_, _) => RefreshTrimAvailability();
 
 		_videoHourRange = new List<int>(TimeRange.Range);
-		_videMinuteRange = new List<int>(TimeRange.Range);
 
 		StartRange.PropertyChanged += OnDraftRangePropertyChanged;
 		EndRange.PropertyChanged += OnDraftRangePropertyChanged;
@@ -965,7 +945,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
 							FfmpegOption.Pair(FfmpegArguments.InputFormat, FfmpegArguments.InputFormatConcatDemuxer),
 							FfmpegOption.Pair(FfmpegArguments.ConcatDemuxerSafeFlag, FfmpegArguments.ConcatDemuxerAllowAnyPath),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(fileList)),
 							FfmpegOption.Pair(FfmpegArguments.SelectVideoCodec, FfmpegArguments.StreamCopy),
 							FfmpegOption.Pair(FfmpegArguments.SelectAudioCodec, FfmpegArguments.StreamCopy),
@@ -1005,7 +984,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 						var tsParts = new List<FfmpegOption?>
 						{
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(input)),
 							FfmpegOption.Pair(FfmpegArguments.SelectVideoCodec, FfmpegArguments.StreamCopy),
 							tsVideoBsf,
@@ -1033,7 +1011,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 						var concatInput = ConcatPath.JoinConcatProtocol(tempTsFiles.ToArray());
 						await RunAndLogFFMpegAsync(FfmpegCommandLine.Build(
 							FfmpegOption.Unary(FfmpegArguments.OverwriteOutputFile),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, FfmpegCommandLine.Quoted(concatInput)),
 							FfmpegOption.Pair(FfmpegArguments.SelectCodec, FfmpegArguments.StreamCopy),
 							FfmpegOption.Positional(FfmpegCommandLine.Quoted(finalCombinedPath))), ct).ConfigureAwait(false);
@@ -1250,7 +1227,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 						DaVinciOutputEncoding.AppendPreInputHwOptions(trimParts, hwAccel);
 						trimParts.AddRange(
 							FfmpegOption.Pair(FfmpegArguments.SeekInputTimestamp, range.StartRange.AsInputParameterString()),
-							FfmpegCommandLine.DefaultInputThreadQueue(),
 							FfmpegOption.Pair(FfmpegArguments.Input, quotedInput),
 							string.IsNullOrWhiteSpace(endString)
 								? null
@@ -1413,46 +1389,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 		return startSeconds >= 0 && endSeconds > startSeconds && endSeconds <= durationSeconds;
 	}
 
-	public void ImportTrimFile(string file)
-	{
-		if (File.Exists(file))
-		{
-			try
-			{
-				var exportObj = JsonSerializer.Deserialize<ExportTrimState>(File.ReadAllText(file, encoding: System.Text.Encoding.UTF8));
-				TrimRanges.Clear();
-				InputPath = string.Empty;
-				if (exportObj != null)
-				{
-					if (!string.IsNullOrWhiteSpace(exportObj.InputFile) && File.Exists(exportObj.InputFile))
-					{
-						InputPath = exportObj.InputFile;
-					}
-					if (exportObj.StartStopRanges != null)
-					{
-						foreach (var range in exportObj.StartStopRanges)
-						{
-							if (string.IsNullOrWhiteSpace(range.InputPath)
-								&& !string.IsNullOrWhiteSpace(exportObj.InputFile))
-							{
-								range.InputPath = exportObj.InputFile;
-							}
-							range.Label = string.Empty;
-							TrimRanges.Add(range);
-							PrefetchRangeHoverPreviewAsync(range);
-						}
-					}
-				}
-				RefreshTrimAvailability();
-			}
-			catch (Exception e)
-			{
-				Debug.WriteLine($"[ImportTrimFile][Error] {e}");
-				Logger.Log($"Import Error: {e.Message}");
-			}
-		}
-	}
-
 	public void ExportState(string outputFile)
 	{
 		var state = new ExportTrimState()
@@ -1468,7 +1404,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 	private async Task ReadFileInfoAsync()
 	{
 		VideoHourRange = [.. Range];
-		VideoMinuteRange = [.. Range];
 		StartRange.Hours = 0;
 		StartRange.Minutes = 0;
 		StartRange.Seconds = 0;
@@ -1495,9 +1430,6 @@ public partial class TrimViewModel : MP4ViewModelBase
 				var min = _inputDuration.Minutes;
 				var sec = _inputDuration.Seconds;
 				VideoHourRange = [.. Enumerable.Range(0, hours + 1)];
-				VideoMinuteRange = hours < 1
-					? [.. Enumerable.Range(0, min + 1)]
-					: [.. TimeRange.Range];
 
 				_suppressDraftRangeClamp = true;
 				try

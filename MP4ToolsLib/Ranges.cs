@@ -17,11 +17,6 @@ namespace MP4ToolsLib
 		{
 		}
 
-		public StartStopRange(TimeRange startRange, string label = "")
-		{
-			Label = label;
-			StartRange = startRange;
-		}
 		public StartStopRange(TimeRange startRange, TimeRange endRange, string label = "")
 		{
 			Label = label;

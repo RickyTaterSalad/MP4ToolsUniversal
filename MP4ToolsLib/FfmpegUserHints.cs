@@ -1,3 +1,0 @@
-namespace MP4ToolsLib;
-
-

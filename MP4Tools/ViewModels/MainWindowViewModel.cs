@@ -6,9 +6,7 @@ namespace MP4Tools.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
 	public WizardViewModel WizardViewModel { get; }
-	public CombineViewModel CombineViewModel { get; }
 	public TrimWizardViewModel TrimWizardViewModel { get; }
-	public TrimViewModel TrimViewModel { get; }
 	public OptionsViewModel OptionsViewModel { get; }
 	public EditViewModel EditViewModel { get; }
 	public LogViewModel LogViewModel { get; }
@@ -19,11 +17,9 @@ public partial class MainWindowViewModel : ViewModelBase
 	public MainWindowViewModel(AppUserSettings settings)
 	{
 		WizardViewModel = new WizardViewModel();
-		CombineViewModel = new CombineViewModel();
 		TrimWizardViewModel = new TrimWizardViewModel();
-		TrimViewModel = TrimWizardViewModel.Trim;
 		OptionsViewModel = new OptionsViewModel(settings);
-		EditViewModel = new EditViewModel(CombineViewModel);
+		EditViewModel = new EditViewModel(new CombineViewModel());
 		LogViewModel = new LogViewModel(NavigateToLogSource);
 	}
 
@@ -32,7 +28,6 @@ public partial class MainWindowViewModel : ViewModelBase
 		switch (LogOperationTracker.Current)
 		{
 			case LogOperationSource.Combine:
-				// Combine tab is hidden; Wizard owns the combine pipeline.
 				SelectedTabIndex = 0;
 				break;
 			case LogOperationSource.Trim:

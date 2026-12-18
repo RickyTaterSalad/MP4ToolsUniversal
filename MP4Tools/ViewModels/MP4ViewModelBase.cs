@@ -182,7 +182,7 @@ namespace MP4Tools
 
 		internal static int GetConfiguredLogMaxLines()
 		{
-			return 500;//return Settings.Default.LogMaxLines > 0 ? Settings.Default.LogMaxLines : 500;
+			return 500;
 		}
 
 		private void HandleProcessOutput(Process process, string data)
