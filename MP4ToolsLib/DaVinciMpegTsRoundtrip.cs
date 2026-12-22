@@ -194,6 +194,12 @@ public static class DaVinciMpegTsRoundtrip
 		return (alignedSeek, alignedDuration);
 	}
 
+	/// <summary>
+	/// Prefer a nearby lookback so late seeks do not demux the entire file.
+	/// Long-GOP HEVC is usually well under this; we fall back to a full scan if needed.
+	/// </summary>
+	const double KeyframeLookbackSeconds = 180;
+
 	static async Task<double?> FindKeyframeAtOrBeforeAsync(
 		string inputPath,
 		double seekSeconds,
@@ -201,15 +207,45 @@ public static class DaVinciMpegTsRoundtrip
 		Action<string> log)
 	{
 		var readUntil = Math.Max(0, seekSeconds) + 0.05;
+		var lookbackStart = Math.Max(0, seekSeconds - KeyframeLookbackSeconds);
+
+		var best = await ProbeKeyframeAtOrBeforeInIntervalAsync(
+				inputPath, lookbackStart, readUntil, seekSeconds, ct, log)
+			.ConfigureAwait(false);
+		if (best != null || lookbackStart <= 0)
+			return best;
+
+		log?.Invoke(
+			$"Resolve-safe trim: no keyframe in the last {KeyframeLookbackSeconds:0}s before the seek; scanning from the start…");
+		return await ProbeKeyframeAtOrBeforeInIntervalAsync(
+				inputPath, 0, readUntil, seekSeconds, ct, log)
+			.ConfigureAwait(false);
+	}
+
+	static async Task<double?> ProbeKeyframeAtOrBeforeInIntervalAsync(
+		string inputPath,
+		double intervalStartSeconds,
+		double intervalEndSeconds,
+		double seekSeconds,
+		CancellationToken ct,
+		Action<string> log)
+	{
+		var interval = intervalStartSeconds <= 0.0005
+			? $"%+{intervalEndSeconds.ToString("0.###", CultureInfo.InvariantCulture)}"
+			: $"{intervalStartSeconds.ToString("0.###", CultureInfo.InvariantCulture)}%{intervalEndSeconds.ToString("0.###", CultureInfo.InvariantCulture)}";
+
 		var args =
 			"-v error -select_streams v:0 -show_entries packet=pts_time,flags -of csv=p=0 " +
-			$"-read_intervals \"%+{readUntil.ToString("0.###", CultureInfo.InvariantCulture)}\" " +
+			$"-read_intervals \"{interval}\" " +
 			FfmpegCommandLine.Quoted(inputPath);
 
 		string output;
 		try
 		{
-			output = await FFMpegUtils.Instance.RunCaptureFFProbeAsync(args, ct, log).ConfigureAwait(false);
+			// Never log packet CSV line-by-line — a late seek can be 100k+ lines and freezes the UI.
+			output = await FFMpegUtils.Instance
+				.RunCaptureFFProbeAsync(args, ct, log, logStdout: false)
+				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{

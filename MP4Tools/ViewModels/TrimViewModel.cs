@@ -809,6 +809,9 @@ public partial class TrimViewModel : MP4ViewModelBase
 		{
 			if (string.IsNullOrWhiteSpace(msg))
 				return;
+			// Packet CSV floods (legacy / misconfigured probes) would wipe the useful 4k ring buffer.
+			if (LogViewModel.IsHighVolumeProbeStdoutLine(msg))
+				return;
 			logged_ffmpeg_output.Enqueue(msg);
 			while (logged_ffmpeg_output.Count > 4000 && logged_ffmpeg_output.TryDequeue(out _))
 			{

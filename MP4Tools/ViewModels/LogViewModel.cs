@@ -120,9 +120,38 @@ namespace MP4Tools.ViewModels
             }
         }
 
+        /// <summary>
+        /// ffprobe packet CSV dumps (<c>[stdout] 1234.567,K__</c>) — never paint these in the UI.
+        /// </summary>
+        internal static bool IsHighVolumeProbeStdoutLine(string message)
+        {
+            if (string.IsNullOrEmpty(message) || !message.StartsWith("[stdout] ", StringComparison.Ordinal))
+                return false;
+
+            var payload = message.AsSpan("[stdout] ".Length).Trim();
+            if (payload.IsEmpty || !char.IsDigit(payload[0]))
+                return false;
+
+            var comma = payload.IndexOf(',');
+            if (comma <= 0 || comma >= payload.Length - 1)
+                return false;
+
+            // flags field is typically "K__", "___", or similar short token
+            var flags = payload[(comma + 1)..].Trim();
+            if (flags.Length is 0 or > 8)
+                return false;
+            foreach (var c in flags)
+            {
+                if (c is not ('_' or 'K' or 'D' or 'P' or 'B' or 'I'))
+                    return false;
+            }
+
+            return true;
+        }
+
         private void OnLogMessageReceived(object sender, string message)
         {
-            if (ShouldSkipFfmpegProgress(message))
+            if (ShouldSkipFfmpegProgress(message) || IsHighVolumeProbeStdoutLine(message))
                 return;
 
             _logQueue.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");

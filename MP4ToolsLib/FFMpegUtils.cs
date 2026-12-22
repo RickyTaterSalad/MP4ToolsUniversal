@@ -395,9 +395,10 @@ namespace MP4ToolsLib
 			string args,
 			CancellationToken ct,
 			Action<string> Log = null,
-			TimeSpan? timeout = null)
+			TimeSpan? timeout = null,
+			bool logStdout = true)
 		{
-			return RunCaptureAsync(FFPROBE_EXE, args, ct, Log, timeout ?? DefaultFfprobeCaptureTimeout);
+			return RunCaptureAsync(FFPROBE_EXE, args, ct, Log, timeout ?? DefaultFfprobeCaptureTimeout, logStdout);
 		}
 
 		public async Task<string> RunCaptureAsync(
@@ -405,7 +406,8 @@ namespace MP4ToolsLib
 			string args,
 			CancellationToken ct,
 			Action<string> Log = null,
-			TimeSpan? timeout = null)
+			TimeSpan? timeout = null,
+			bool logStdout = true)
 		{
 			Log ??= _ => { };
 			var effectiveTimeout = timeout ?? DefaultFfmpegCaptureTimeout;
@@ -480,7 +482,8 @@ namespace MP4ToolsLib
 				if (ct.IsCancellationRequested)
 					ct.ThrowIfCancellationRequested();
 
-				if (!string.IsNullOrWhiteSpace(stdout))
+				// High-volume captures (e.g. packet dumps) must opt out — logging every line freezes the UI.
+				if (logStdout && !string.IsNullOrWhiteSpace(stdout))
 				{
 					foreach (var line in stdout.Split(["\r\n", "\n", "\r"], StringSplitOptions.None))
 					{

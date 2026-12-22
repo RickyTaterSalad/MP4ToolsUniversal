@@ -59,8 +59,8 @@ public sealed class AppUserSettings
 	/// </summary>
 	public List<YouTubeAccountSettings> YouTubeAccounts { get; set; } = new();
 
-	/// <summary>YouTube privacy for Combine uploads: private, unlisted, or public. Default private.</summary>
-	public string YouTubePrivacyStatus { get; set; } = "private";
+	/// <summary>YouTube privacy for Combine uploads: private, unlisted, or public. Default public.</summary>
+	public string YouTubePrivacyStatus { get; set; } = "public";
 
 	/// <summary>YouTube self-declared made-for-kids flag. Default false.</summary>
 	public bool YouTubeMadeForKids { get; set; }
